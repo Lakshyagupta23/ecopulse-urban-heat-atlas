@@ -2812,3 +2812,28 @@
   left: 384px !important;
   bottom: 76px !important;
 }
+
+.is-hidden {
+  display: none !important;
+}
+
+.ml-status {
+  position: absolute;
+  top: 118px;
+  left: 388px;
+  z-index: 465;
+  padding: 6px 11px;
+  border-radius: var(--r-sm);
+  background: var(--bg-surface-frost);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ml-status.is-error {
+  background: var(--thermal-extreme-soft);
+  border-color: var(--thermal-extreme-border);
+  color: var(--thermal-extreme);
+}

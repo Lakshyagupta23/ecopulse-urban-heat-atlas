@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Compass, RotateCw } from 'lucide-react';
@@ -130,6 +130,8 @@ export default function Canyon3DView({
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const orbitRafRef = useRef<number | null>(null);
   const isOrbitingRef = useRef<boolean>(false);
+  const [statusMsg, setStatusMsg] = useState<string>('Loading 3D city tiles...');
+  const [hasError, setHasError] = useState<boolean>(false);
   const dataRef = useRef({ cells, afterStates, placements, route, layer, selectedCellId });
   dataRef.current = { cells, afterStates, placements, route, layer, selectedCellId };
 
@@ -173,24 +175,42 @@ export default function Canyon3DView({
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const styleUrl =
-      theme === 'dark'
-        ? 'https://tiles.openfreemap.org/styles/positron'
-        : 'https://tiles.openfreemap.org/styles/liberty';
+    setHasError(false);
+    setStatusMsg('Loading 3D city tiles...');
 
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: styleUrl,
-      center: [center.lon, center.lat],
-      zoom: 15.1,
-      pitch: 58,
-      bearing: -24,
-      canvasContextAttributes: { antialias: true },
-    });
+    const styleUrl = 'https://tiles.openfreemap.org/styles/liberty';
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: styleUrl,
+        center: [center.lon, center.lat],
+        zoom: 15.0,
+        pitch: 56,
+        bearing: -22,
+        canvasContextAttributes: { antialias: true },
+      });
+    } catch (err) {
+      setHasError(true);
+      setStatusMsg(err instanceof Error ? `WebGL 3D init failed: ${err.message}` : 'WebGL 3D is unavailable in this browser.');
+      return;
+    }
+
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
     mapRef.current = map;
 
+    const resizeTimer = window.setTimeout(() => map.resize(), 180);
+
+    map.on('error', (e) => {
+      const msg = e?.error?.message || '';
+      if (msg && !msg.includes('signal is aborted')) {
+        setHasError(true);
+        setStatusMsg(`3D map warning: ${msg.slice(0, 110)}`);
+      }
+    });
+
     map.on('load', () => {
+      setStatusMsg('');
       const { cells: c0, afterStates: a0, placements: p0, route: r0, layer: l0 } = dataRef.current;
 
       // Locate first symbol layer so heat overlay drapes naturally beneath street names
@@ -198,89 +218,91 @@ export default function Canyon3DView({
         .getStyle()
         .layers.find((ly: maplibregl.LayerSpecification) => ly.type === 'symbol' && ly.layout && 'text-field' in ly.layout)?.id;
 
-      map.addSource('ecopulse-grid', { type: 'geojson', data: buildGridGeoJson(c0, a0, p0, l0) });
-      map.addLayer(
-        {
-          id: 'ecopulse-grid-fill',
-          type: 'fill',
-          source: 'ecopulse-grid',
-          paint: {
-            'fill-color': ['get', 'color'],
-            'fill-opacity': ['get', 'opacity'],
-          },
-        },
-        labelLayer,
-      );
-
-      // Real 3D extruded OpenStreetMap buildings from OpenFreeMap vector tiles
-      if (!map.getLayer('ecopulse-3d-buildings') && map.getSource('openmaptiles')) {
+      try {
+        map.addSource('ecopulse-grid', { type: 'geojson', data: buildGridGeoJson(c0, a0, p0, l0) });
         map.addLayer(
           {
-            id: 'ecopulse-3d-buildings',
-            source: 'openmaptiles',
-            'source-layer': 'building',
-            type: 'fill-extrusion',
-            minzoom: 13.5,
+            id: 'ecopulse-grid-fill',
+            type: 'fill',
+            source: 'ecopulse-grid',
             paint: {
-              'fill-extrusion-color': theme === 'dark' ? '#334155' : '#dce3ec',
-              'fill-extrusion-height': [
-                'coalesce',
-                ['get', 'render_height'],
-                12,
-              ],
-              'fill-extrusion-base': [
-                'coalesce',
-                ['get', 'render_min_height'],
-                0,
-              ],
-              'fill-extrusion-opacity': 0.86,
+              'fill-color': ['get', 'color'],
+              'fill-opacity': ['get', 'opacity'],
             },
           },
           labelLayer,
         );
+
+        // Restyle native OpenFreeMap building-3d layer if present, else add one
+        if (map.getLayer('building-3d')) {
+          map.setPaintProperty('building-3d', 'fill-extrusion-color', theme === 'dark' ? '#3b4a5e' : '#dbe3ec');
+          map.setPaintProperty('building-3d', 'fill-extrusion-opacity', 0.85);
+        } else if (map.getSource('openmaptiles')) {
+          map.addLayer(
+            {
+              id: 'ecopulse-3d-buildings',
+              source: 'openmaptiles',
+              'source-layer': 'building',
+              type: 'fill-extrusion',
+              minzoom: 13.5,
+              paint: {
+                'fill-extrusion-color': theme === 'dark' ? '#3b4a5e' : '#dbe3ec',
+                'fill-extrusion-height': ['coalesce', ['get', 'render_height'], ['get', 'height'], 12],
+                'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+                'fill-extrusion-opacity': 0.85,
+              },
+            },
+            labelLayer,
+          );
+        }
+
+        map.addSource('ecopulse-route-fast', { type: 'geojson', data: buildRouteGeoJson(r0?.fastest.coords) });
+        map.addLayer({
+          id: 'ecopulse-route-fast-line',
+          type: 'line',
+          source: 'ecopulse-route-fast',
+          paint: {
+            'line-color': '#f97316',
+            'line-width': 5,
+            'line-dasharray': [2, 1.6],
+            'line-opacity': 0.92,
+          },
+        });
+
+        map.addSource('ecopulse-route-cool', { type: 'geojson', data: buildRouteGeoJson(r0?.coolest.coords) });
+        map.addLayer({
+          id: 'ecopulse-route-cool-line',
+          type: 'line',
+          source: 'ecopulse-route-cool',
+          paint: {
+            'line-color': '#10b981',
+            'line-width': 6,
+            'line-opacity': 0.98,
+          },
+        });
+
+        map.on('click', 'ecopulse-grid-fill', (ev: maplibregl.MapLayerMouseEvent) => {
+          const feat = ev.features?.[0];
+          const cid = feat?.properties?.id;
+          if (typeof cid === 'string') onSelectCell(cid);
+        });
+        map.on('mouseenter', 'ecopulse-grid-fill', () => {
+          map.getCanvas().style.cursor = 'pointer';
+        });
+        map.on('mouseleave', 'ecopulse-grid-fill', () => {
+          map.getCanvas().style.cursor = '';
+        });
+
+        syncOverlays(map);
+      } catch (err) {
+        setHasError(true);
+        setStatusMsg(err instanceof Error ? err.message : '3D overlay setup error.');
       }
-
-      map.addSource('ecopulse-route-fast', { type: 'geojson', data: buildRouteGeoJson(r0?.fastest.coords) });
-      map.addLayer({
-        id: 'ecopulse-route-fast-line',
-        type: 'line',
-        source: 'ecopulse-route-fast',
-        paint: {
-          'line-color': '#f97316',
-          'line-width': 5,
-          'line-dasharray': [2, 1.6],
-          'line-opacity': 0.92,
-        },
-      });
-
-      map.addSource('ecopulse-route-cool', { type: 'geojson', data: buildRouteGeoJson(r0?.coolest.coords) });
-      map.addLayer({
-        id: 'ecopulse-route-cool-line',
-        type: 'line',
-        source: 'ecopulse-route-cool',
-        paint: {
-          'line-color': '#10b981',
-          'line-width': 6,
-          'line-opacity': 0.98,
-        },
-      });
-
-      map.on('click', 'ecopulse-grid-fill', (ev: maplibregl.MapLayerMouseEvent) => {
-        const feat = ev.features?.[0];
-        const cid = feat?.properties?.id;
-        if (typeof cid === 'string') onSelectCell(cid);
-      });
-      map.on('mouseenter', 'ecopulse-grid-fill', () => {
-        map.getCanvas().style.cursor = 'pointer';
-      });
-      map.on('mouseleave', 'ecopulse-grid-fill', () => {
-        map.getCanvas().style.cursor = '';
-      });
-
-      syncOverlays(map);
+      map.resize();
     });
 
     return () => {
+      window.clearTimeout(resizeTimer);
       isOrbitingRef.current = false;
       if (orbitRafRef.current) cancelAnimationFrame(orbitRafRef.current);
       for (const m of markersRef.current) m.remove();
@@ -327,6 +349,9 @@ export default function Canyon3DView({
   return (
     <div className="maplibre-wrap">
       <div ref={containerRef} className="maplibre-canvas" />
+      {statusMsg && (
+        <div className={hasError ? 'ml-status is-error' : 'ml-status'}>{statusMsg}</div>
+      )}
       <div className="ml-controls">
         <button type="button" className="float-pill ml-btn" onClick={toggleOrbit}>
           <RotateCw size={12} /> Orbit 3D
