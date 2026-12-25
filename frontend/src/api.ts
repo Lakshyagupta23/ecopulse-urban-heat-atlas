@@ -5,6 +5,7 @@ import type {
   InterventionKind,
   ModelsResponse,
   OptimizeResponse,
+  PlanMode,
   PredictResponse,
   RouteResponse,
   ScenarioId,
@@ -79,7 +80,8 @@ export async function postOptimize(
   balancedMix: boolean,
   city = 'cp_delhi',
   hour: number | null = null,
-  costOverrides?: Record<InterventionKind, number>,
+  costOverrides?: Partial<Record<InterventionKind, number>>,
+  mode: PlanMode = 'temp',
 ): Promise<OptimizeResponse> {
   return parseJson<OptimizeResponse>(
     await fetch('/api/optimize', {
@@ -88,6 +90,7 @@ export async function postOptimize(
       body: JSON.stringify({
         city,
         scenario,
+        mode,
         hour,
         budget_inr: budgetInr,
         existing_placements: existingPlacements,
@@ -103,13 +106,14 @@ export async function postCompareStrategies(
   budgetInr: number,
   city = 'cp_delhi',
   hour: number | null = null,
-  costOverrides?: Record<InterventionKind, number>,
+  costOverrides?: Partial<Record<InterventionKind, number>>,
+  mode: PlanMode = 'temp',
 ): Promise<CompareStrategiesResponse> {
   return parseJson<CompareStrategiesResponse>(
     await fetch('/api/compare_strategies', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ city, scenario, hour, budget_inr: budgetInr, cost_overrides: costOverrides }),
+      body: JSON.stringify({ city, scenario, mode, hour, budget_inr: budgetInr, cost_overrides: costOverrides }),
     }),
   );
 }
@@ -119,7 +123,7 @@ export async function postPredict(
   placements: Record<string, InterventionKind>,
   city = 'cp_delhi',
   hour: number | null = null,
-  costOverrides?: Record<InterventionKind, number>,
+  costOverrides?: Partial<Record<InterventionKind, number>>,
 ): Promise<PredictResponse> {
   return parseJson<PredictResponse>(
     await fetch('/api/predict', {

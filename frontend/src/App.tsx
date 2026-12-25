@@ -2,14 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   BookOpen,
-  Building2,
   Download,
   ExternalLink,
   FlaskConical,
   Footprints,
   Globe,
   HeartPulse,
-  Leaf,
   Map as MapIcon,
   Moon,
   Printer,
@@ -20,7 +18,6 @@ import {
   Sparkles,
   Sun,
   ThermometerSun,
-  Trees,
 } from 'lucide-react';
 import {
   fetchCities,
@@ -37,9 +34,18 @@ import {
 } from './api';
 import AnimatedNumber from './components/AnimatedNumber';
 import BenchmarkView from './components/BenchmarkView';
+import InterventionIcon from './components/InterventionIcon';
 import LabView from './components/LabView';
 import PlantingGuideView from './components/PlantingGuideView';
 import ThermalMap from './components/ThermalMap';
+import {
+  formatMetricValue,
+  formatPrimaryImpact,
+  getActiveMode,
+  getDefaultCostMap,
+  INTERVENTION_META,
+  MODE_CONFIG,
+} from './modeConfig';
 import type {
   BasemapId,
   CellAfterState,
@@ -50,6 +56,7 @@ import type {
   LayerId,
   ModelsResponse,
   OptimizeResponse,
+  PlanMode,
   RouteResponse,
   ScenarioId,
   ViewTab,
@@ -91,11 +98,7 @@ export default function App() {
   const [budgetInr, setBudgetInr] = useState<number>(480000);
   const [balancedMix, setBalancedMix] = useState<boolean>(true);
   const [showCostEditor, setShowCostEditor] = useState<boolean>(false);
-  const [costMap, setCostMap] = useState<Record<InterventionKind, number>>({
-    tree: 12000,
-    cool_roof: 18000,
-    pocket_park: 35000,
-  });
+  const [costMap, setCostMap] = useState<Record<InterventionKind, number>>(() => getDefaultCostMap());
 
   const [grid, setGrid] = useState<GridResponse | null>(null);
   const [models, setModels] = useState<ModelsResponse | null>(null);
@@ -289,6 +292,9 @@ export default function App() {
     });
   }, [grid]);
 
+  const activeMode = getActiveMode(layer);
+  const modeCfg = MODE_CONFIG[activeMode];
+
   const liveSummary = useMemo(() => {
     if (!grid) return null;
     if (!afterStates || compareMode === 'before') return grid.summary;
@@ -296,7 +302,8 @@ export default function App() {
     const peak = Math.max(...vals.map((v) => v.predicted_temp_c));
     const mean = vals.reduce((acc, v) => acc + v.predicted_temp_c, 0) / vals.length;
     const hr = vals.filter((v) => v.risk_level === 'High' || v.risk_level === 'Extreme').length;
-    return { ...grid.summary, peak_temp_c: peak, mean_temp_c: mean, high_risk_cells: hr };
+    const floodHr = vals.filter((v) => (v.flood_risk_score ?? 0) >= 52).length;
+    return { ...grid.summary, peak_temp_c: peak, mean_temp_c: mean, high_risk_cells: hr, flood_risk_cells: floodHr };
   }, [grid, afterStates, compareMode]);
 
   const sparkPath = useMemo(() => {
@@ -328,46 +335,64 @@ export default function App() {
     if (optResult && optResult.actions.length > 0) {
       return optResult.actions.slice(0, 5).map((a, idx) => {
         const cell = cellById.get(a.cell_id);
+        const meta = INTERVENTION_META[a.intervention];
+        const metricKey = a.primary_metric ?? meta?.primaryMetric ?? 'temp_drop_c';
+        const metricVal = a.primary_value ?? a.direct_cooling_c;
         return {
           rank: idx + 1,
           cellId: a.cell_id,
           zoneName: cell?.zone_name ?? a.cell_id,
           kind: a.intervention,
-          actionLabel: a.intervention === 'tree' ? 'Street trees' : a.intervention === 'cool_roof' ? 'Cool roof' : 'Pocket park',
-          drop: a.direct_cooling_c,
+          actionLabel: meta?.label ?? a.label,
+          impactText: formatMetricValue(metricKey, metricVal),
           cost: a.cost_inr,
         };
       });
     }
-    return [...grid.cells]
-      .sort((a, b) => b.risk_score - a.risk_score)
-      .slice(0, 5)
-      .map((cell, idx) => {
-        const recKind: InterventionKind =
-          cell.building_density >= 0.36 ? 'cool_roof' : cell.exposure_weight >= 0.72 ? 'pocket_park' : 'tree';
-        return {
-          rank: idx + 1,
-          cellId: cell.id,
-          zoneName: cell.zone_name,
-          kind: recKind,
-          actionLabel: recKind === 'tree' ? 'Suggest trees' : recKind === 'cool_roof' ? 'Suggest cool roof' : 'Suggest park',
-          drop: cell.cooling_potential[recKind],
-          cost: costMap[recKind],
-        };
-      });
-  }, [grid, optResult, cellById, costMap]);
+    const sorted = [...grid.cells].sort((a, b) => {
+      if (activeMode === 'flood') return b.flood_risk_score - a.flood_risk_score;
+      if (activeMode === 'combined') return b.combined_hazard_score - a.combined_hazard_score;
+      if (activeMode === 'health') return b.heat_index_c - a.heat_index_c;
+      if (activeMode === 'ndvi') return a.ndvi_proxy - b.ndvi_proxy;
+      return b.risk_score - a.risk_score;
+    });
+    return sorted.slice(0, 5).map((cell, idx) => {
+      let recKind: InterventionKind = modeCfg.kinds[0];
+      if (activeMode === 'temp') {
+        recKind = cell.building_density >= 0.36 ? 'cool_roof' : cell.exposure_weight >= 0.72 ? 'pocket_park' : 'tree';
+      } else if (activeMode === 'flood') {
+        recKind = cell.sink_depth_m >= 1.2 ? 'storm_drain' : cell.road_impervious >= 0.65 ? 'permeable_paving' : 'bioswale';
+      } else if (activeMode === 'combined') {
+        recKind = cell.building_density >= 0.35 ? 'green_roof' : cell.sink_depth_m >= 0.9 ? 'rain_garden' : 'tree_bioswale';
+      } else if (activeMode === 'health') {
+        recKind = cell.exposure_weight >= 0.75 ? 'cool_shelter' : cell.road_impervious >= 0.55 ? 'mist_kiosk' : 'shade_canopy';
+      } else if (activeMode === 'ndvi') {
+        recKind = cell.green_cover <= 0.12 ? 'native_trees' : cell.road_impervious <= 0.5 ? 'pocket_meadow' : 'shrub_buffer';
+      }
+      return {
+        rank: idx + 1,
+        cellId: cell.id,
+        zoneName: cell.zone_name,
+        kind: recKind,
+        actionLabel: `Suggest ${INTERVENTION_META[recKind].shortLabel}`,
+        impactText: formatPrimaryImpact(cell, recKind),
+        cost: costMap[recKind] ?? INTERVENTION_META[recKind].defaultCost,
+      };
+    });
+  }, [grid, optResult, cellById, costMap, activeMode, modeCfg]);
 
-  async function handleOptimize() {
+  async function handleOptimize(targetMode?: PlanMode) {
     if (!grid) return;
+    const useMode = targetMode ?? activeMode;
     setBusy(true);
     setError(null);
     try {
-      const res = await postOptimize(scenario, budgetInr, {}, balancedMix, cityId, hourOverride, costMap);
+      const res = await postOptimize(scenario, budgetInr, {}, balancedMix, cityId, hourOverride, costMap, useMode);
       setOptResult(res);
       setPlacements(res.placements);
       setAfterStates(res.cells_after);
       setCompareMode('after');
-      setLayer('plan');
+      setLayer(useMode === 'temp' ? 'plan' : useMode);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to run optimizer.');
     } finally {
@@ -379,7 +404,7 @@ export default function App() {
     setBusy(true);
     setError(null);
     try {
-      const cmp = await postCompareStrategies(scenario, budgetInr, cityId, hourOverride, costMap);
+      const cmp = await postCompareStrategies(scenario, budgetInr, cityId, hourOverride, costMap, activeMode);
       setStrategyCompare(cmp);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Strategy comparison failed.');
@@ -461,19 +486,24 @@ export default function App() {
   function handleExportCsv() {
     if (!grid) return;
     const entries = optResult
-      ? optResult.actions
+      ? optResult.actions.map((a) => ({
+          cell_id: a.cell_id,
+          label: INTERVENTION_META[a.intervention]?.label ?? a.label,
+          cost_inr: a.cost_inr,
+          impact: formatMetricValue(a.primary_metric ?? INTERVENTION_META[a.intervention]?.primaryMetric, a.primary_value ?? a.direct_cooling_c),
+        }))
       : Object.entries(placements).map(([cell_id, intervention]) => {
           const c = cellById.get(cell_id);
+          const meta = INTERVENTION_META[intervention];
           return {
             cell_id,
-            intervention,
-            label: intervention === 'tree' ? 'Street Trees' : intervention === 'cool_roof' ? 'Cool Roof' : 'Pocket Park',
-            cost_inr: costMap[intervention],
-            direct_cooling_c: c ? c.cooling_potential[intervention] : 0,
+            label: meta?.label ?? intervention,
+            cost_inr: costMap[intervention] ?? meta?.defaultCost ?? 15000,
+            impact: c ? formatPrimaryImpact(c, intervention) : '-',
           };
         });
     if (entries.length === 0) return;
-    const header = 'Rank,Zone Name,Action,Latitude,Longitude,Paved %,Green %,Est Cooling C,Cost INR,Deployment Hint\n';
+    const header = 'Rank,Zone Name,Action,Latitude,Longitude,Paved %,Green %,Primary Impact,Cost INR,Deployment Hint\n';
     const body = entries
       .map((a, i) => {
         const c = cellById.get(a.cell_id);
@@ -485,7 +515,7 @@ export default function App() {
           c?.lon ?? '',
           c ? (c.road_impervious * 100).toFixed(0) : '',
           c ? (c.green_cover * 100).toFixed(0) : '',
-          a.direct_cooling_c.toFixed(2),
+          `"${a.impact}"`,
           a.cost_inr,
           `"${(c?.best_action_hint ?? '').replace(/"/g, "'")}"`,
         ].join(',');
@@ -495,7 +525,7 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `EcoPulse_${cityId}_${scenario}_Cooling_Plan.csv`;
+    link.download = `EcoPulse_${cityId}_${activeMode}_Action_Plan.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -585,7 +615,7 @@ export default function App() {
             <MapIcon size={14} /> Heat Atlas
           </button>
           <button type="button" className={`view-tab ${view === 'guide' ? 'is-active' : ''}`} onClick={() => setView('guide')}>
-            <BookOpen size={14} /> Planting & ROI
+            <BookOpen size={14} /> Action Guide
           </button>
           <button type="button" className={`view-tab ${view === 'lab' ? 'is-active' : ''}`} onClick={() => setView('lab')}>
             <FlaskConical size={14} /> Lab
@@ -753,9 +783,10 @@ export default function App() {
                 <>
                   <section className="rail-section">
                     <div className="section-head-row">
-                      <h2 className="section-title">Cooling budget optimizer</h2>
+                      <h2 className="section-title">{modeCfg.title}</h2>
                       <span className="mono-readout">{formatInr(budgetInr)}</span>
                     </div>
+                    <p className="hero-caption">{modeCfg.hint}</p>
                     <input
                       type="range"
                       className="budget-slider"
@@ -771,50 +802,40 @@ export default function App() {
                     </div>
                     <label className="toggle-line">
                       <input type="checkbox" checked={balancedMix} onChange={(e) => setBalancedMix(e.target.checked)} />
-                      <span>Mix trees, cool roofs, and pocket parks</span>
+                      <span>{modeCfg.mixToggleLabel}</span>
                     </label>
                     <button type="button" className="cost-editor-toggle" onClick={() => setShowCostEditor((v) => !v)}>
                       <SlidersHorizontal size={12} /> {showCostEditor ? 'Hide custom unit costs' : 'Edit intervention costs (₹)'}
                     </button>
                     {showCostEditor && (
                       <div className="cost-editor-grid">
-                        <label className="cost-field">
-                          Tree ₹
-                          <input
-                            type="number"
-                            min={2000}
-                            step={1000}
-                            value={costMap.tree}
-                            onChange={(e) => setCostMap((m) => ({ ...m, tree: Math.max(2000, Number(e.target.value) || 12000) }))}
-                          />
-                        </label>
-                        <label className="cost-field">
-                          Roof ₹
-                          <input
-                            type="number"
-                            min={2000}
-                            step={1000}
-                            value={costMap.cool_roof}
-                            onChange={(e) => setCostMap((m) => ({ ...m, cool_roof: Math.max(2000, Number(e.target.value) || 18000) }))}
-                          />
-                        </label>
-                        <label className="cost-field">
-                          Park ₹
-                          <input
-                            type="number"
-                            min={5000}
-                            step={5000}
-                            value={costMap.pocket_park}
-                            onChange={(e) => setCostMap((m) => ({ ...m, pocket_park: Math.max(5000, Number(e.target.value) || 35000) }))}
-                          />
-                        </label>
+                        {modeCfg.kinds.map((k) => {
+                          const meta = INTERVENTION_META[k];
+                          return (
+                            <label key={k} className="cost-field">
+                              {meta.shortLabel} ₹
+                              <input
+                                type="number"
+                                min={2000}
+                                step={1000}
+                                value={costMap[k] ?? meta.defaultCost}
+                                onChange={(e) =>
+                                  setCostMap((m) => ({
+                                    ...m,
+                                    [k]: Math.max(2000, Number(e.target.value) || meta.defaultCost),
+                                  }))
+                                }
+                              />
+                            </label>
+                          );
+                        })}
                       </div>
                     )}
                     <div className="btn-pair">
                       <button type="button" className="btn-primary btn-full" onClick={() => void handleOptimize()} disabled={busy}>
-                        <Sparkles size={14} /> {busy ? 'Computing...' : 'Generate plan'}
+                        <Sparkles size={14} /> {busy ? 'Computing...' : `Generate ${modeCfg.label} plan`}
                       </button>
-                      <button type="button" className="btn-ghost btn-icon-sq" onClick={() => void handleCompareStrategies()} disabled={busy} title="Compare Pure Cost-Optimal vs Balanced Mix">
+                      <button type="button" className="btn-ghost btn-icon-sq" onClick={() => void handleCompareStrategies()} disabled={busy} title="Compare Cost-Optimal vs Balanced Mix">
                         <Scale size={15} />
                       </button>
                       <button type="button" className="btn-ghost btn-icon-sq" onClick={handleReset} title="Clear plan">
@@ -822,67 +843,123 @@ export default function App() {
                       </button>
                     </div>
 
-                    {strategyCompare && (
-                      <div className="compare-cards">
-                        <div className={`compare-card ${strategyCompare.cost_optimal.impact.exposure_reduction_pct >= strategyCompare.balanced_mix.impact.exposure_reduction_pct ? 'is-winner' : ''}`}>
-                          <span className="compare-head">Cost-Optimal</span>
-                          <span className="compare-stat">-{strategyCompare.cost_optimal.impact.exposure_reduction_pct.toFixed(1)}% exp</span>
-                          <span className="subtle-meta">{strategyCompare.cost_optimal.counts.tree}T / {strategyCompare.cost_optimal.counts.cool_roof}R / {strategyCompare.cost_optimal.counts.pocket_park}P</span>
-                          <span className="subtle-meta">5y ₹{(strategyCompare.cost_optimal.roi_5yr.total_5yr_inr_saved / 100000).toFixed(1)}L</span>
+                    {strategyCompare && (() => {
+                      const cmpMode = strategyCompare.mode ?? activeMode;
+                      const cmpCfg = MODE_CONFIG[cmpMode];
+                      const pickScore = (s: CompareStrategiesResponse['cost_optimal']) =>
+                        cmpMode === 'flood'
+                          ? (s.impact.flood_risk_drop_avg ?? 0)
+                          : cmpMode === 'combined'
+                            ? (s.impact.combined_drop_avg ?? 0)
+                            : cmpMode === 'health'
+                              ? (s.impact.mean_hi_drop_c ?? 0)
+                              : cmpMode === 'ndvi'
+                                ? (s.impact.mean_ndvi_gain ?? 0)
+                                : s.impact.exposure_reduction_pct;
+                      const fmtCmp = (v: number) =>
+                        cmpMode === 'flood' || cmpMode === 'combined'
+                          ? `-${v.toFixed(1)} pts`
+                          : cmpMode === 'health'
+                            ? `-${v.toFixed(2)}°C HI`
+                            : cmpMode === 'ndvi'
+                              ? `+${v.toFixed(3)} NDVI`
+                              : `-${v.toFixed(1)}% exp`;
+                      const cScore = pickScore(strategyCompare.cost_optimal);
+                      const bScore = pickScore(strategyCompare.balanced_mix);
+                      return (
+                        <div className="compare-cards">
+                          <div className={`compare-card ${cScore >= bScore ? 'is-winner' : ''}`}>
+                            <span className="compare-head">Cost-Optimal</span>
+                            <span className="compare-stat">{fmtCmp(cScore)}</span>
+                            <span className="subtle-meta">
+                              {cmpCfg.kinds.map((k) => `${strategyCompare.cost_optimal.counts[k] ?? 0} ${INTERVENTION_META[k].shortLabel.split(' ')[0]}`).join(' / ')}
+                            </span>
+                          </div>
+                          <div className={`compare-card ${bScore > cScore ? 'is-winner' : ''}`}>
+                            <span className="compare-head">Balanced Mix</span>
+                            <span className="compare-stat">{fmtCmp(bScore)}</span>
+                            <span className="subtle-meta">
+                              {cmpCfg.kinds.map((k) => `${strategyCompare.balanced_mix.counts[k] ?? 0} ${INTERVENTION_META[k].shortLabel.split(' ')[0]}`).join(' / ')}
+                            </span>
+                          </div>
                         </div>
-                        <div className={`compare-card ${strategyCompare.balanced_mix.impact.exposure_reduction_pct > strategyCompare.cost_optimal.impact.exposure_reduction_pct ? 'is-winner' : ''}`}>
-                          <span className="compare-head">Balanced Mix</span>
-                          <span className="compare-stat">-{strategyCompare.balanced_mix.impact.exposure_reduction_pct.toFixed(1)}% exp</span>
-                          <span className="subtle-meta">{strategyCompare.balanced_mix.counts.tree}T / {strategyCompare.balanced_mix.counts.cool_roof}R / {strategyCompare.balanced_mix.counts.pocket_park}P</span>
-                          <span className="subtle-meta">5y ₹{(strategyCompare.balanced_mix.roi_5yr.total_5yr_inr_saved / 100000).toFixed(1)}L</span>
-                        </div>
-                      </div>
-                    )}
+                      );
+                    })()}
 
-                    {optResult && (
-                      <div className="plan-outcome">
-                        <div className="outcome-top">
-                          <div>
-                            <div className="outcome-metric-label">Avg cooling</div>
-                            <div className="outcome-metric-val">
-                              <AnimatedNumber value={optResult.impact.mean_temp_drop_c} decimals={2} prefix="-" suffix="°C" />
+                    {optResult && (() => {
+                      const resMode = optResult.mode ?? activeMode;
+                      const resCfg = MODE_CONFIG[resMode];
+                      const primaryVal =
+                        resMode === 'flood'
+                          ? (optResult.impact.flood_risk_drop_avg ?? 0)
+                          : resMode === 'combined'
+                            ? (optResult.impact.combined_drop_avg ?? 0)
+                            : resMode === 'health'
+                              ? (optResult.impact.mean_hi_drop_c ?? 0)
+                              : resMode === 'ndvi'
+                                ? (optResult.impact.mean_ndvi_gain ?? 0)
+                                : optResult.impact.mean_temp_drop_c;
+                      const primaryNode =
+                        resMode === 'flood' || resMode === 'combined' ? (
+                          <AnimatedNumber value={primaryVal} decimals={1} prefix="-" suffix=" pts" />
+                        ) : resMode === 'ndvi' ? (
+                          <AnimatedNumber value={primaryVal} decimals={3} prefix="+" />
+                        ) : (
+                          <AnimatedNumber value={primaryVal} decimals={2} prefix="-" suffix="°C" />
+                        );
+                      const secNode =
+                        resMode === 'flood' ? (
+                          <AnimatedNumber value={optResult.impact.flood_high_reduced ?? 0} decimals={0} suffix=" cells" />
+                        ) : resMode === 'combined' || resMode === 'ndvi' ? (
+                          <AnimatedNumber value={optResult.impact.mean_temp_drop_c} decimals={2} prefix="-" suffix="°C" />
+                        ) : (
+                          <AnimatedNumber value={optResult.impact.exposure_reduction_pct} decimals={1} suffix="%" />
+                        );
+                      return (
+                        <div className="plan-outcome">
+                          <div className="outcome-top">
+                            <div>
+                              <div className="outcome-metric-label">{resCfg.primaryStatLabel}</div>
+                              <div className="outcome-metric-val">{primaryNode}</div>
+                            </div>
+                            <div>
+                              <div className="outcome-metric-label">{resCfg.secondaryStatLabel}</div>
+                              <div className="outcome-metric-val is-right">{secNode}</div>
                             </div>
                           </div>
-                          <div>
-                            <div className="outcome-metric-label">Exposure cut</div>
-                            <div className="outcome-metric-val is-right">
-                              <AnimatedNumber value={optResult.impact.exposure_reduction_pct} decimals={1} suffix="%" />
-                            </div>
+                          <div className="outcome-counts">
+                            {resCfg.kinds.map((k) => (
+                              <span key={k} className="outcome-count-item">
+                                <InterventionIcon kind={k} size={12} /> {optResult.counts[k] ?? 0}
+                              </span>
+                            ))}
                           </div>
+                          {optResult.roi_5yr && optResult.roi_5yr.total_5yr_kwh_saved > 0 ? (
+                            <div className="roi-strip">
+                              <div>
+                                <div className="roi-cell-k">5-yr saved</div>
+                                <div className="roi-cell-v">₹{(optResult.roi_5yr.total_5yr_inr_saved / 100000).toFixed(1)}L</div>
+                              </div>
+                              <div>
+                                <div className="roi-cell-k">CO₂ cut</div>
+                                <div className="roi-cell-v">{optResult.roi_5yr.total_5yr_co2_tonnes.toFixed(1)}t</div>
+                              </div>
+                              <div>
+                                <div className="roi-cell-k">Payback</div>
+                                <div className="roi-cell-v">{optResult.roi_5yr.estimated_payback_years}y</div>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="subtle-meta">Direct hazard relief (no artificial AC-bill payback).</div>
+                          )}
                         </div>
-                        <div className="outcome-counts">
-                          <span className="outcome-count-item"><Trees size={12} /> {optResult.counts.tree}</span>
-                          <span className="outcome-count-item"><Building2 size={12} /> {optResult.counts.cool_roof}</span>
-                          <span className="outcome-count-item"><Leaf size={12} /> {optResult.counts.pocket_park}</span>
-                        </div>
-                        {optResult.roi_5yr && (
-                          <div className="roi-strip">
-                            <div>
-                              <div className="roi-cell-k">5-yr saved</div>
-                              <div className="roi-cell-v">₹{(optResult.roi_5yr.total_5yr_inr_saved / 100000).toFixed(1)}L</div>
-                            </div>
-                            <div>
-                              <div className="roi-cell-k">CO₂ cut</div>
-                              <div className="roi-cell-v">{optResult.roi_5yr.total_5yr_co2_tonnes.toFixed(1)}t</div>
-                            </div>
-                            <div>
-                              <div className="roi-cell-k">Payback</div>
-                              <div className="roi-cell-v">{optResult.roi_5yr.estimated_payback_years}y</div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                      );
+                    })()}
                   </section>
 
                   <section className="rail-section">
                     <div className="section-head-row">
-                      <h2 className="section-title">{optResult ? 'Priority deployments' : 'Hottest blocks'}</h2>
+                      <h2 className="section-title">{optResult ? 'Priority deployments' : `Top ${modeCfg.label.toLowerCase()} blocks`}</h2>
                       <span className="subtle-meta">Click to inspect</span>
                     </div>
                     <div className="priority-rows">
@@ -896,12 +973,12 @@ export default function App() {
                           <div className="priority-row-main">
                             <div className="priority-row-name">{item.rank}. {item.zoneName}</div>
                             <div className="priority-row-sub">
-                              {item.kind === 'tree' ? <Trees size={11} /> : item.kind === 'cool_roof' ? <Building2 size={11} /> : <Leaf size={11} />}
+                              <InterventionIcon kind={item.kind} size={11} />
                               {item.actionLabel}
                             </div>
                           </div>
                           <div className="priority-row-right">
-                            <div className="priority-drop">-{item.drop.toFixed(2)}°C</div>
+                            <div className="priority-drop">{item.impactText}</div>
                             <div className="priority-cost">₹{(item.cost / 1000).toFixed(0)}k</div>
                           </div>
                         </button>
@@ -1066,15 +1143,18 @@ export default function App() {
 
       {view === 'guide' && grid && (
         <PlantingGuideView
+          cityName={grid.zone}
           cells={grid.cells}
           howToDeploy={grid.how_to_deploy}
           optResult={optResult}
           placements={placements}
+          costMap={costMap}
+          initialMode={activeMode}
           onFocusCell={handleFocusCell}
           onExportCsv={handleExportCsv}
-          onRunOptimizer={() => {
+          onRunOptimizer={(m) => {
             setView('map');
-            void handleOptimize();
+            void handleOptimize(m);
           }}
         />
       )}
@@ -1109,7 +1189,7 @@ export default function App() {
           <h3>Top Priority Deployment Sites</h3>
           <table className="print-table">
             <thead>
-              <tr><th>#</th><th>Landmark / Block</th><th>Action</th><th>Est. Cooling</th><th>Cost (INR)</th></tr>
+              <tr><th>#</th><th>Landmark / Block</th><th>Action</th><th>Primary Impact</th><th>Cost (INR)</th></tr>
             </thead>
             <tbody>
               {priorityItems.map((it) => (
@@ -1117,7 +1197,7 @@ export default function App() {
                   <td>{it.rank}</td>
                   <td>{it.zoneName}</td>
                   <td>{it.actionLabel}</td>
-                  <td>-{it.drop.toFixed(2)}°C</td>
+                  <td>{it.impactText}</td>
                   <td>₹{it.cost.toLocaleString('en-IN')}</td>
                 </tr>
               ))}

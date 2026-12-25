@@ -21,14 +21,7 @@ ROOF_PERSISTENCE = [1.00, 0.96, 0.93, 0.90, 0.87]
 
 def compute_5yr_roi(counts: Mapping[str, int], spent_inr: int) -> Dict[str, object]:
     """Return year-by-year and 5-year cumulative energy, INR, and CO2 estimates."""
-    n_trees = int(counts.get("tree", 0))
-    n_roofs = int(counts.get("cool_roof", 0))
-    n_parks = int(counts.get("pocket_park", 0))
-
-    # Annual cooling-electricity savings (kWh/yr per mature unit, Delhi May-Sep AC peak)
-    kwh_per_tree = 620.0
-    kwh_per_roof = 2150.0
-    kwh_per_park = 2800.0
+    from interventions import INTERVENTION_CATALOG
 
     # Grid emission factor (India CEA avg ~0.71 kg CO2 / kWh avoided AC load)
     grid_ef = 0.71
@@ -41,9 +34,27 @@ def compute_5yr_roi(counts: Mapping[str, int], spent_inr: int) -> Dict[str, obje
     for yr in range(5):
         tm = TREE_MATURITY[yr]
         rm = ROOF_PERSISTENCE[yr]
-        kwh = n_trees * kwh_per_tree * tm + n_roofs * kwh_per_roof * rm + n_parks * kwh_per_park * (0.55 + 0.45 * tm)
+        kwh = 0.0
+        bio_co2 = 0.0
+        for kind, raw_n in counts.items():
+            n = int(raw_n)
+            if n <= 0:
+                continue
+            spec = INTERVENTION_CATALOG.get(kind)
+            if not spec:
+                continue
+            ac_unit = float(spec.get("ac_kwh_yr", 0.0))
+            bio_unit = float(spec.get("co2_bio_kg_yr", 0.0))
+            if kind in ("cool_roof", "green_roof"):
+                factor = rm
+            elif kind in ("pocket_park", "rain_garden", "tree_bioswale"):
+                factor = 0.55 + 0.45 * tm
+            else:
+                factor = tm
+            kwh += n * ac_unit * factor
+            bio_co2 += n * bio_unit * tm
+
         inr_saved = kwh * TARIFF_INR_PER_KWH
-        bio_co2 = (n_trees * 10 * 0.25 * CO2_KG_PER_TREE_MATURE + n_parks * CO2_KG_PER_PARK_MATURE) * tm
         avoided_co2 = kwh * grid_ef
         total_co2 = bio_co2 + avoided_co2
 
@@ -62,6 +73,15 @@ def compute_5yr_roi(counts: Mapping[str, int], spent_inr: int) -> Dict[str, obje
         )
 
     payback_years = round(spent_inr / (cum_inr / 5.0), 1) if cum_inr > 0 and spent_inr > 0 else 0.0
+    note = (
+        "Engineering estimate using Delhi commercial tariff (INR 8/kWh), "
+        "India CEA grid factor (0.71 kg CO2/kWh), and 5-year vegetation maturity ramp."
+        if cum_kwh > 0
+        else (
+            "These interventions target drainage, heat-health safety, or green cover directly "
+            "rather than rooftop AC bills, so avoided-electricity payback is reported as 0."
+        )
+    )
     return {
         "tariff_inr_per_kwh": TARIFF_INR_PER_KWH,
         "spent_inr": int(spent_inr),
@@ -70,10 +90,7 @@ def compute_5yr_roi(counts: Mapping[str, int], spent_inr: int) -> Dict[str, obje
         "total_5yr_co2_tonnes": round(cum_co2_kg / 1000.0, 2),
         "estimated_payback_years": payback_years,
         "yearly": yearly,
-        "note": (
-            "Engineering estimate using Delhi commercial tariff (INR 8/kWh), "
-            "India CEA grid factor (0.71 kg CO2/kWh), and 5-year tree-canopy maturity ramp."
-        ),
+        "note": note,
     }
 
 
