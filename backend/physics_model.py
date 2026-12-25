@@ -103,15 +103,15 @@ def compute_uhi_delta_c(
 
 
 def risk_category(temp_c: float, delta_t_c: float) -> str:
-    """Classify combined thermal severity for municipal triage."""
-    heat_score = temp_c + 0.6 * max(0.0, delta_t_c)
-    if heat_score >= 45.0 or (temp_c >= 39.0 and delta_t_c >= 3.2):
+    """Classify thermal severity distinguishing true heat traps from shaded parks."""
+    eff_t = temp_c + delta_t_c
+    if (temp_c >= 39.0 and delta_t_c >= 2.0) or eff_t >= 45.2:
         return "Extreme"
-    if heat_score >= 40.5 or delta_t_c >= 2.6:
+    if (temp_c >= 35.0 and delta_t_c >= 1.0) or delta_t_c >= 2.3 or eff_t >= 43.8:
         return "High"
-    if heat_score >= 33.0 or delta_t_c >= 1.6:
+    if temp_c >= 33.0 or delta_t_c >= 1.1:
         return "Moderate"
-    if delta_t_c >= 0.7:
+    if delta_t_c >= 0.45:
         return "Mild"
     return "Cool"
 

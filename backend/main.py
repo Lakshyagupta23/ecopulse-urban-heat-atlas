@@ -13,7 +13,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from city_presets import CITY_PRESETS, get_city_spec, list_city_summaries
+from city_presets import CITY_PRESETS, get_city_landmarks, get_city_spec, list_city_summaries
 from data_pipeline import (
     DATA_DIR,
     GRID_CACHE,
@@ -34,6 +34,7 @@ from landmarks import describe_cell
 from optimizer import apply_interventions_to_temps, optimize_cooling_plan
 from pareto import generate_pareto_frontier
 from physics_model import (
+    BASE_ELEVATION_M,
     FEATURE_COLUMNS,
     build_feature_row,
     compute_heat_index_c,
@@ -159,22 +160,29 @@ def _hourly_scenario_weather(wx_payload: Dict, scenario: str, hour: Optional[int
 
 
 def _predict_base_deltas(cells: List[Dict], wx: Dict) -> Dict[str, float]:
+    """Predict UHI delta_t_c using within-city relative elevation around Delhi baseline.
+
+    Prevents out-of-distribution altitude shifts (e.g., Bengaluru at ~918 m) from
+    double-counting the lapse rate already present in Open-Meteo ambient temp_c.
+    """
     model = _get_model()
-    rows = [
-        [
-            build_feature_row(
-                cell=c,
-                temp_c=float(wx["temp_c"]),
-                rh_pct=float(wx["rh_pct"]),
-                wind_kmh=float(wx["wind_kmh"]),
-                solar_wm2=float(wx["solar_wm2"]),
-                hour_local=float(wx["hour_local"]),
-                prev_solar_wm2=float(wx["prev_solar_wm2"]),
-            )[col]
-            for col in FEATURE_COLUMNS
-        ]
-        for c in cells
-    ]
+    mean_elev = sum(float(c["elevation_m"]) for c in cells) / max(1, len(cells))
+    rows = []
+    for c in cells:
+        shifted_cell = {
+            **c,
+            "elevation_m": BASE_ELEVATION_M + (float(c["elevation_m"]) - mean_elev),
+        }
+        feat = build_feature_row(
+            cell=shifted_cell,
+            temp_c=float(wx["temp_c"]),
+            rh_pct=float(wx["rh_pct"]),
+            wind_kmh=float(wx["wind_kmh"]),
+            solar_wm2=float(wx["solar_wm2"]),
+            hour_local=float(wx["hour_local"]),
+            prev_solar_wm2=float(wx["prev_solar_wm2"]),
+        )
+        rows.append([feat[col] for col in FEATURE_COLUMNS])
     preds = model.predict(np.array(rows, dtype=np.float32))
     return {str(c["id"]): round(float(p), 3) for c, p in zip(cells, preds)}
 
@@ -430,6 +438,17 @@ def grid_state(
         "modes": build_mode_payload()["modes"],
         "mode_order": build_mode_payload()["mode_order"],
         "how_to_deploy": HOW_TO_DEPLOY_BY_KIND,
+        "landmarks": [
+            {
+                "label": name.split("(")[0].split(" / ")[0].strip(),
+                "full_name": name,
+                "lat": float(lat),
+                "lon": float(lon),
+            }
+            for name, lat, lon in get_city_landmarks(city)
+            if grid["bbox"]["south"] <= float(lat) <= grid["bbox"]["north"]
+            and grid["bbox"]["west"] <= float(lon) <= grid["bbox"]["east"]
+        ][:8],
         "cells": enriched_cells,
     }
 

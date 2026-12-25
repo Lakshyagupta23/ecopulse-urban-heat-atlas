@@ -134,6 +134,13 @@ export interface HourlyPreviewItem {
   solar_wm2: number;
 }
 
+export interface CityLandmark {
+  label: string;
+  full_name: string;
+  lat: number;
+  lon: number;
+}
+
 export interface GridResponse {
   city_id: string;
   zone: string;
@@ -153,6 +160,7 @@ export interface GridResponse {
   hour: number | null;
   weather: WeatherScenario;
   hourly_preview?: HourlyPreviewItem[];
+  landmarks?: CityLandmark[];
   advisory: HeatAdvisory;
   summary: GridSummary;
   satellite_note: string;
