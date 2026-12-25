@@ -141,6 +141,12 @@ export interface CityLandmark {
   lon: number;
 }
 
+export interface DataQuality {
+  osm_real: boolean;
+  elevation_real: boolean;
+  landmarks_source: string;
+}
+
 export interface GridResponse {
   city_id: string;
   zone: string;
@@ -156,6 +162,8 @@ export interface GridResponse {
   };
   weather_mode: string;
   weather_source: string;
+  summer_peak_source?: string;
+  data_quality?: DataQuality;
   scenario: ScenarioId;
   hour: number | null;
   weather: WeatherScenario;

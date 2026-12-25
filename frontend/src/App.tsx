@@ -732,6 +732,22 @@ export default function App() {
                 </div>
               )}
 
+              {grid.data_quality && (!grid.data_quality.osm_real || !grid.data_quality.elevation_real || grid.weather_mode === 'cached') && (
+                <div className="rail-section">
+                  <div className="dq-warning">
+                    {!grid.data_quality.osm_real
+                      ? 'Estimated morphology fallback active (Overpass was unavailable). '
+                      : ''}
+                    {!grid.data_quality.elevation_real
+                      ? 'Fallback elevation used (DEM API was unavailable). '
+                      : ''}
+                    {grid.weather_mode === 'cached'
+                      ? 'Using cached local weather snapshot.'
+                      : ''}
+                  </div>
+                </div>
+              )}
+
               <section className="rail-section">
                 <div className="search-jump">
                   <Search size={13} className="search-icon" />
@@ -770,8 +786,11 @@ export default function App() {
                     <span className="hero-temp-unit">°C</span>
                   </div>
                   <div className="hero-meta-stack">
-                    <span className="hero-meta-line">{compareMode === 'before' && hasPlan ? 'Baseline peak' : `HI ${liveSummary.peak_heat_index_c.toFixed(1)}°C`}</span>
-                    <span className="hero-meta-line">RH {grid.weather.rh_pct.toFixed(0)}% · {grid.weather.wind_kmh.toFixed(1)} km/h</span>
+              <span className="hero-meta-line">{compareMode === 'before' && hasPlan ? 'Baseline peak' : `HI ${liveSummary.peak_heat_index_c.toFixed(1)}°C`}</span>
+              <span className="hero-meta-line">RH {grid.weather.rh_pct.toFixed(0)}% · {grid.weather.wind_kmh.toFixed(1)} km/h</span>
+              {scenario === 'summer' && grid.summer_peak_source && (
+                <span className="hero-meta-line">{grid.summer_peak_source}</span>
+              )}
                   </div>
                 </div>
 

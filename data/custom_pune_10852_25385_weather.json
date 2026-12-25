@@ -1,0 +1,215 @@
+{
+  "source": "Open-Meteo Forecast API (Live)",
+  "summer_peak_source": "Open-Meteo Archive (2025-04-27)",
+  "mode": "live",
+  "fetched_at_utc": "2026-12-25T17:28:18.866668+00:00",
+  "location": {
+    "name": "Pune, Pune City Subdistrict, Pune, Maharashtra, 411001, India",
+    "lat": 18.52137,
+    "lon": 73.85451
+  },
+  "elevation_m": 543.0,
+  "timezone": "Asia/Kolkata",
+  "scenarios": {
+    "live": {
+      "label": "Live Now",
+      "time_label": "2026-12-25 22:45",
+      "temp_c": 23.2,
+      "rh_pct": 59.0,
+      "wind_kmh": 5.4,
+      "solar_wm2": 0.0,
+      "prev_solar_wm2": 0.0,
+      "hour_local": 22.75
+    },
+    "plus3h": {
+      "label": "+3h Nowcast",
+      "time_label": "2026-12-26 01:00",
+      "temp_c": 21.4,
+      "rh_pct": 72.0,
+      "wind_kmh": 2.3,
+      "solar_wm2": 0.0,
+      "prev_solar_wm2": 0.0,
+      "hour_local": 1.0
+    },
+    "summer": {
+      "label": "Peak 41.5\u00b0C",
+      "time_label": "Peak Stress Test (2025-04-27, 14:30)",
+      "temp_c": 41.5,
+      "rh_pct": 39.0,
+      "wind_kmh": 5.5,
+      "solar_wm2": 910.0,
+      "prev_solar_wm2": 860.0,
+      "hour_local": 14.5
+    }
+  },
+  "hourly_preview": [
+    {
+      "time": "2026-12-25T22:00",
+      "temp_c": 23.4,
+      "rh_pct": 57.0,
+      "wind_kmh": 5.4,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-25T23:00",
+      "temp_c": 22.5,
+      "rh_pct": 64.0,
+      "wind_kmh": 4.9,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T00:00",
+      "temp_c": 21.9,
+      "rh_pct": 68.0,
+      "wind_kmh": 4.9,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T01:00",
+      "temp_c": 21.4,
+      "rh_pct": 72.0,
+      "wind_kmh": 2.3,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T02:00",
+      "temp_c": 20.9,
+      "rh_pct": 75.0,
+      "wind_kmh": 1.4,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T03:00",
+      "temp_c": 20.5,
+      "rh_pct": 77.0,
+      "wind_kmh": 1.5,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T04:00",
+      "temp_c": 20.0,
+      "rh_pct": 79.0,
+      "wind_kmh": 1.9,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T05:00",
+      "temp_c": 19.5,
+      "rh_pct": 82.0,
+      "wind_kmh": 2.1,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T06:00",
+      "temp_c": 19.2,
+      "rh_pct": 84.0,
+      "wind_kmh": 1.8,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T07:00",
+      "temp_c": 19.2,
+      "rh_pct": 85.0,
+      "wind_kmh": 2.5,
+      "solar_wm2": 5.0
+    },
+    {
+      "time": "2026-12-26T08:00",
+      "temp_c": 20.7,
+      "rh_pct": 78.0,
+      "wind_kmh": 2.7,
+      "solar_wm2": 94.0
+    },
+    {
+      "time": "2026-12-26T09:00",
+      "temp_c": 23.1,
+      "rh_pct": 67.0,
+      "wind_kmh": 1.8,
+      "solar_wm2": 239.0
+    },
+    {
+      "time": "2026-12-26T10:00",
+      "temp_c": 25.9,
+      "rh_pct": 53.0,
+      "wind_kmh": 3.7,
+      "solar_wm2": 448.0
+    },
+    {
+      "time": "2026-12-26T11:00",
+      "temp_c": 27.9,
+      "rh_pct": 44.0,
+      "wind_kmh": 2.7,
+      "solar_wm2": 563.0
+    },
+    {
+      "time": "2026-12-26T12:00",
+      "temp_c": 28.8,
+      "rh_pct": 40.0,
+      "wind_kmh": 3.1,
+      "solar_wm2": 546.0
+    },
+    {
+      "time": "2026-12-26T13:00",
+      "temp_c": 29.0,
+      "rh_pct": 39.0,
+      "wind_kmh": 2.7,
+      "solar_wm2": 433.0
+    },
+    {
+      "time": "2026-12-26T14:00",
+      "temp_c": 30.4,
+      "rh_pct": 35.0,
+      "wind_kmh": 2.7,
+      "solar_wm2": 562.0
+    },
+    {
+      "time": "2026-12-26T15:00",
+      "temp_c": 30.9,
+      "rh_pct": 33.0,
+      "wind_kmh": 3.8,
+      "solar_wm2": 435.0
+    },
+    {
+      "time": "2026-12-26T16:00",
+      "temp_c": 30.5,
+      "rh_pct": 33.0,
+      "wind_kmh": 6.4,
+      "solar_wm2": 254.0
+    },
+    {
+      "time": "2026-12-26T17:00",
+      "temp_c": 28.1,
+      "rh_pct": 44.0,
+      "wind_kmh": 12.6,
+      "solar_wm2": 123.0
+    },
+    {
+      "time": "2026-12-26T18:00",
+      "temp_c": 26.0,
+      "rh_pct": 51.0,
+      "wind_kmh": 10.9,
+      "solar_wm2": 14.0
+    },
+    {
+      "time": "2026-12-26T19:00",
+      "temp_c": 25.2,
+      "rh_pct": 54.0,
+      "wind_kmh": 6.2,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T20:00",
+      "temp_c": 24.7,
+      "rh_pct": 55.0,
+      "wind_kmh": 5.6,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T21:00",
+      "temp_c": 24.0,
+      "rh_pct": 57.0,
+      "wind_kmh": 4.8,
+      "solar_wm2": 0.0
+    }
+  ]
+}

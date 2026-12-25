@@ -1,0 +1,185 @@
+{
+  "custom_pune_10852_25385": {
+    "id": "custom_pune_10852_25385",
+    "name": "Pune, Pune City Subdistrict, Pune, Maharashtra, 411001, India",
+    "short_name": "Pune",
+    "center": {
+      "lat": 18.52137,
+      "lon": 73.85451
+    },
+    "bbox": {
+      "south": 18.50957,
+      "north": 18.53317,
+      "west": 73.84207,
+      "east": 73.86695
+    },
+    "summer_temp_c": 41.5,
+    "summer_rh_pct": 39.0,
+    "grid_file": "custom_pune_10852_25385_grid.json",
+    "weather_file": "custom_pune_10852_25385_weather.json",
+    "landmarks": [
+      [
+        "Ganesh Peth",
+        18.51542,
+        73.86474
+      ],
+      [
+        "Kasba Peth",
+        18.52191,
+        73.85827
+      ],
+      [
+        "Narayan Peth",
+        18.51558,
+        73.85108
+      ],
+      [
+        "Somwar Peth",
+        18.52207,
+        73.86524
+      ],
+      [
+        "Guruwar Peth",
+        18.51136,
+        73.85762
+      ],
+      [
+        "Shukrawar Peth",
+        18.51135,
+        73.85401
+      ],
+      [
+        "Sadashiv Peth",
+        18.51078,
+        73.85021
+      ],
+      [
+        "Shaniwar Peth",
+        18.51928,
+        73.85249
+      ]
+    ]
+  },
+  "custom_hyderabad_10736_25847": {
+    "id": "custom_hyderabad_10736_25847",
+    "name": "Hyderabad, Bahadurpura mandal, Hyderabad, Telangana, India",
+    "short_name": "Hyderabad",
+    "center": {
+      "lat": 17.36059,
+      "lon": 78.47406
+    },
+    "bbox": {
+      "south": 17.34879,
+      "north": 17.37239,
+      "west": 78.4617,
+      "east": 78.48642
+    },
+    "summer_temp_c": 38.7,
+    "summer_rh_pct": 47.0,
+    "grid_file": "custom_hyderabad_10736_25847_grid.json",
+    "weather_file": "custom_hyderabad_10736_25847_weather.json",
+    "landmarks": [
+      [
+        "Moghalpura",
+        17.35753,
+        78.47708
+      ],
+      [
+        "Purani Haveli",
+        17.36635,
+        78.48054
+      ],
+      [
+        "Hussaini Alam",
+        17.36189,
+        78.46675
+      ],
+      [
+        "Khilwat",
+        17.35621,
+        78.46837
+      ],
+      [
+        "Shah Ali Banda",
+        17.35305,
+        78.47175
+      ],
+      [
+        "Yakutpura",
+        17.35863,
+        78.4858
+      ],
+      [
+        "Charminar (u/c)",
+        17.36193,
+        78.47999
+      ],
+      [
+        "Salar Jung Museum (u/c)",
+        17.37178,
+        78.48226
+      ]
+    ]
+  },
+  "custom_shillong_11558_27188": {
+    "id": "custom_shillong_11558_27188",
+    "name": "Shillong, East Khasi Hills, Meghalaya, 793001, India",
+    "short_name": "Shillong",
+    "center": {
+      "lat": 25.57599,
+      "lon": 91.88279
+    },
+    "bbox": {
+      "south": 25.56419,
+      "north": 25.58779,
+      "west": 91.86971,
+      "east": 91.89587
+    },
+    "summer_temp_c": 27.9,
+    "summer_rh_pct": 54.0,
+    "grid_file": "custom_shillong_11558_27188_grid.json",
+    "weather_file": "custom_shillong_11558_27188_weather.json",
+    "landmarks": [
+      [
+        "Lady Hydari Park",
+        25.56588,
+        91.88114
+      ],
+      [
+        "La Chaumiere Hills",
+        25.56766,
+        91.8874
+      ],
+      [
+        "Oxford Hill",
+        25.56771,
+        91.8753
+      ],
+      [
+        "Rilbong",
+        25.56845,
+        91.87148
+      ],
+      [
+        "Jaiaw",
+        25.58686,
+        91.87604
+      ],
+      [
+        "Lower Mawprem",
+        25.58479,
+        91.86979
+      ],
+      [
+        "Mawkhar",
+        25.58117,
+        91.87601
+      ],
+      [
+        "Upper Mawprem",
+        25.57935,
+        91.8705
+      ]
+    ]
+  }
+}

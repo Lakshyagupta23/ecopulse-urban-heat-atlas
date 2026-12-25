@@ -242,9 +242,9 @@ export default function ThermalMap({
       for (const lm of landmarks) {
         const icon = L.divIcon({
           className: '',
-          html: `<span class="cp-landmark-tag" title="${lm.full_name}">${lm.label}</span>`,
+          html: `<div class="landmark-anchor"><span class="landmark-dot"></span><span class="cp-landmark-tag" title="${lm.full_name}">${lm.label}</span></div>`,
           iconSize: [0, 0],
-          iconAnchor: [38, 10],
+          iconAnchor: [0, 0],
         });
         L.marker([lm.lat, lm.lon], { icon, interactive: false, zIndexOffset: 200 }).addTo(lmGroup);
       }
