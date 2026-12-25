@@ -170,10 +170,17 @@ export default function App() {
           setHour(Math.round(data.weather.hour_local) % 24);
         }
         const hottest = [...data.cells].sort((a, b) => b.delta_t_c - a.delta_t_c)[0];
-        const coolest = [...data.cells].sort((a, b) => a.delta_t_c - b.delta_t_c)[0];
+        const seenLm = new Set<string>();
+        const lmCells = data.cells.filter((c) => {
+          if (seenLm.has(c.landmark_near)) return false;
+          seenLm.add(c.landmark_near);
+          return true;
+        });
+        const firstLm = lmCells[0]?.id ?? data.cells[50]?.id ?? '';
+        const lastLm = lmCells[lmCells.length - 1]?.id ?? data.cells[340]?.id ?? '';
         setSelectedCellId((prev) => (prev && data.cells.some((c) => c.id === prev) ? prev : hottest?.id ?? null));
-        setRouteStart((prev) => (prev && data.cells.some((c) => c.id === prev) ? prev : data.cells[50]?.id ?? coolest?.id ?? ''));
-        setRouteEnd((prev) => (prev && data.cells.some((c) => c.id === prev) ? prev : data.cells[340]?.id ?? hottest?.id ?? ''));
+        setRouteStart((prev) => (prev && lmCells.some((c) => c.id === prev) ? prev : firstLm));
+        setRouteEnd((prev) => (prev && lmCells.some((c) => c.id === prev) && prev !== firstLm ? prev : lastLm));
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : 'Could not load urban grid data.');
@@ -789,7 +796,7 @@ export default function App() {
               <span className="hero-meta-line">{compareMode === 'before' && hasPlan ? 'Baseline peak' : `HI ${liveSummary.peak_heat_index_c.toFixed(1)}°C`}</span>
               <span className="hero-meta-line">RH {grid.weather.rh_pct.toFixed(0)}% · {grid.weather.wind_kmh.toFixed(1)} km/h</span>
               {scenario === 'summer' && grid.summer_peak_source && (
-                <span className="hero-meta-line">{grid.summer_peak_source}</span>
+                <span className="hero-meta-line">{grid.summer_peak_source.replace('Open-Meteo Archive', 'Archive')}</span>
               )}
                   </div>
                 </div>

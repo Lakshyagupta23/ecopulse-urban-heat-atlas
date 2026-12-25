@@ -387,6 +387,11 @@
   background: var(--bg-canvas);
 }
 
+/* Override Leaflet default plus-lighter which clips Light Mode @2x tiles to white and causes 1px seams */
+.leaflet-container img.leaflet-tile {
+  mix-blend-mode: normal !important;
+}
+
 /* Floating Left Frosted Rail */
 .floating-rail {
   position: absolute;
@@ -1901,6 +1906,10 @@
   background: #38bdf8;
 }
 
+.legend-sq.is-noise {
+  background: var(--thermal-warm);
+}
+
 .error-chart-svg {
   width: 100%;
   height: 174px;
@@ -2986,6 +2995,26 @@
 .maplibregl-ctrl-bottom-left {
   left: 384px !important;
   bottom: 76px !important;
+}
+
+.maplibregl-ctrl-bottom-right {
+  right: 274px !important;
+  bottom: 20px !important;
+}
+
+.maplibregl-ctrl-attrib {
+  background: var(--bg-surface-frost) !important;
+  color: var(--ink-secondary) !important;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--r-sm);
+}
+
+.maplibregl-ctrl-attrib a {
+  color: var(--ink-primary) !important;
+}
+
+.hero-meta-line {
+  white-space: nowrap;
 }
 
 .is-hidden {

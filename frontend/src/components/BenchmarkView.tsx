@@ -43,7 +43,10 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
           <div className="hero-copy">
             <h1 className="page-title">ML Benchmark & Data Transparency</h1>
             <p className="page-sub">
-              Holdout validation across 4 models (trained on the 9,360-row Connaught Place seasonal dataset and applied zero-shot to {grid?.zone ?? 'the active city'}).
+              Holdout validation across 4 models (trained on the 9,360-row Connaught Place seasonal dataset
+              {!grid || grid.city_id === 'cp_delhi'
+                ? ' and evaluated on holdout blocks).'
+                : ` and applied zero-shot to ${grid.zone}).`}
             </p>
           </div>
           <div className="kpi-strip">
@@ -111,13 +114,11 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
                 <span className="chart-legend-dots">
                   <span><i className="legend-sq is-mae" />MAE (°C)</span>
                   <span><i className="legend-sq is-rmse" />RMSE (°C)</span>
+                  <span><i className="legend-sq is-noise" />0.14°C noise floor</span>
                 </span>
               </div>
               <svg className="error-chart-svg" viewBox="0 0 520 168" role="img" aria-label="MAE and RMSE comparison chart">
                 <line x1="20" y1={noiseY} x2="500" y2={noiseY} stroke="var(--thermal-warm)" strokeWidth="1.2" strokeDasharray="5 4" />
-                <text x="498" y={noiseY - 5} textAnchor="end" fontSize="9.5" fill="var(--thermal-warm)" fontFamily="JetBrains Mono, monospace">
-                  0.14°C noise floor
-                </text>
                 {models.models.map((m, idx) => {
                   const groupX = 54 + idx * 116;
                   const maeH = Math.max(4, (m.mae_c / maxErr) * chartHeight);

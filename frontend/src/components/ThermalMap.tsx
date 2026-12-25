@@ -363,7 +363,7 @@ export default function ThermalMap({
       if (!showingBefore) {
         const cf = getCellFill(cell, after, layer, minDelta, maxDelta, false);
         const rect = L.rectangle(cell.bounds, {
-          pane: isSplit ? 'cooledPane' : undefined,
+          pane: isSplit ? 'cooledPane' : 'overlayPane',
           fillColor: cf.color,
           fillOpacity: isSelected ? Math.min(0.84, cf.opacity + 0.24) : cf.opacity,
           color: isSelected ? '#ffffff' : appliedKind ? '#0a3c33' : '#ffffff',
@@ -411,7 +411,7 @@ export default function ThermalMap({
           L.marker([cell.lat, cell.lon], {
             icon,
             interactive: false,
-            pane: isSplit ? 'cooledPane' : undefined,
+            pane: isSplit ? 'cooledPane' : 'markerPane',
           }).addTo(coolGroup);
         } else if (hotspotIds.has(cell.id) && (layer === 'temp' || layer === 'flood' || layer === 'combined' || layer === 'health')) {
           const pinIcon = L.divIcon({
