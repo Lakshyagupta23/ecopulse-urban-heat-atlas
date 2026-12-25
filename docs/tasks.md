@@ -6,9 +6,17 @@
 - [x] Build `backend/data_pipeline.py` and cache real CP grid + weather JSON in `data/`
 - [x] Build `backend/physics_model.py` and `backend/train_models.py` (benchmark Ridge, RF, HistGB, PyTorch MLP)
 - [x] Build `backend/optimizer.py` (greedy marginal cooling gain + neighbor spillover)
-- [x] Build `backend/main.py` (`FastAPI`) + `backend/tests/test_api.py` (`pytest` verification: 5/5 passed)
-- [x] Scaffold and build `frontend/` (`Vite` + `React` + `TS` + `Leaflet` Civic Climate Atlas UI)
-- [ ] Visual browser check (pending Chrome remote debugging approval - live HTTP proxy verified)
+- [x] Build `backend/main.py` (`FastAPI`) + `backend/tests/test_api.py` (`pytest` verification: 14/14 passed)
+- [x] Scaffold and build `frontend/` (`Vite` + `React` + `TS` + `Leaflet` + `MapLibre GL 3D`)
+- [x] Wire CARTO Positron/Voyager/Dark Matter tiles + free Esri Satellite + OpenFreeMap 3D buildings
+- [x] Pre-cache all 4 cities offline (`cp_delhi`, `ghaziabad_ipec`, `hauz_khas`, `bengaluru_mg`) + online Nominatim city search
+- [x] Add v5/v6 upgrades: Before/After Wipe, 24h Time-Lapse, Cool-Walk Dijkstra + Google Maps link, Heat-Health Advisory, 5-Yr ROI/CO2, Custom Costs, Strategy Compare, Flood + Combined Hazard, Pareto Frontier, ESP32 Sensor Ingest/Demo, Printable PDF Brief
+- [x] Authenticate Google Earth Engine (`ecopulse-518815`) and cache real Landsat-9 30m LST/NDVI for all 4 cities
+- [ ] Optional: Regenerate `.docx` report & `.pptx` deck to include new v5/v6/Landsat-9/3D screenshots and tables (current report & PPT match v1 results cleanly)
+- [ ] Optional: Update `README.md` to mention `Lab`, `3D MapLibre`, `GEE Landsat-9`, and 4 cached cities
+- [ ] Optional: Replace `Simulated Demo` ESP32 batch with real hardware (`~₹400`) later if desired
+- [ ] Optional: Add localhost/domain referrer restriction to CARTO API key in CARTO dashboard
+- [ ] Visual browser audit after Vite worker fix (hard-refresh `http://127.0.0.1:5173` to confirm 3D map renders cleanly)
 - [x] Generate charts/map visual assets for report & PPT
 - [x] Generate `deliverables/EcoPulse_Mini_Project_Report.docx` matching IPEC/AKTU template
 - [x] Generate `deliverables/EcoPulse_Presentation.pptx`
