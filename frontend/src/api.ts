@@ -146,3 +146,111 @@ export async function postRoute(
     }),
   );
 }
+
+export interface ParetoPoint {
+  id: string;
+  label: string;
+  spent_inr: number;
+  equity_weight: number;
+  mean_temp_drop_c: number;
+  peak_temp_drop_c: number;
+  exposure_reduction_pct: number;
+  counts: Record<InterventionKind, number>;
+  placements: Record<string, InterventionKind>;
+  efficiency_per_lakh: number;
+  pareto_optimal: boolean;
+}
+
+export interface ParetoResponse {
+  max_budget_inr: number;
+  points: ParetoPoint[];
+  optimal_count: number;
+}
+
+export async function postPareto(
+  city: string,
+  scenario: ScenarioId,
+  hour: number | null,
+  budgetInr: number,
+  costOverrides?: Record<InterventionKind, number>,
+): Promise<ParetoResponse> {
+  return parseJson<ParetoResponse>(
+    await fetch('/api/pareto', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city, scenario, hour, budget_inr: budgetInr, cost_overrides: costOverrides }),
+    }),
+  );
+}
+
+export interface SensorReading {
+  device_id: string;
+  name: string;
+  cell_id: string;
+  lat: number;
+  lon: number;
+  observed_c: number;
+  predicted_c: number;
+  error_c: number;
+  rh_pct: number;
+  source: string;
+  recorded_at_utc: string;
+}
+
+export interface SensorsResponse {
+  city_id: string;
+  count: number;
+  mae_c: number | null;
+  rmse_c: number | null;
+  bias_c: number | null;
+  readings: SensorReading[];
+  firmware_snippet: string;
+}
+
+export async function fetchSensors(
+  city: string,
+  scenario: ScenarioId,
+  hour: number | null,
+): Promise<SensorsResponse> {
+  const qs = new URLSearchParams({ city, scenario });
+  if (hour !== null) qs.set('hour', String(hour));
+  return parseJson<SensorsResponse>(await fetch(`/api/sensors?${qs.toString()}`));
+}
+
+export async function postSeedDemoSensors(city: string, scenario: ScenarioId): Promise<{ status: string; seeded: number }> {
+  return parseJson(await fetch(`/api/sensors/demo?city=${encodeURIComponent(city)}&scenario=${scenario}`, { method: 'POST' }));
+}
+
+export async function deleteSensors(): Promise<{ status: string }> {
+  return parseJson(await fetch('/api/sensors', { method: 'DELETE' }));
+}
+
+export interface CalibrateResponse {
+  matched_points: number;
+  slope: number;
+  intercept: number;
+  bias_c: number;
+  rmse_before_c: number;
+  rmse_after_c: number;
+  formula: string;
+  gee_script: string;
+}
+
+export async function postCalibrateCsv(
+  city: string,
+  scenario: ScenarioId,
+  hour: number | null,
+  csvText: string,
+): Promise<CalibrateResponse> {
+  return parseJson<CalibrateResponse>(
+    await fetch('/api/satellite/calibrate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city, scenario, hour, csv_text: csvText }),
+    }),
+  );
+}
+
+export async function fetchGeeScript(): Promise<{ script: string }> {
+  return parseJson<{ script: string }>(await fetch('/api/satellite/gee_script'));
+}

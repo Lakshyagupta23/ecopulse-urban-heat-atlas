@@ -1,7 +1,7 @@
 export type ScenarioId = 'live' | 'plus3h' | 'summer';
 export type InterventionKind = 'tree' | 'cool_roof' | 'pocket_park';
-export type LayerId = 'temp' | 'health' | 'ndvi' | 'building' | 'green' | 'plan';
-export type ViewTab = 'map' | 'guide' | 'models';
+export type LayerId = 'temp' | 'health' | 'flood' | 'combined' | 'ndvi' | 'building' | 'green' | 'plan';
+export type ViewTab = 'map' | 'guide' | 'lab' | 'models';
 export type BasemapId = 'atlas' | 'streets' | 'satellite';
 
 export interface CitySummary {
@@ -77,6 +77,12 @@ export interface GridCell {
   predicted_temp_c: number;
   heat_index_c: number;
   ndvi_proxy: number;
+  flood_risk_score: number;
+  flood_risk_level: string;
+  sink_depth_m: number;
+  runoff_pct: number;
+  combined_hazard_score: number;
+  combined_hazard_tier: string;
   risk_score: number;
   risk_level: string;
   cooling_potential: Record<InterventionKind, number>;
@@ -92,6 +98,7 @@ export interface GridSummary {
   mean_delta_t_c: number;
   high_risk_cells: number;
   extreme_cells: number;
+  flood_risk_cells: number;
 }
 
 export interface GridResponse {

@@ -23,8 +23,10 @@ from data_pipeline import (
     fetch_weather,
     geocode_place,
 )
+from flood import compute_combined_hazard, compute_flood_scores
 from landmarks import HOW_TO_DEPLOY, describe_cell
 from optimizer import INTERVENTION_CATALOG, apply_interventions_to_temps, optimize_cooling_plan
+from pareto import generate_pareto_frontier
 from physics_model import (
     FEATURE_COLUMNS,
     build_feature_row,
@@ -35,6 +37,8 @@ from physics_model import (
 )
 from roi import compute_5yr_roi, compute_heat_health_advisory
 from routing import compute_cool_walk
+from satellite_calibration import GEE_EXPORT_SCRIPT, calibrate_from_csv
+from sensors import clear_readings, ingest_reading, seed_demo_sensors, validate_against_predictions
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
 METRICS_PATH = ARTIFACTS_DIR / "model_metrics.json"
@@ -304,11 +308,13 @@ def grid_state(
     wx = _hourly_scenario_weather(wx_payload, scenario, hour)
     cells = grid["cells"]
     base_deltas = _predict_base_deltas(cells, wx)
+    flood_map = compute_flood_scores(cells)
     ambient = float(wx["temp_c"])
 
     enriched_cells = []
     high_risk = 0
     extreme = 0
+    flood_high = 0
     temps = []
     deltas = []
     his = []
@@ -320,12 +326,16 @@ def grid_state(
         hi = compute_heat_index_c(pred_t, float(wx["rh_pct"]))
         risk_lvl = risk_category(ambient, dt)
         risk_score = compute_heat_risk_score(dt, float(c["exposure_weight"]), ambient)
+        flood_info = flood_map[cid]
+        combined_info = compute_combined_hazard(risk_score, float(flood_info["flood_risk_score"]))
         ndvi_proxy = round(max(-0.15, min(0.85, 0.78 * float(c["green_cover"]) - 0.14 * float(c["road_impervious"]) + 0.05)), 3)
         if risk_lvl == "High":
             high_risk += 1
         elif risk_lvl == "Extreme":
             high_risk += 1
             extreme += 1
+        if str(flood_info["flood_risk_level"]) in ("High", "Severe"):
+            flood_high += 1
         temps.append(pred_t)
         deltas.append(dt)
         his.append(hi)
@@ -334,6 +344,8 @@ def grid_state(
             {
                 **c,
                 **describe_cell(c, city),
+                **flood_info,
+                **combined_info,
                 "delta_t_c": dt,
                 "predicted_temp_c": pred_t,
                 "heat_index_c": hi,
@@ -377,6 +389,7 @@ def grid_state(
             "mean_delta_t_c": round(sum(deltas) / len(deltas), 2),
             "high_risk_cells": high_risk,
             "extreme_cells": extreme,
+            "flood_risk_cells": flood_high,
         },
         "satellite_note": (
             "Aerial tiles via free Esri World Imagery; NDVI overlay is derived from real OSM green/impervious morphology. "
@@ -494,5 +507,103 @@ def route_cool_walk(req: RouteRequest) -> Dict:
 
     try:
         return compute_cool_walk(cells, temps_by_id, req.start_id, req.end_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+class SensorIngestRequest(BaseModel):
+    device_id: str = Field(min_length=2, max_length=64)
+    name: str = Field(default="Street Node", max_length=80)
+    city: str = "cp_delhi"
+    lat: float = Field(ge=-80.0, le=80.0)
+    lon: float = Field(ge=-180.0, le=180.0)
+    temp_c: float = Field(ge=-20.0, le=65.0)
+    rh_pct: float = Field(default=40.0, ge=0.0, le=100.0)
+
+
+class CalibrateCsvRequest(BaseModel):
+    city: str = "cp_delhi"
+    scenario: Literal["live", "plus3h", "summer"] = "summer"
+    hour: Optional[int] = Field(default=None, ge=0, le=23)
+    csv_text: str = Field(min_length=12)
+
+
+@app.post("/api/pareto")
+def pareto_frontier(req: OptimizeRequest) -> Dict:
+    grid = _load_grid(req.city)
+    wx_payload = _load_weather(req.city)
+    wx = _hourly_scenario_weather(wx_payload, req.scenario, req.hour)
+    cells = grid["cells"]
+    base_deltas = _predict_base_deltas(cells, wx)
+    ambient = float(wx["temp_c"])
+    return generate_pareto_frontier(
+        cells=cells,
+        base_deltas=base_deltas,
+        max_budget_inr=req.budget_inr,
+        ambient_temp_c=ambient,
+        cost_overrides=_cost_dict(req.cost_overrides),
+    )
+
+
+@app.get("/api/sensors")
+def get_sensors(
+    city: str = Query(default="cp_delhi"),
+    scenario: Literal["live", "plus3h", "summer"] = Query(default="live"),
+    hour: Optional[int] = Query(default=None, ge=0, le=23),
+) -> Dict:
+    grid = _load_grid(city)
+    wx_payload = _load_weather(city)
+    wx = _hourly_scenario_weather(wx_payload, scenario, hour)
+    cells = grid["cells"]
+    base_deltas = _predict_base_deltas(cells, wx)
+    ambient = float(wx["temp_c"])
+    preds = {str(c["id"]): round(ambient + base_deltas[str(c["id"])], 2) for c in cells}
+    return validate_against_predictions(city, cells, preds)
+
+
+@app.post("/api/sensors/ingest")
+def post_sensor_ingest(req: SensorIngestRequest) -> Dict:
+    saved = ingest_reading(req.model_dump())
+    return {"status": "ok", "reading": saved}
+
+
+@app.post("/api/sensors/demo")
+def post_sensor_demo(
+    city: str = Query(default="cp_delhi"),
+    scenario: Literal["live", "plus3h", "summer"] = Query(default="live"),
+) -> Dict:
+    grid = _load_grid(city)
+    wx_payload = _load_weather(city)
+    wx = _hourly_scenario_weather(wx_payload, scenario, None)
+    cells = grid["cells"]
+    base_deltas = _predict_base_deltas(cells, wx)
+    ambient = float(wx["temp_c"])
+    preds = {str(c["id"]): round(ambient + base_deltas[str(c["id"])], 2) for c in cells}
+    seeded = seed_demo_sensors(city, cells, preds)
+    return {"status": "ok", "seeded": len(seeded)}
+
+
+@app.delete("/api/sensors")
+def delete_sensors() -> Dict:
+    clear_readings()
+    return {"status": "cleared"}
+
+
+@app.get("/api/satellite/gee_script")
+def get_gee_script() -> Dict:
+    return {"script": GEE_EXPORT_SCRIPT}
+
+
+@app.post("/api/satellite/calibrate")
+def post_calibrate_satellite(req: CalibrateCsvRequest) -> Dict:
+    grid = _load_grid(req.city)
+    wx_payload = _load_weather(req.city)
+    wx = _hourly_scenario_weather(wx_payload, req.scenario, req.hour)
+    cells = grid["cells"]
+    base_deltas = _predict_base_deltas(cells, wx)
+    ambient = float(wx["temp_c"])
+    preds = {str(c["id"]): round(ambient + base_deltas[str(c["id"])], 2) for c in cells}
+    try:
+        return calibrate_from_csv(req.csv_text, cells, preds)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
