@@ -392,6 +392,44 @@ def build_grid(force: bool = False) -> Dict:
     return grid_payload
 
 
+def build_city_grid_and_weather(city_id: str) -> Tuple[Dict, Dict]:
+    """Fetch & cache real OSM + Open-Meteo grid/weather for any preset city."""
+    from city_presets import CITY_PRESETS
+
+    if city_id not in CITY_PRESETS:
+        raise ValueError(f"Unknown city preset: {city_id}")
+    spec = CITY_PRESETS[city_id]
+    grid_path = DATA_DIR / str(spec["grid_file"])
+    wx_path = DATA_DIR / str(spec["weather_file"])
+
+    if grid_path.exists() and wx_path.exists():
+        return (
+            json.loads(grid_path.read_text(encoding="utf-8")),
+            json.loads(wx_path.read_text(encoding="utf-8")),
+        )
+
+    global BBOX, CENTER_LAT, CENTER_LON, GRID_CACHE, WEATHER_CACHE
+    orig = (BBOX, CENTER_LAT, CENTER_LON, GRID_CACHE, WEATHER_CACHE)
+    try:
+        BBOX = dict(spec["bbox"])  # type: ignore[arg-type]
+        CENTER_LAT = float(spec["center"]["lat"])  # type: ignore[index]
+        CENTER_LON = float(spec["center"]["lon"])  # type: ignore[index]
+        GRID_CACHE = grid_path
+        WEATHER_CACHE = wx_path
+        grid = build_grid(force=True)
+        grid["zone"] = str(spec["name"])
+        grid_path.write_text(json.dumps(grid, indent=2), encoding="utf-8")
+
+        wx = fetch_weather(force=True)
+        wx["location"]["name"] = str(spec["name"])
+        wx["scenarios"]["summer"]["temp_c"] = float(spec["summer_temp_c"])
+        wx["scenarios"]["summer"]["rh_pct"] = float(spec["summer_rh_pct"])
+        wx_path.write_text(json.dumps(wx, indent=2), encoding="utf-8")
+        return grid, wx
+    finally:
+        BBOX, CENTER_LAT, CENTER_LON, GRID_CACHE, WEATHER_CACHE = orig
+
+
 if __name__ == "__main__":
     print("Fetching Connaught Place OSM morphology + elevation...")
     g = build_grid(force=True)

@@ -197,6 +197,45 @@ export default function PlantingGuideView({
           })}
         </div>
 
+        {optResult && optResult.roi_5yr && (
+          <div className="roi-panel-card">
+            <div className="card-head">
+              <div>
+                <div className="card-title">5-Year Cooling ROI & Carbon Estimator</div>
+                <div className="priority-stats">{optResult.roi_5yr.note}</div>
+              </div>
+              <span className="cost-pill">Payback ~{optResult.roi_5yr.estimated_payback_years} yrs</span>
+            </div>
+            <div className="kpi-strip">
+              <div className="kpi-strip-item">
+                <span className="kpi-strip-label">5-Yr AC Saved</span>
+                <span className="kpi-strip-val">{(optResult.roi_5yr.total_5yr_kwh_saved / 1000).toFixed(1)} MWh</span>
+              </div>
+              <div className="kpi-strip-item">
+                <span className="kpi-strip-label">5-Yr Bill Saved</span>
+                <span className="kpi-strip-val is-teal">₹{(optResult.roi_5yr.total_5yr_inr_saved / 100000).toFixed(2)}L</span>
+              </div>
+              <div className="kpi-strip-item">
+                <span className="kpi-strip-label">CO₂ Avoided + Captured</span>
+                <span className="kpi-strip-val is-teal">{optResult.roi_5yr.total_5yr_co2_tonnes.toFixed(1)} t</span>
+              </div>
+              <div className="kpi-strip-item">
+                <span className="kpi-strip-label">Tariff Baseline</span>
+                <span className="kpi-strip-val">₹{optResult.roi_5yr.tariff_inr_per_kwh}/kWh</span>
+              </div>
+            </div>
+            <div className="roi-year-grid">
+              {optResult.roi_5yr.yearly.map((yr) => (
+                <div key={yr.year} className="roi-year-col">
+                  <span className="roi-year-title">Year {yr.year}</span>
+                  <span className="roi-year-inr">₹{(yr.inr_saved / 1000).toFixed(0)}k</span>
+                  <span className="roi-year-sub">{(yr.kwh_saved / 1000).toFixed(1)} MWh · {(yr.co2_kg / 1000).toFixed(1)}t CO₂</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="table-card">
           <div className="filter-bar">
             <div className="table-title-group">

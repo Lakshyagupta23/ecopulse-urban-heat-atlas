@@ -1,4 +1,4 @@
-"""Pytest checks for EcoPulse backend API, physics, and optimizer."""
+"""Pytest checks for EcoPulse v2 backend API, routing, ROI, advisory, and optimizer."""
 
 from __future__ import annotations
 
@@ -25,13 +25,30 @@ def test_health_ready():
     assert body["model_ready"] is True
 
 
-def test_grid_returns_400_cp_cells():
+def test_cities_listed():
+    res = client.get("/api/cities")
+    assert res.status_code == 200
+    ids = [c["id"] for c in res.json()["cities"]]
+    assert "cp_delhi" in ids
+    assert "ghaziabad_ipec" in ids
+
+
+def test_grid_returns_400_cp_cells_and_advisory():
     for scenario in ("live", "plus3h", "summer"):
         res = client.get(f"/api/grid?scenario={scenario}")
         assert res.status_code == 200
         body = res.json()
         assert len(body["cells"]) == 400
         assert body["summary"]["peak_temp_c"] >= body["summary"]["mean_temp_c"]
+        assert "tier" in body["advisory"]
+        assert "ndvi_proxy" in body["cells"][0]
+        assert "zone_name" in body["cells"][0]
+
+
+def test_grid_hourly_timelapse():
+    night = client.get("/api/grid?scenario=summer&hour=3").json()
+    peak = client.get("/api/grid?scenario=summer&hour=14").json()
+    assert peak["summary"]["peak_temp_c"] > night["summary"]["peak_temp_c"] + 5.0
 
 
 def test_models_metrics_loaded():
@@ -43,15 +60,45 @@ def test_models_metrics_loaded():
     assert len(body["feature_importance"]) > 5
 
 
-def test_optimizer_respects_budget_and_cools():
+def test_optimizer_respects_budget_cost_overrides_and_roi():
     budget = 350000
-    res = client.post("/api/optimize", json={"scenario": "summer", "budget_inr": budget})
+    res = client.post(
+        "/api/optimize",
+        json={
+            "scenario": "summer",
+            "budget_inr": budget,
+            "balanced_mix": True,
+            "cost_overrides": {"tree": 10000, "cool_roof": 16000, "pocket_park": 30000},
+        },
+    )
     assert res.status_code == 200
     body = res.json()
     assert body["spent_inr"] <= budget
     assert len(body["actions"]) > 0
     assert body["impact"]["mean_temp_drop_c"] > 0
     assert body["impact"]["exposure_reduction_pct"] > 0
+    assert body["roi_5yr"]["total_5yr_inr_saved"] > 0
+    assert len(body["roi_5yr"]["yearly"]) == 5
+
+
+def test_compare_strategies():
+    res = client.post("/api/compare_strategies", json={"scenario": "summer", "budget_inr": 480000})
+    assert res.status_code == 200
+    body = res.json()
+    assert "cost_optimal" in body and "balanced_mix" in body
+    assert body["cost_optimal"]["spent_inr"] <= 480000
+    assert body["balanced_mix"]["spent_inr"] <= 480000
+
+
+def test_cool_walk_route_dijkstra():
+    res = client.post(
+        "/api/route",
+        json={"scenario": "summer", "start_id": "r02c02", "end_id": "r17c17"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert len(body["fastest"]["coords"]) >= 10
+    assert body["coolest"]["avg_temp_c"] <= body["fastest"]["avg_temp_c"] + 0.01
 
 
 def test_manual_predict_applies_cooling():
@@ -66,3 +113,4 @@ def test_manual_predict_applies_cooling():
     body = res.json()
     assert body["spent_inr"] == 35000
     assert body["cells_after"][cid]["cooling_applied_c"] > 0.5
+    assert body["roi_5yr"]["total_5yr_co2_tonnes"] > 0
