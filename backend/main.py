@@ -202,6 +202,7 @@ class OptimizeRequest(BaseModel):
     scenario: Literal["live", "plus3h", "summer"] = "summer"
     mode: Literal["temp", "flood", "combined", "health", "ndvi"] = "temp"
     hour: Optional[int] = Field(default=None, ge=0, le=23)
+    rainfall_mm_hr: float = Field(default=50.0, ge=10.0, le=200.0)
     budget_inr: int = Field(default=480000, ge=9000, le=5000000)
     existing_placements: Dict[str, str] = Field(default_factory=dict)
     allowed_types: Optional[List[str]] = None
@@ -213,6 +214,7 @@ class PredictRequest(BaseModel):
     city: str = "cp_delhi"
     scenario: Literal["live", "plus3h", "summer"] = "live"
     hour: Optional[int] = Field(default=None, ge=0, le=23)
+    rainfall_mm_hr: float = Field(default=50.0, ge=10.0, le=200.0)
     placements: Dict[str, str] = Field(default_factory=dict)
     cost_overrides: Optional[Dict[str, int]] = None
 
@@ -243,16 +245,25 @@ def _validate_placements(placements: Dict[str, str]) -> Dict[str, str]:
     return placements
 
 
-def _attach_flood_and_ndvi(cells: List[Dict], base_deltas: Dict[str, float], ambient: float, rh_pct: float) -> List[Dict]:
-    flood_map = compute_flood_scores(cells)
+def _attach_flood_and_ndvi(
+    cells: List[Dict],
+    base_deltas: Dict[str, float],
+    ambient: float,
+    rh_pct: float,
+    rainfall_mm_hr: float = 50.0,
+) -> List[Dict]:
+    flood_map = compute_flood_scores(cells, rainfall_mm_hr=rainfall_mm_hr)
     out: List[Dict] = []
     for c in cells:
         cid = str(c["id"])
         dt = base_deltas[cid]
         pred_t = round(ambient + dt, 2)
         hi = compute_heat_index_c(pred_t, rh_pct)
-        ndvi_proxy = round(max(-0.15, min(0.85, 0.78 * float(c["green_cover"]) - 0.14 * float(c["road_impervious"]) + 0.05)), 3)
-        out.append({**c, **flood_map[cid], "heat_index_c": hi, "ndvi_proxy": ndvi_proxy})
+        if c.get("s2_ndvi") is not None:
+            ndvi_val = round(float(c["s2_ndvi"]), 3)
+        else:
+            ndvi_val = round(max(-0.15, min(0.85, 0.78 * float(c["green_cover"]) - 0.14 * float(c["road_impervious"]) + 0.05)), 3)
+        out.append({**c, **flood_map[cid], "heat_index_c": hi, "ndvi_proxy": ndvi_val})
     return out
 
 
@@ -338,13 +349,14 @@ def grid_state(
     scenario: Literal["live", "plus3h", "summer"] = Query(default="live"),
     city: str = Query(default="cp_delhi"),
     hour: Optional[int] = Query(default=None, ge=0, le=23),
+    rainfall_mm_hr: float = Query(default=50.0, ge=10.0, le=200.0),
 ) -> Dict:
     grid = _load_grid(city)
     wx_payload = _load_weather(city)
     wx = _hourly_scenario_weather(wx_payload, scenario, hour)
     cells = grid["cells"]
     base_deltas = _predict_base_deltas(cells, wx)
-    flood_map = compute_flood_scores(cells)
+    flood_map = compute_flood_scores(cells, rainfall_mm_hr=rainfall_mm_hr)
     ambient = float(wx["temp_c"])
 
     enriched_cells = []
@@ -378,7 +390,10 @@ def grid_state(
         risk_score = compute_heat_risk_score(dt, float(c["exposure_weight"]), ambient)
         flood_info = flood_map[cid]
         combined_info = compute_combined_hazard(risk_score, float(flood_info["flood_risk_score"]))
-        ndvi_proxy = round(max(-0.15, min(0.85, 0.78 * float(c["green_cover"]) - 0.14 * float(c["road_impervious"]) + 0.05)), 3)
+        if c.get("s2_ndvi") is not None:
+            ndvi_proxy = round(float(c["s2_ndvi"]), 3)
+        else:
+            ndvi_proxy = round(max(-0.15, min(0.85, 0.78 * float(c["green_cover"]) - 0.14 * float(c["road_impervious"]) + 0.05)), 3)
         if risk_lvl == "High":
             high_risk += 1
         elif risk_lvl == "Extreme":
@@ -431,6 +446,8 @@ def grid_state(
         "weather_source": wx_payload.get("source", "Open-Meteo"),
         "scenario": scenario,
         "hour": hour,
+        "rainfall_mm_hr": rainfall_mm_hr,
+        "ndvi_source": "Sentinel-2 10m (observed)" if any(c.get("s2_ndvi") is not None for c in cells) else "OSM morphology proxy",
         "weather": wx,
         "hourly_preview": wx_payload.get("hourly_preview", [])[:24],
         "advisory": advisory,
@@ -475,7 +492,7 @@ def predict_custom(req: PredictRequest) -> Dict:
     base_deltas = _predict_base_deltas(raw_cells, wx)
     ambient = float(wx["temp_c"])
     rh_pct = float(wx["rh_pct"])
-    cells = _attach_flood_and_ndvi(raw_cells, base_deltas, ambient, rh_pct)
+    cells = _attach_flood_and_ndvi(raw_cells, base_deltas, ambient, rh_pct, rainfall_mm_hr=req.rainfall_mm_hr)
 
     cost_ov = _cost_dict(req.cost_overrides)
     updated = apply_interventions_to_temps(cells, base_deltas, req.placements, ambient, rh_pct=rh_pct)
@@ -522,7 +539,7 @@ def optimize(req: OptimizeRequest) -> Dict:
     base_deltas = _predict_base_deltas(raw_cells, wx)
     ambient = float(wx["temp_c"])
     rh_pct = float(wx["rh_pct"])
-    cells = _attach_flood_and_ndvi(raw_cells, base_deltas, ambient, rh_pct)
+    cells = _attach_flood_and_ndvi(raw_cells, base_deltas, ambient, rh_pct, rainfall_mm_hr=req.rainfall_mm_hr)
 
     return optimize_cooling_plan(
         cells=cells,
@@ -547,7 +564,7 @@ def compare_strategies(req: OptimizeRequest) -> Dict:
     base_deltas = _predict_base_deltas(raw_cells, wx)
     ambient = float(wx["temp_c"])
     rh_pct = float(wx["rh_pct"])
-    cells = _attach_flood_and_ndvi(raw_cells, base_deltas, ambient, rh_pct)
+    cells = _attach_flood_and_ndvi(raw_cells, base_deltas, ambient, rh_pct, rainfall_mm_hr=req.rainfall_mm_hr)
     cost_ov = _cost_dict(req.cost_overrides)
 
     pure = optimize_cooling_plan(
@@ -587,7 +604,7 @@ def route_cool_walk(req: RouteRequest) -> Dict:
         temps_by_id = {str(c["id"]): round(ambient + base_deltas[str(c["id"])], 2) for c in cells}
 
     try:
-        return compute_cool_walk(cells, temps_by_id, req.start_id, req.end_id)
+        return compute_cool_walk(cells, temps_by_id, req.start_id, req.end_id, city_id=req.city)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -618,7 +635,7 @@ def pareto_frontier(req: OptimizeRequest) -> Dict:
     base_deltas = _predict_base_deltas(raw_cells, wx)
     ambient = float(wx["temp_c"])
     rh_pct = float(wx["rh_pct"])
-    cells = _attach_flood_and_ndvi(raw_cells, base_deltas, ambient, rh_pct)
+    cells = _attach_flood_and_ndvi(raw_cells, base_deltas, ambient, rh_pct, rainfall_mm_hr=req.rainfall_mm_hr)
     return generate_pareto_frontier(
         cells=cells,
         base_deltas=base_deltas,

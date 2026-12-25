@@ -234,3 +234,26 @@ def test_grid_includes_hourly_preview_and_mode_aware_pareto():
         json={"scenario": "summer", "mode": "temp", "budget_inr": 250000, "cost_overrides": {"pocket_park": 2000}},
     ).json()
     assert opt["costs_used"]["pocket_park"] >= 20000
+
+
+def test_real_s2_ndvi_rainfall_scaling_street_routing_and_lst_benchmark():
+    # Real 10m Sentinel-2 NDVI served on cached cities
+    g_light = client.get("/api/grid?scenario=summer&city=cp_delhi&rainfall_mm_hr=20").json()
+    g_burst = client.get("/api/grid?scenario=summer&city=cp_delhi&rainfall_mm_hr=150").json()
+    assert "Sentinel-2" in g_light["ndvi_source"]
+    assert g_burst["summary"]["flood_risk_cells"] > g_light["summary"]["flood_risk_cells"]
+
+    # Street-snapped Cool-Walk uses real OSM walkable road graph
+    rt = client.post(
+        "/api/route",
+        json={"city": "cp_delhi", "scenario": "summer", "start_id": "r02c02", "end_id": "r17c17"},
+    ).json()
+    assert rt["route_mode"] == "street_graph"
+    assert len(rt["coolest"]["coords"]) >= 15
+
+    # Dual ML benchmark includes real observed summer Landsat-9 LST suite
+    mods = client.get("/api/models").json()
+    assert mods["cities_trained"] == 7
+    assert "loco_r2" in mods["models"][2]
+    assert mods["satellite_lst_benchmark"]["rows"] >= 2000
+    assert len(mods["satellite_lst_benchmark"]["models"]) == 3

@@ -42,6 +42,7 @@ interface ThermalMapProps {
   busy: boolean;
   ambientTempC: number;
   costMap: Record<InterventionKind, number>;
+  ndviSource?: string;
   hour: number;
   isPlaying: boolean;
   onTogglePlay: () => void;
@@ -164,6 +165,7 @@ export default function ThermalMap({
   busy,
   ambientTempC,
   costMap,
+  ndviSource,
   hour,
   isPlaying,
   onTogglePlay,
@@ -708,7 +710,7 @@ export default function ThermalMap({
 
       <div className="map-legend">
         <div className="legend-head">
-          <span>{layer === 'plan' ? 'Active Plan' : modeCfg.legendTitle}</span>
+          <span>{layer === 'plan' ? 'Active Plan' : layer === 'ndvi' ? (ndviSource?.includes('Sentinel-2') ? 'NDVI (S2 10m)' : 'NDVI Proxy') : modeCfg.legendTitle}</span>
           <span className="legend-sub">150m grid</span>
         </div>
         <div className={`legend-ramp ${layer === 'plan' ? 'is-thermal' : modeCfg.rampClass}`} />

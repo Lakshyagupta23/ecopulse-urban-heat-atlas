@@ -22,8 +22,11 @@ A dual-theme (`Midnight Climate Radar` / `Daylight Porcelain`) civic climate-int
 - **2D + Theme-Matched 3D Explorer:**
   - `2D` Leaflet (`CARTO` + free `Esri World Imagery` satellite via compact basemap selector) with **Before / Wipe / After Split Curtain** and **24-Hour Time-Lapse Scrubber**.
   - `3D` **`MapLibre GL` + `OpenFreeMap`** (`dark` style in dark mode, `liberty` in light mode) with real extruded OpenStreetMap buildings (`12m` default where height tag is absent) and draped hazard/route layers.
-- **4-Model ML Benchmark (`9,360` samples):** `PyTorch MLP` (`R²=0.9122`, `RMSE=0.1438°C`), `HistGradientBoosting` (`R²=0.9048`, served live), `Random Forest` (`0.8906`), `Ridge` (`0.8135`). Trained on the Connaught Place seasonal dataset and applied zero-shot to other cities.
-- **Real Landsat-9 Satellite Calibration (184 Scenes Across All 7 Cities):** Google Earth Engine (`LANDSAT/LC09/C02/T1_L2`) 30m thermal LST bias correction cached offline for all 7 cities (`RMSE 1.05°C - 1.92°C`, spatial Pearson `r_LST = +0.11` to `+0.55`).
+- **Dual ML Benchmark Across All 7 Cities (`19,110` rows + `2,536` REAL Satellite Cells):**
+  - **Suite A (Hourly 2m Air-Temp Proxy + `Leave-One-City-Out CV`):** `PyTorch MLP` (`R²=0.9379`, `RMSE=0.1455°C`), `HistGradientBoosting` (`R²=0.9324`, unseen-city **`LOCO R²=0.9223`**, served live), `Random Forest` (`0.9239`), `Ridge` (`0.8258`).
+  - **Suite B (ZERO Proxy - Direct Real Summer Landsat-9 30m LST):** `HistGradientBoosting` (`R²=0.954`, `RMSE=1.064°C`, `r=+0.977`, `LOCO r=+0.418`).
+- **Real `Sentinel-2` 10m NDVI (`517` Scenes) + Summer `Landsat-9` 30m LST (`96` Scenes):** Observed vegetation index replaces OSM proxy on all 7 cities (`r(S2_NDVI, Summer_LST) = -0.866` Hauz Khas, `-0.788` Hyderabad, `-0.752` CP, `-0.591` Pune, `-0.525` Bengaluru, `-0.428` Indirapuram).
+- **Street-Snapped `Cool-Walk` + Cloudburst Flood Slider:** `38,929` OSM intersections / `47,148` walkable segments for real street-snapped Dijkstra routing with 3-waypoint Google Maps export, plus live `20-150 mm/hr` monsoon rainfall scaling in `Flood` / `Heat+Flood` modes.
 - **Actionable Planning Suite:** Greedy budget optimizer with realistic engineering cost floors, **Compare** (Cost-Optimal vs. Balanced Mix), **Mode-Aware Pareto Frontier**, **Action Guide** playbook, **Heat-Health Advisory**, **`Cool-Walk` Dijkstra Route Finder** with **Open in Google Maps**, **CSV export**, and printable 1-page **Action Brief**. *(Optional hardware ingestion API remains live at `POST /api/sensors/ingest` for future ESP32 + DHT22 sensors.)*
 
 ## Team
@@ -46,7 +49,7 @@ Open **`http://127.0.0.1:5173`**.
 
 ## Tests & Build
 ```powershell
-python -m pytest backend/tests/test_api.py -v   # 17/17 passing
+python -m pytest backend/tests/test_api.py -v   # 18/18 passing
 cd frontend && npm run build
 ```
 
@@ -58,4 +61,4 @@ python -m ee.cli.eecli --project=YOUR_GCP_PROJECT_ID authenticate --auth_mode=no
 *(All 4 cities already ship with cached Landsat-9 observations in `data/gee_*_lst.json` for offline demos.)*
 
 ## Scientific Honesty Note
-Geospatial morphology (`OSM`), elevation (`Open-Meteo 90m DEM`), weather (`Open-Meteo`), and calibration thermal LST (`Landsat-9`) are real observed inputs. High-resolution `150 m` hourly heat labels use a literature-calibrated surface energy-balance proxy (`0.14°C` noise floor). Flood risk uses a DEM sink and impervious-runoff proxy (without municipal pipe schematics), and NDVI is a morphology-derived proxy calibrated against Landsat-9 rather than live Sentinel-2 imagery.
+Geospatial morphology (`OSM`), elevation (`Open-Meteo 90m DEM`), weather & Archive peaks (`Open-Meteo`), vegetation (`Sentinel-2 10m NDVI`), and summer thermal LST (`Landsat-9 30m`) are real observed inputs. Hourly `150 m` air-temp UHI training labels use a calibrated energy-balance proxy (`0.14°C` noise floor) **alongside** a separate zero-proxy ML benchmark trained purely on observed summer Landsat-9 LST pixels. Flood risk uses a DEM sink, imperviousness, and `mm/hr` cloudburst scaling proxy (without underground pipe schematics).

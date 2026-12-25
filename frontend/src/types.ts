@@ -101,6 +101,8 @@ export interface GridCell {
   predicted_temp_c: number;
   heat_index_c: number;
   ndvi_proxy: number;
+  s2_ndvi?: number;
+  summer_lst_c?: number;
   flood_risk_score: number;
   flood_risk_level: string;
   sink_depth_m: number;
@@ -166,6 +168,8 @@ export interface GridResponse {
   data_quality?: DataQuality;
   scenario: ScenarioId;
   hour: number | null;
+  rainfall_mm_hr?: number;
+  ndvi_source?: string;
   weather: WeatherScenario;
   hourly_preview?: HourlyPreviewItem[];
   landmarks?: CityLandmark[];
@@ -323,6 +327,7 @@ export interface RoutePath {
 export interface RouteResponse {
   start_id: string;
   end_id: string;
+  route_mode?: 'street_graph' | 'grid_corridor';
   fastest: RoutePath;
   coolest: RoutePath;
   comparison: {
@@ -340,6 +345,9 @@ export interface ModelMetric {
   mae_c: number;
   rmse_c: number;
   r2: number;
+  loco_mae_c?: number;
+  loco_rmse_c?: number;
+  loco_r2?: number;
   train_seconds: number;
   val_inference_ms: number;
 }
@@ -350,11 +358,34 @@ export interface FeatureImportanceItem {
   mae_impact_c: number;
 }
 
+export interface SatelliteLstModelMetric {
+  name: string;
+  mae_c: number;
+  rmse_c: number;
+  r2: number;
+  pearson_r: number;
+  loco_mae_c: number;
+  loco_rmse_c: number;
+  loco_r2: number;
+  loco_pearson_r: number;
+}
+
+export interface PerCitySatelliteSignal {
+  city_id: string;
+  name: string;
+  cells: number;
+  lst_min_c: number;
+  lst_max_c: number;
+  r_s2_ndvi_vs_lst: number;
+  r_osm_green_vs_s2_ndvi: number;
+}
+
 export interface ModelsResponse {
   best_model_name: string;
   dataset_rows: number;
   train_rows: number;
   val_rows: number;
+  cities_trained?: number;
   grid_cells_used: number;
   features: string[];
   provenance: {
@@ -363,4 +394,12 @@ export interface ModelsResponse {
   };
   models: ModelMetric[];
   feature_importance: FeatureImportanceItem[];
+  satellite_lst_benchmark?: {
+    rows: number;
+    cities: number;
+    features: string[];
+    models: SatelliteLstModelMetric[];
+    feature_importance: Array<{ feature: string; importance_pct: number }>;
+    per_city_signal: PerCitySatelliteSignal[];
+  };
 }

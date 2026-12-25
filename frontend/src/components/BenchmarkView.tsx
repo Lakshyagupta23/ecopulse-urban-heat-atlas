@@ -1,4 +1,4 @@
-import { AlertCircle, Building2, Mountain, Route, Trees } from 'lucide-react';
+import { AlertCircle, Building2, Mountain, Route, Satellite, Trees } from 'lucide-react';
 import type { GridResponse, ModelsResponse } from '../types';
 
 interface BenchmarkViewProps {
@@ -29,52 +29,50 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
     .slice(0, 3)
     .reduce((sum, item) => sum + item.importance_pct, 0);
 
-  // Error comparison bar chart geometry (SVG viewBox 520 x 170)
   const maxErr = Math.max(0.24, ...models.models.map((m) => m.rmse_c));
   const chartBottom = 140;
   const chartTop = 18;
   const chartHeight = chartBottom - chartTop;
   const noiseY = chartBottom - (0.14 / maxErr) * chartHeight;
+  const sat = models.satellite_lst_benchmark;
 
   return (
     <div className="page-scroll">
       <div className="page-inner">
         <div className="page-hero">
           <div className="hero-copy">
-            <h1 className="page-title">ML Benchmark & Data Transparency</h1>
+            <h1 className="page-title">ML Benchmark & Real Satellite Validation</h1>
             <p className="page-sub">
-              Holdout validation across 4 models (trained on the 9,360-row Connaught Place seasonal dataset
-              {!grid || grid.city_id === 'cp_delhi'
-                ? ' and evaluated on holdout blocks).'
-                : ` and applied zero-shot to ${grid.zone}).`}
+              Multi-city training across <strong>{models.cities_trained ?? 7} Indian cities</strong> ({models.grid_cells_used.toLocaleString()} cells) with <strong>Leave-One-City-Out CV</strong> and a direct observed <strong>Landsat-9 Summer LST</strong> benchmark.
             </p>
           </div>
           <div className="kpi-strip">
             <div className="kpi-strip-item">
-              <span className="kpi-strip-label">Training Samples</span>
+              <span className="kpi-strip-label">Air-Temp Rows</span>
               <span className="kpi-strip-val">{models.dataset_rows.toLocaleString()}</span>
             </div>
             <div className="kpi-strip-item">
-              <span className="kpi-strip-label">Active Grid Cells</span>
-              <span className="kpi-strip-val">{grid?.cells.length ?? models.grid_cells_used}</span>
+              <span className="kpi-strip-label">Cities Trained</span>
+              <span className="kpi-strip-val">{models.cities_trained ?? 7}</span>
             </div>
             <div className="kpi-strip-item">
-              <span className="kpi-strip-label">Input Features</span>
-              <span className="kpi-strip-val">{models.features.length}</span>
+              <span className="kpi-strip-label">Real LST Cells</span>
+              <span className="kpi-strip-val is-teal">{sat ? sat.rows.toLocaleString() : '-'}</span>
             </div>
             <div className="kpi-strip-item">
-              <span className="kpi-strip-label">Noise Floor</span>
-              <span className="kpi-strip-val is-teal">0.14°C</span>
+              <span className="kpi-strip-label">NDVI Source</span>
+              <span className="kpi-strip-val is-teal">{grid?.ndvi_source?.includes('Sentinel-2') ? 'S2 10m' : 'Proxy'}</span>
             </div>
           </div>
         </div>
 
+        {/* Suite A: Multi-City Air-Temp UHI Models */}
         <div className="two-col-grid">
           <div className="table-card">
             <div className="card-head">
               <div>
-                <div className="card-title">Model Validation & Error Comparison</div>
-                <div className="priority-stats">80/20 holdout split across seasonal Delhi meteorology</div>
+                <div className="card-title">Suite A: Hourly 2m Air-Temp UHI Models</div>
+                <div className="priority-stats">80/20 holdout + Leave-One-City-Out CV (unseen city)</div>
               </div>
               <span className="cost-pill">Metric: °C</span>
             </div>
@@ -84,8 +82,8 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
                 <tr>
                   <th>Model</th>
                   <th>R²</th>
-                  <th>MAE (°C)</th>
                   <th>RMSE (°C)</th>
+                  <th>LOCO R²</th>
                   <th>Infer (ms)</th>
                 </tr>
               </thead>
@@ -99,8 +97,8 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
                         {isServed && <span className="served-pill">Served Live</span>}
                       </td>
                       <td className="mono-val">{m.r2.toFixed(4)}</td>
-                      <td className="mono-val">{m.mae_c.toFixed(4)}</td>
                       <td className="mono-val">{m.rmse_c.toFixed(4)}</td>
+                      <td className="mono-val">{m.loco_r2 !== undefined ? m.loco_r2.toFixed(4) : '-'}</td>
                       <td className="mono-val">{m.val_inference_ms.toFixed(1)}</td>
                     </tr>
                   );
@@ -173,13 +171,77 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
           </div>
         </div>
 
+        {/* Suite B: Direct Real Observed Summer Landsat-9 LST Benchmark (ZERO Proxy!) */}
+        {sat && sat.models.length > 0 && (
+          <div className="two-col-grid">
+            <div className="table-card">
+              <div className="card-head">
+                <div className="table-title-group">
+                  <Satellite size={17} color="var(--accent)" />
+                  <div>
+                    <div className="card-title">Suite B: Direct Real Landsat-9 Summer LST (Zero Proxy)</div>
+                    <div className="priority-stats">Trained purely on {sat.rows.toLocaleString()} observed April-June 30m LST cells across {sat.cities} cities</div>
+                  </div>
+                </div>
+              </div>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>R²</th>
+                    <th>RMSE (°C)</th>
+                    <th>Pearson r</th>
+                    <th>LOCO RMSE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sat.models.map((m) => (
+                    <tr key={m.name}>
+                      <td>{m.name}</td>
+                      <td className="mono-val">{m.r2.toFixed(3)}</td>
+                      <td className="mono-val">{m.rmse_c.toFixed(3)}</td>
+                      <td className="mono-val">{m.pearson_r >= 0 ? '+' : ''}{m.pearson_r.toFixed(3)}</td>
+                      <td className="mono-val">{m.loco_rmse_c.toFixed(3)}°C</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="table-card">
+              <div className="card-title">Real Sentinel-2 10m NDVI vs Summer LST Signal</div>
+              <div className="priority-stats">Within-city observed correlation (negative r means greener = cooler!)</div>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>City</th>
+                    <th>LST Range</th>
+                    <th>r(S2, LST)</th>
+                    <th>r(OSM, S2)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sat.per_city_signal.map((c) => (
+                    <tr key={c.city_id}>
+                      <td>{c.name}</td>
+                      <td className="mono-val">{c.lst_min_c}-{c.lst_max_c}°</td>
+                      <td className="cooling-val">{c.r_s2_ndvi_vs_lst >= 0 ? '+' : ''}{c.r_s2_ndvi_vs_lst.toFixed(3)}</td>
+                      <td className="mono-val">{c.r_osm_green_vs_s2_ndvi >= 0 ? '+' : ''}{c.r_osm_green_vs_s2_ndvi.toFixed(3)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         <div className="table-card">
           <div className="card-head">
             <div>
               <div className="card-title">Real Data Inventory & Scientific Honesty</div>
-              <div className="priority-stats">Verified geospatial layers ingested for {grid?.zone ?? 'Connaught Place, New Delhi'}</div>
+              <div className="priority-stats">Verified geospatial layers ingested for {grid?.zone ?? 'the active city'}</div>
             </div>
-            <span className="cost-pill">EPSG:4326 • {models.grid_cells_used} Cells</span>
+            <span className="cost-pill">EPSG:4326 • {grid?.cells.length ?? 400} Active Cells</span>
           </div>
 
           {grid && (
@@ -207,7 +269,7 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
               </div>
               <div className="inventory-tile">
                 <div>
-                  <div className="inventory-num">{models.grid_cells_used}</div>
+                  <div className="inventory-num">{grid.cells.length}</div>
                   <div className="inventory-lbl">90m DEM Points</div>
                 </div>
                 <Mountain size={20} className="inventory-icon" />
@@ -218,7 +280,7 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
           <div className="disclosure-box">
             <AlertCircle size={18} className="disclosure-icon" />
             <div>
-              <div className="disclosure-title">Methodological Disclosure: Observed Inputs vs. Physics-Calibrated Targets</div>
+              <div className="disclosure-title">Dual-Benchmark Disclosure: Air-Temp Proxy vs Real Satellite Targets</div>
               <div>{models.provenance.target_label_note}</div>
             </div>
           </div>

@@ -1,18 +1,26 @@
-"""Monsoon flash-flood & waterlogging risk proxy using real 90m DEM elevation."""
+"""Monsoon flash-flood & waterlogging risk proxy using real 90m DEM & rainfall intensity."""
 
 from __future__ import annotations
 
 from typing import Dict, List, Mapping, Sequence, Tuple
 
 
-def compute_flood_scores(cells: Sequence[Mapping[str, float]]) -> Dict[str, Dict[str, object]]:
-    """Estimate localized waterlogging risk from real elevation & impervious runoff.
+def compute_flood_scores(
+    cells: Sequence[Mapping[str, float]],
+    rainfall_mm_hr: float = 50.0,
+) -> Dict[str, Dict[str, object]]:
+    """Estimate localized waterlogging risk from real elevation, runoff & rain rate.
 
-    Uses a transparent Topographic Depression + Runoff proxy:
+    Uses a transparent Topographic Depression + Runoff + Cloudburst scaling proxy:
     - Local sink depth: how far a cell sits below its surrounding 5x5 elevation mean.
     - Impervious runoff factor: asphalt/buildings prevent stormwater percolation.
     - Green/park drainage credit: permeable vegetation absorbs rainfall.
+    - Rainfall intensity multiplier: scales risk smoothly from 20 mm/hr (light shower)
+      through 50 mm/hr (heavy Delhi monsoon) to 150 mm/hr (extreme cloudburst).
     """
+    rain = max(10.0, min(200.0, float(rainfall_mm_hr)))
+    rain_factor = 0.60 + 0.40 * (rain / 50.0)
+
     by_rc: Dict[Tuple[int, int], float] = {
         (int(c["row"]), int(c["col"])): float(c["elevation_m"]) for c in cells
     }
@@ -27,7 +35,6 @@ def compute_flood_scores(cells: Sequence[Mapping[str, float]]) -> Dict[str, Dict
         r, col = int(c["row"]), int(c["col"])
         elev = float(c["elevation_m"])
 
-        # Local 5x5 neighborhood mean elevation
         neigh: List[float] = []
         for dr in range(-2, 3):
             for dc in range(-2, 3):
@@ -45,10 +52,9 @@ def compute_flood_scores(cells: Sequence[Mapping[str, float]]) -> Dict[str, Dict
             0.38 * min(1.0, sink_depth_m / 3.5)
             + 0.24 * global_low
             + 0.38 * runoff
-        )
-        # Mild credit if sitting slightly higher than city average
+        ) * rain_factor
         if elev > mean_elev + 4.0:
-            raw_score *= 0.82
+            raw_score *= 0.84
         score = round(max(0.0, min(100.0, raw_score)), 1)
 
         if score >= 68.0:
@@ -64,7 +70,7 @@ def compute_flood_scores(cells: Sequence[Mapping[str, float]]) -> Dict[str, Dict
             "flood_risk_score": score,
             "flood_risk_level": level,
             "sink_depth_m": round(sink_depth_m, 2),
-            "runoff_pct": round(runoff * 100.0, 0),
+            "runoff_pct": round(min(100.0, runoff * 100.0 * (0.75 + 0.25 * (rain / 50.0))), 0),
         }
     return results
 
