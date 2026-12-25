@@ -1,8 +1,16 @@
 export type ScenarioId = 'live' | 'plus3h' | 'summer';
 export type InterventionKind = 'tree' | 'cool_roof' | 'pocket_park';
-export type LayerId = 'temp' | 'delta' | 'building' | 'green' | 'plan';
+export type LayerId = 'temp' | 'health' | 'ndvi' | 'building' | 'green' | 'plan';
 export type ViewTab = 'map' | 'guide' | 'models';
-export type BasemapId = 'atlas' | 'streets';
+export type BasemapId = 'atlas' | 'streets' | 'satellite';
+
+export interface CitySummary {
+  id: string;
+  name: string;
+  short_name: string;
+  center: { lat: number; lon: number };
+  cached: boolean;
+}
 
 export interface WeatherScenario {
   label: string;
@@ -13,6 +21,18 @@ export interface WeatherScenario {
   solar_wm2: number;
   prev_solar_wm2: number;
   hour_local: number;
+}
+
+export interface HeatAdvisory {
+  tier: 'Safe' | 'Caution' | 'Danger' | 'Emergency';
+  heat_index_c: number;
+  hydration_ml_hr: number;
+  rest_min_hr: number;
+  groups: {
+    outdoor_workers: string;
+    seniors: string;
+    commuters: string;
+  };
 }
 
 export interface InterventionSpec {
@@ -56,6 +76,7 @@ export interface GridCell {
   delta_t_c: number;
   predicted_temp_c: number;
   heat_index_c: number;
+  ndvi_proxy: number;
   risk_score: number;
   risk_level: string;
   cooling_potential: Record<InterventionKind, number>;
@@ -64,6 +85,7 @@ export interface GridCell {
 export interface GridSummary {
   ambient_temp_c: number;
   peak_temp_c: number;
+  peak_heat_index_c: number;
   min_temp_c: number;
   mean_temp_c: number;
   max_delta_t_c: number;
@@ -73,6 +95,7 @@ export interface GridSummary {
 }
 
 export interface GridResponse {
+  city_id: string;
   zone: string;
   center: { lat: number; lon: number };
   bbox: { south: number; north: number; west: number; east: number };
@@ -87,8 +110,11 @@ export interface GridResponse {
   weather_mode: string;
   weather_source: string;
   scenario: ScenarioId;
+  hour: number | null;
   weather: WeatherScenario;
+  advisory: HeatAdvisory;
   summary: GridSummary;
+  satellite_note: string;
   interventions: Record<InterventionKind, InterventionSpec>;
   how_to_deploy: Record<InterventionKind, DeployGuideItem>;
   cells: GridCell[];
@@ -101,6 +127,25 @@ export interface CellAfterState {
   risk_score: number;
   risk_level: string;
   intervention: InterventionKind | null;
+}
+
+export interface RoiYear {
+  year: number;
+  kwh_saved: number;
+  inr_saved: number;
+  co2_kg: number;
+  cumulative_inr: number;
+}
+
+export interface RoiSummary {
+  tariff_inr_per_kwh: number;
+  spent_inr: number;
+  total_5yr_kwh_saved: number;
+  total_5yr_inr_saved: number;
+  total_5yr_co2_tonnes: number;
+  estimated_payback_years: number;
+  yearly: RoiYear[];
+  note: string;
 }
 
 export interface OptimizeAction {
@@ -140,7 +185,31 @@ export interface OptimizeResponse {
     high_risk_cells_reduced: number;
     exposure_reduction_pct: number;
   };
+  costs_used: Record<InterventionKind, number>;
+  roi_5yr: RoiSummary;
   cells_after: Record<string, CellAfterState>;
+}
+
+export interface StrategyCardData {
+  spent_inr: number;
+  counts: Record<InterventionKind, number>;
+  impact: {
+    peak_temp_drop_c: number;
+    mean_temp_drop_c: number;
+    high_risk_cells_reduced: number;
+    exposure_reduction_pct: number;
+  };
+  roi_5yr: {
+    total_5yr_inr_saved: number;
+    total_5yr_co2_tonnes: number;
+    estimated_payback_years: number;
+  };
+}
+
+export interface CompareStrategiesResponse {
+  budget_inr: number;
+  cost_optimal: StrategyCardData;
+  balanced_mix: StrategyCardData;
 }
 
 export interface PredictResponse {
@@ -152,7 +221,32 @@ export interface PredictResponse {
     mean_temp_drop_c: number;
     high_risk_cells_reduced: number;
   };
+  roi_5yr: RoiSummary;
   cells_after: Record<string, CellAfterState>;
+}
+
+export interface RoutePath {
+  cell_ids: string[];
+  coords: Array<[number, number]>;
+  distance_m: number;
+  walk_minutes: number;
+  avg_temp_c: number;
+  peak_temp_c: number;
+  avg_green_pct: number;
+}
+
+export interface RouteResponse {
+  start_id: string;
+  end_id: string;
+  fastest: RoutePath;
+  coolest: RoutePath;
+  comparison: {
+    temp_saved_c: number;
+    peak_saved_c: number;
+    extra_minutes: number;
+    extra_distance_m: number;
+    same_route: boolean;
+  };
 }
 
 export interface ModelMetric {

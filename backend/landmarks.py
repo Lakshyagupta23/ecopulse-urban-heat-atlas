@@ -54,12 +54,15 @@ def _cardinal_dir(lat: float, lon: float, ref_lat: float, ref_lon: float) -> str
     return ns + ew if (ns or ew) else "Center"
 
 
-def describe_cell(cell: Mapping[str, float]) -> Dict[str, str]:
+def describe_cell(cell: Mapping[str, float], city_id: str = "cp_delhi") -> Dict[str, str]:
     """Return human-readable landmark name, plain-English heat reason, and tip."""
+    from city_presets import get_city_landmarks
+
     lat = float(cell["lat"])
     lon = float(cell["lon"])
+    landmarks = get_city_landmarks(city_id) if city_id != "cp_delhi" else CP_LANDMARKS
     best_name, best_lat, best_lon = min(
-        CP_LANDMARKS, key=lambda lm: _dist_m(lat, lon, lm[1], lm[2])
+        landmarks, key=lambda lm: _dist_m(lat, lon, lm[1], lm[2])
     )
     d = _dist_m(lat, lon, best_lat, best_lon)
     direction = _cardinal_dir(lat, lon, best_lat, best_lon)

@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Dict, List, Mapping, Sequence, Tuple
 
 from physics_model import compute_heat_risk_score, intervention_cooling_c, risk_category
+from roi import compute_5yr_roi
 
 INTERVENTION_CATALOG: Dict[str, Dict[str, object]] = {
     "tree": {
@@ -124,6 +125,7 @@ def optimize_cooling_plan(
     existing_placements: Mapping[str, str] | None = None,
     allowed_types: Sequence[str] | None = None,
     balanced_mix: bool = False,
+    cost_overrides: Mapping[str, int] | None = None,
 ) -> Dict[str, object]:
     """Select an optimal intervention plan under budget_inr using greedy gain/cost.
 
@@ -131,12 +133,17 @@ def optimize_cooling_plan(
     Cool Roofs (on dense buildings), and Street Trees so planners get a
     realistic multi-strategy urban cooling portfolio.
     """
+    cost_map: Dict[str, int] = {
+        k: max(2000, int((cost_overrides or {}).get(k, int(v["cost_inr"]))))
+        for k, v in INTERVENTION_CATALOG.items()
+    }
+    min_cost = min(cost_map.values())
     types = [t for t in (allowed_types or ["tree", "cool_roof", "pocket_park"]) if t in INTERVENTION_CATALOG]
     placements: Dict[str, str] = dict(existing_placements or {})
     spent = 0
     for cid, kind in placements.items():
-        if kind in INTERVENTION_CATALOG:
-            spent += int(INTERVENTION_CATALOG[kind]["cost_inr"])
+        if kind in cost_map:
+            spent += cost_map[kind]
 
     remaining_budget = max(0, int(budget_inr) - spent)
     by_rc = {(int(c["row"]), int(c["col"])): str(c["id"]) for c in cells}
@@ -166,7 +173,7 @@ def optimize_cooling_plan(
             if not is_eligible(cell, kind):
                 continue
             spec = INTERVENTION_CATALOG[kind]
-            cost = int(spec["cost_inr"])
+            cost = cost_map[kind]
             direct = intervention_cooling_c(cell, kind)
             spill = direct * float(spec["spillover"])
             severity_mult = 0.65 + 0.35 * max(0.0, delta)
@@ -225,7 +232,7 @@ def optimize_cooling_plan(
 
     # Fill remaining budget greedily by highest cooling-per-rupee
     for entry in all_candidates:
-        if remaining_budget < 12000:
+        if remaining_budget < min_cost:
             break
         _apply_entry(entry)
 
@@ -254,5 +261,7 @@ def optimize_cooling_plan(
             "high_risk_cells_reduced": int(before["high_risk_cells"]) - int(after["high_risk_cells"]),
             "exposure_reduction_pct": exposure_cut_pct,
         },
+        "costs_used": cost_map,
+        "roi_5yr": compute_5yr_roi(counts, int(spent)),
         "cells_after": updated,
     }
