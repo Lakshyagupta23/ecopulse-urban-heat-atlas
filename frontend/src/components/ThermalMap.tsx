@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { Columns2, Eye, Pause, Play, X } from 'lucide-react';
 import { formatPrimaryImpact, getActiveMode, INTERVENTION_META, MODE_CONFIG } from '../modeConfig';
-import Canyon3DView from './Canyon3DView';
 import InterventionIcon from './InterventionIcon';
+
+const Canyon3DView = lazy(() => import('./Canyon3DView'));
 import type {
   BasemapId,
   CellAfterState,
@@ -507,18 +508,20 @@ export default function ThermalMap({
         <div ref={containerRef} className="map-canvas" />
       </div>
       {viewMode === '3d' && (
-        <Canyon3DView
-          center={center}
-          cells={cells}
-          afterStates={afterStates}
-          placements={placements}
-          route={route}
-          layer={layer}
-          hour={hour}
-          theme={theme}
-          selectedCellId={selectedCell?.id ?? null}
-          onSelectCell={onSelectCell}
-        />
+        <Suspense fallback={<div className="ml-status">Loading 3D engine...</div>}>
+          <Canyon3DView
+            center={center}
+            cells={cells}
+            afterStates={afterStates}
+            placements={placements}
+            route={route}
+            layer={layer}
+            hour={hour}
+            theme={theme}
+            selectedCellId={selectedCell?.id ?? null}
+            onSelectCell={onSelectCell}
+          />
+        </Suspense>
       )}
 
       {isSplit && viewMode === '2d' && (
