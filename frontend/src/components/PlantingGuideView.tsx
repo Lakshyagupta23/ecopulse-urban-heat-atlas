@@ -1,85 +1,78 @@
 import { useMemo, useState } from 'react';
-import { Building2, Download, Leaf, MapPin, Search, Trees } from 'lucide-react';
-import type { DeployGuideItem, GridCell, InterventionKind, OptimizeResponse } from '../types';
+import { Download, MapPin, Search } from 'lucide-react';
+import { formatMetricValue, INTERVENTION_META, MODE_CONFIG, MODE_ORDER } from '../modeConfig';
+import InterventionIcon from './InterventionIcon';
+import type { DeployGuideItem, GridCell, InterventionKind, OptimizeResponse, PlanMode } from '../types';
 
 interface PlantingGuideViewProps {
+  cityName: string;
   cells: GridCell[];
-  howToDeploy: Record<InterventionKind, DeployGuideItem>;
+  howToDeploy: Record<string, DeployGuideItem>;
   optResult: OptimizeResponse | null;
   placements: Record<string, InterventionKind>;
+  costMap: Record<InterventionKind, number>;
+  initialMode: PlanMode;
   onFocusCell: (cellId: string) => void;
   onExportCsv: () => void;
-  onRunOptimizer: () => void;
+  onRunOptimizer: (mode: PlanMode) => void;
 }
 
 type SortKey = 'impact' | 'cost' | 'paved';
-
-const PLAYBOOK_META: Record<
-  InterventionKind,
-  {
-    name: string;
-    subtitle: string;
-    costUnit: string;
-    steps: [string, string, string];
-  }
-> = {
-  tree: {
-    name: 'Street Trees',
-    subtitle: 'Native Delhi Neem, Amaltas, Jamun & Peepal',
-    costUnit: '₹12,000 / cluster',
-    steps: ['Wk 1-4 Planting', 'Yr 2 Canopy', 'Yr 5 Full Shade'],
-  },
-  cool_roof: {
-    name: 'Cool Reflective Roofs',
-    subtitle: 'High-Albedo Coating (SRI >= 90)',
-    costUnit: '₹18,000 / block',
-    steps: ['Wk 1-2 Coat', 'Yr 2 Wash', 'Yr 5 Recoat'],
-  },
-  pocket_park: {
-    name: 'Pocket Parks',
-    subtitle: 'De-paved Porous Pavers & Native Shrubs',
-    costUnit: '₹35,000 / zone',
-    steps: ['Wk 1-6 Build', 'Yr 2 Establish', 'Yr 5 Mature'],
-  },
-};
 
 function formatInr(amount: number): string {
   return `₹${(amount / 100000).toFixed(2)}L`;
 }
 
 export default function PlantingGuideView({
+  cityName,
   cells,
   howToDeploy,
   optResult,
   placements,
+  costMap,
+  initialMode,
   onFocusCell,
   onExportCsv,
   onRunOptimizer,
 }: PlantingGuideViewProps) {
+  const [guideMode, setGuideMode] = useState<PlanMode>(initialMode);
   const [query, setQuery] = useState('');
   const [filterKind, setFilterKind] = useState<'all' | InterventionKind>('all');
   const [sortBy, setSortBy] = useState<SortKey>('impact');
 
   const cellById = useMemo(() => new Map(cells.map((c) => [c.id, c])), [cells]);
+  const modeCfg = MODE_CONFIG[guideMode];
 
   const allEntries = useMemo(() => {
-    if (optResult) return optResult.actions;
+    if (optResult) {
+      return optResult.actions.map((a) => ({
+        ...a,
+        label: INTERVENTION_META[a.intervention]?.label ?? a.label,
+        primaryMetric: a.primary_metric ?? INTERVENTION_META[a.intervention]?.primaryMetric ?? 'temp_drop_c',
+        primaryValue: a.primary_value ?? a.direct_cooling_c,
+      }));
+    }
     return Object.entries(placements).map(([cell_id, intervention]) => {
       const cell = cellById.get(cell_id);
+      const meta = INTERVENTION_META[intervention];
+      const metric = meta?.primaryMetric ?? 'temp_drop_c';
+      const val = cell?.intervention_impacts?.[intervention]?.[metric] ?? (cell?.cooling_potential[intervention] ?? 0);
       return {
         cell_id,
         intervention,
-        label:
-          intervention === 'tree'
-            ? 'Street Trees'
-            : intervention === 'cool_roof'
-              ? 'Cool Roof'
-              : 'Pocket Park',
-        cost_inr: intervention === 'tree' ? 12000 : intervention === 'cool_roof' ? 18000 : 35000,
-        direct_cooling_c: cell ? cell.cooling_potential[intervention] : 0,
+        label: meta?.label ?? intervention,
+        cost_inr: costMap[intervention] ?? meta?.defaultCost ?? 15000,
+        direct_cooling_c: cell?.intervention_impacts?.[intervention]?.temp_drop_c ?? 0,
+        primaryMetric: metric,
+        primaryValue: val,
       };
     });
-  }, [optResult, placements, cellById]);
+  }, [optResult, placements, cellById, costMap]);
+
+  const presentKinds = useMemo(
+    () => Array.from(new Set(allEntries.map((e) => e.intervention))) as InterventionKind[],
+    [allEntries],
+  );
 
   const rows = useMemo(() => {
     const mapped = allEntries
@@ -99,34 +92,27 @@ export default function PlantingGuideView({
     else if (sortBy === 'paved') {
       mapped.sort((a, b) => (b.cell?.road_impervious ?? 0) - (a.cell?.road_impervious ?? 0));
     } else {
-      mapped.sort((a, b) => b.direct_cooling_c - a.direct_cooling_c);
+      mapped.sort((a, b) => b.primaryValue - a.primaryValue);
     }
     return mapped;
   }, [allEntries, cellById, filterKind, query, sortBy]);
 
-  const totalSpent = optResult
-    ? optResult.spent_inr
-    : allEntries.reduce((sum, a) => sum + a.cost_inr, 0);
-
-  const icons: Record<InterventionKind, JSX.Element> = {
-    tree: <Trees size={18} />,
-    cool_roof: <Building2 size={18} />,
-    pocket_park: <Leaf size={18} />,
-  };
+  const totalSpent = optResult ? optResult.spent_inr : allEntries.reduce((sum, a) => sum + a.cost_inr, 0);
+  const showRoiPanel = Boolean(optResult?.roi_5yr && optResult.roi_5yr.total_5yr_kwh_saved > 0);
 
   return (
     <div className="page-scroll">
       <div className="page-inner">
         <div className="page-hero">
           <div className="hero-copy">
-            <h1 className="page-title">Planting Guide & Field Action Plan</h1>
+            <h1 className="page-title">Action Guide & Field Playbook</h1>
             <p className="page-sub">
-              Targeted urban cooling playbook for Connaught Place's highest-risk blocks, showing where and how to deploy each intervention.
+              Mode-matched field interventions for <strong>{cityName}</strong>. Each hazard has its own engineering actions instead of forcing cool roofs and trees everywhere.
             </p>
           </div>
           <div className="kpi-strip">
             <div className="kpi-strip-item">
-              <span className="kpi-strip-label">Total Sites</span>
+              <span className="kpi-strip-label">Planned Sites</span>
               <span className="kpi-strip-val">{allEntries.length}</span>
             </div>
             <div className="kpi-strip-item">
@@ -134,35 +120,52 @@ export default function PlantingGuideView({
               <span className="kpi-strip-val">{formatInr(totalSpent)}</span>
             </div>
             <div className="kpi-strip-item">
-              <span className="kpi-strip-label">Expected Avg Cooling</span>
-              <span className="kpi-strip-val is-teal">
-                {optResult ? `-${optResult.impact.mean_temp_drop_c.toFixed(2)}°C` : '-'}
-              </span>
+              <span className="kpi-strip-label">Active Mode</span>
+              <span className="kpi-strip-val is-teal">{optResult?.mode ? MODE_CONFIG[optResult.mode].label : modeCfg.label}</span>
             </div>
             <div className="kpi-strip-item">
-              <span className="kpi-strip-label">Exposure Cut</span>
+              <span className="kpi-strip-label">Avg Air Drop</span>
               <span className="kpi-strip-val is-teal">
-                {optResult ? `${optResult.impact.exposure_reduction_pct.toFixed(1)}%` : '-'}
+                {optResult ? `-${optResult.impact.mean_temp_drop_c.toFixed(2)}°C` : '-'}
               </span>
             </div>
           </div>
         </div>
 
+        <div className="filter-bar">
+          <div className="segmented" role="tablist" aria-label="Playbook mode selector">
+            {MODE_ORDER.map((m) => (
+              <button
+                key={m}
+                type="button"
+                className={`seg-btn ${guideMode === m ? 'is-active' : ''}`}
+                onClick={() => setGuideMode(m)}
+              >
+                {MODE_CONFIG[m].label}
+              </button>
+            ))}
+          </div>
+          <span className="subtle-meta">{modeCfg.hint}</span>
+        </div>
+
         <div className="guide-grid">
-          {(['tree', 'cool_roof', 'pocket_park'] as InterventionKind[]).map((kind) => {
+          {modeCfg.kinds.map((kind) => {
             const g = howToDeploy[kind];
-            const meta = PLAYBOOK_META[kind];
+            const meta = INTERVENTION_META[kind];
+            const unitCost = costMap[kind] ?? meta.defaultCost;
             return (
               <article key={kind} className="guide-card">
                 <div className="guide-head">
                   <div className="guide-head-left">
-                    <div className={`guide-icon-box is-${kind}`}>{icons[kind]}</div>
+                    <div className={`guide-icon-box ${meta.colorClass}`}>
+                      <InterventionIcon kind={kind} size={18} />
+                    </div>
                     <div>
-                      <h2 className="guide-title">{meta.name}</h2>
+                      <h2 className="guide-title">{meta.label}</h2>
                       <p className="guide-species">{meta.subtitle}</p>
                     </div>
                   </div>
-                  <span className="cost-pill">{meta.costUnit}</span>
+                  <span className="cost-pill">₹{unitCost.toLocaleString('en-IN')}</span>
                 </div>
 
                 <div className="timeline-box">
@@ -178,26 +181,28 @@ export default function PlantingGuideView({
                   </div>
                 </div>
 
-                <div className="kv-list">
-                  <div className="kv-row">
-                    <span className="kv-key">Where</span>
-                    <span className="kv-val">{g.where}</span>
+                {g && (
+                  <div className="kv-list">
+                    <div className="kv-row">
+                      <span className="kv-key">Where</span>
+                      <span className="kv-val">{g.where}</span>
+                    </div>
+                    <div className="kv-row">
+                      <span className="kv-key">How</span>
+                      <span className="kv-val">{g.how}</span>
+                    </div>
+                    <div className="kv-row">
+                      <span className="kv-key">Maintenance</span>
+                      <span className="kv-val">{g.maintenance}</span>
+                    </div>
                   </div>
-                  <div className="kv-row">
-                    <span className="kv-key">How</span>
-                    <span className="kv-val">{g.how}</span>
-                  </div>
-                  <div className="kv-row">
-                    <span className="kv-key">Maintenance</span>
-                    <span className="kv-val">{g.maintenance}</span>
-                  </div>
-                </div>
+                )}
               </article>
             );
           })}
         </div>
 
-        {optResult && optResult.roi_5yr && (
+        {showRoiPanel && optResult?.roi_5yr && (
           <div className="roi-panel-card">
             <div className="card-head">
               <div>
@@ -253,25 +258,34 @@ export default function PlantingGuideView({
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </div>
-              <div className="segmented">
-                {(['all', 'tree', 'cool_roof', 'pocket_park'] as const).map((k) => (
+              {presentKinds.length > 0 && (
+                <div className="segmented">
                   <button
-                    key={k}
                     type="button"
-                    className={`seg-btn ${filterKind === k ? 'is-active' : ''}`}
-                    onClick={() => setFilterKind(k)}
+                    className={`seg-btn ${filterKind === 'all' ? 'is-active' : ''}`}
+                    onClick={() => setFilterKind('all')}
                   >
-                    {k === 'all' ? 'All' : k === 'tree' ? 'Street Trees' : k === 'cool_roof' ? 'Cool Roofs' : 'Pocket Parks'}
+                    All
                   </button>
-                ))}
-              </div>
+                  {presentKinds.map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      className={`seg-btn ${filterKind === k ? 'is-active' : ''}`}
+                      onClick={() => setFilterKind(k)}
+                    >
+                      {INTERVENTION_META[k]?.shortLabel ?? k}
+                    </button>
+                  ))}
+                </div>
+              )}
               <select
                 className="sort-select"
                 aria-label="Sort sites"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortKey)}
               >
-                <option value="impact">Sort: Impact (-°C)</option>
+                <option value="impact">Sort: Primary Impact</option>
                 <option value="paved">Sort: Paved %</option>
                 <option value="cost">Sort: Cost (Low-High)</option>
               </select>
@@ -283,9 +297,9 @@ export default function PlantingGuideView({
 
           {rows.length === 0 ? (
             <div className="empty-state">
-              <span>No cooling sites selected yet. Generate a plan to populate ranked Connaught Place recommendations.</span>
-              <button type="button" className="btn-primary" onClick={onRunOptimizer}>
-                Generate cooling plan
+              <span>No sites selected yet. Generate a {modeCfg.label} plan to populate ranked site recommendations.</span>
+              <button type="button" className="btn-primary" onClick={() => onRunOptimizer(guideMode)}>
+                Generate {modeCfg.label} plan
               </button>
             </div>
           ) : (
@@ -295,7 +309,7 @@ export default function PlantingGuideView({
                   <th>Rank</th>
                   <th>Landmark & Zone</th>
                   <th>Intervention</th>
-                  <th>Cooling Delta</th>
+                  <th>Primary Impact</th>
                   <th>Cost (INR)</th>
                   <th>Action</th>
                 </tr>
@@ -305,6 +319,7 @@ export default function PlantingGuideView({
                   const pavedPct = r.cell ? Math.round(r.cell.road_impervious * 100) : 0;
                   const greenPct = r.cell ? Math.round(r.cell.green_cover * 100) : 0;
                   const greenW = Math.max(4, Math.min(84, (greenPct / Math.max(1, pavedPct + greenPct)) * 84));
+                  const meta = INTERVENTION_META[r.intervention];
                   return (
                     <tr key={r.cell_id}>
                       <td className="mono-val">#{i + 1}</td>
@@ -321,12 +336,12 @@ export default function PlantingGuideView({
                         )}
                       </td>
                       <td>
-                        <span className={`priority-badge is-${r.intervention}`}>
-                          {r.intervention === 'tree' ? <Trees size={11} /> : r.intervention === 'cool_roof' ? <Building2 size={11} /> : <Leaf size={11} />}
+                        <span className={`priority-badge ${meta?.colorClass ?? 'is-tree'}`}>
+                          <InterventionIcon kind={r.intervention} size={11} />
                           {r.label}
                         </span>
                       </td>
-                      <td className="cooling-val">-{r.direct_cooling_c.toFixed(2)}°C</td>
+                      <td className="cooling-val">{formatMetricValue(r.primaryMetric, r.primaryValue)}</td>
                       <td className="mono-val">₹{r.cost_inr.toLocaleString('en-IN')}</td>
                       <td>
                         <button type="button" className="link-btn" onClick={() => onFocusCell(r.cell_id)}>

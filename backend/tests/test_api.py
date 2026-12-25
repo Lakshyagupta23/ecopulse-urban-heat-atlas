@@ -166,3 +166,48 @@ def test_satellite_gee_status():
     assert "library_installed" in body
     assert "authenticated" in body
     assert "ready" in body
+
+
+def test_mode_specific_interventions_catalog_and_flood_physics():
+    cat = client.get("/api/interventions").json()
+    assert set(cat["modes"].keys()) == {"temp", "flood", "combined", "health", "ndvi"}
+    assert "cool_roof" not in cat["modes"]["flood"]["interventions"]
+    assert "storm_drain" in cat["modes"]["flood"]["interventions"]
+
+    grid = client.get("/api/grid?scenario=summer").json()
+    sample = grid["cells"][0]
+    assert sample["intervention_impacts"]["cool_roof"]["flood_drop_pts"] == 0.0
+    assert sample["intervention_impacts"]["storm_drain"]["temp_drop_c"] == 0.0
+
+    # Flood optimizer selects only drainage/infiltration actions and reduces flood risk without fake AC ROI
+    flood_opt = client.post(
+        "/api/optimize",
+        json={"scenario": "summer", "mode": "flood", "budget_inr": 400000, "balanced_mix": True},
+    )
+    assert flood_opt.status_code == 200
+    fb = flood_opt.json()
+    assert fb["mode"] == "flood"
+    assert len(fb["actions"]) > 0
+    for act in fb["actions"]:
+        assert act["intervention"] in {"storm_drain", "bioswale", "permeable_paving"}
+    assert fb["impact"]["flood_risk_drop_avg"] > 0
+    assert fb["roi_5yr"]["total_5yr_kwh_saved"] == 0
+
+
+def test_health_ndvi_combined_modes_and_invalid_type_rejected():
+    for mode, expected_set in (
+        ("combined", {"rain_garden", "tree_bioswale", "green_roof"}),
+        ("health", {"shade_canopy", "mist_kiosk", "cool_shelter"}),
+        ("ndvi", {"native_trees", "pocket_meadow", "shrub_buffer"}),
+    ):
+        res = client.post(
+            "/api/optimize",
+            json={"scenario": "summer", "mode": mode, "budget_inr": 350000, "balanced_mix": True},
+        )
+        assert res.status_code == 200
+        body = res.json()
+        assert len(body["actions"]) > 0
+        assert all(a["intervention"] in expected_set for a in body["actions"])
+
+    bad = client.post("/api/predict", json={"scenario": "summer", "placements": {"r00c00": "fake_gadget"}})
+    assert bad.status_code == 400

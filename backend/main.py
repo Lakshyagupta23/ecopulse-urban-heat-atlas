@@ -24,8 +24,14 @@ from data_pipeline import (
     geocode_place,
 )
 from flood import compute_combined_hazard, compute_flood_scores
-from landmarks import HOW_TO_DEPLOY, describe_cell
-from optimizer import INTERVENTION_CATALOG, apply_interventions_to_temps, optimize_cooling_plan
+from interventions import (
+    HOW_TO_DEPLOY_BY_KIND,
+    INTERVENTION_CATALOG,
+    build_mode_payload,
+    compute_intervention_impacts,
+)
+from landmarks import describe_cell
+from optimizer import apply_interventions_to_temps, optimize_cooling_plan
 from pareto import generate_pareto_frontier
 from physics_model import (
     FEATURE_COLUMNS,
@@ -183,29 +189,24 @@ class CustomCityLoadRequest(BaseModel):
     lon: float = Field(ge=-180.0, le=180.0)
 
 
-class CostOverrides(BaseModel):
-    tree: Optional[int] = Field(default=None, ge=2000, le=100000)
-    cool_roof: Optional[int] = Field(default=None, ge=2000, le=150000)
-    pocket_park: Optional[int] = Field(default=None, ge=5000, le=250000)
-
-
 class OptimizeRequest(BaseModel):
     city: str = "cp_delhi"
     scenario: Literal["live", "plus3h", "summer"] = "summer"
+    mode: Literal["temp", "flood", "combined", "health", "ndvi"] = "temp"
     hour: Optional[int] = Field(default=None, ge=0, le=23)
-    budget_inr: int = Field(default=480000, ge=12000, le=5000000)
-    existing_placements: Dict[str, Literal["tree", "cool_roof", "pocket_park"]] = Field(default_factory=dict)
-    allowed_types: Optional[List[Literal["tree", "cool_roof", "pocket_park"]]] = None
+    budget_inr: int = Field(default=480000, ge=9000, le=5000000)
+    existing_placements: Dict[str, str] = Field(default_factory=dict)
+    allowed_types: Optional[List[str]] = None
     balanced_mix: bool = False
-    cost_overrides: Optional[CostOverrides] = None
+    cost_overrides: Optional[Dict[str, int]] = None
 
 
 class PredictRequest(BaseModel):
     city: str = "cp_delhi"
     scenario: Literal["live", "plus3h", "summer"] = "live"
     hour: Optional[int] = Field(default=None, ge=0, le=23)
-    placements: Dict[str, Literal["tree", "cool_roof", "pocket_park"]] = Field(default_factory=dict)
-    cost_overrides: Optional[CostOverrides] = None
+    placements: Dict[str, str] = Field(default_factory=dict)
+    cost_overrides: Optional[Dict[str, int]] = None
 
 
 class RouteRequest(BaseModel):
@@ -214,16 +215,35 @@ class RouteRequest(BaseModel):
     hour: Optional[int] = Field(default=None, ge=0, le=23)
     start_id: str
     end_id: str
-    placements: Dict[str, Literal["tree", "cool_roof", "pocket_park"]] = Field(default_factory=dict)
+    placements: Dict[str, str] = Field(default_factory=dict)
 
 
-def _cost_dict(overrides: Optional[CostOverrides]) -> Dict[str, int]:
+def _cost_dict(overrides: Optional[Dict[str, int]]) -> Dict[str, int]:
     out: Dict[str, int] = {}
     if overrides:
-        for k in ("tree", "cool_roof", "pocket_park"):
-            v = getattr(overrides, k)
-            if v is not None:
-                out[k] = int(v)
+        for k, v in overrides.items():
+            if k in INTERVENTION_CATALOG and v is not None:
+                out[k] = max(2000, min(500000, int(v)))
+    return out
+
+
+def _validate_placements(placements: Dict[str, str]) -> Dict[str, str]:
+    invalid = sorted({k for k in placements.values() if k not in INTERVENTION_CATALOG})
+    if invalid:
+        raise HTTPException(status_code=400, detail=f"Unknown intervention types: {', '.join(invalid)}")
+    return placements
+
+
+def _attach_flood_and_ndvi(cells: List[Dict], base_deltas: Dict[str, float], ambient: float, rh_pct: float) -> List[Dict]:
+    flood_map = compute_flood_scores(cells)
+    out: List[Dict] = []
+    for c in cells:
+        cid = str(c["id"])
+        dt = base_deltas[cid]
+        pred_t = round(ambient + dt, 2)
+        hi = compute_heat_index_c(pred_t, rh_pct)
+        ndvi_proxy = round(max(-0.15, min(0.85, 0.78 * float(c["green_cover"]) - 0.14 * float(c["road_impervious"]) + 0.05)), 3)
+        out.append({**c, **flood_map[cid], "heat_index_c": hi, "ndvi_proxy": ndvi_proxy})
     return out
 
 
@@ -299,7 +319,7 @@ def models() -> Dict:
 
 @app.get("/api/interventions")
 def interventions() -> Dict:
-    return {"catalog": INTERVENTION_CATALOG}
+    return build_mode_payload()
 
 
 @app.get("/api/grid")
@@ -362,6 +382,10 @@ def grid_state(
                     "cool_roof": intervention_cooling_c(c, "cool_roof"),
                     "pocket_park": intervention_cooling_c(c, "pocket_park"),
                 },
+                "intervention_impacts": {
+                    kind: compute_intervention_impacts({**c, **flood_info}, kind)
+                    for kind in INTERVENTION_CATALOG
+                },
             }
         )
 
@@ -398,36 +422,44 @@ def grid_state(
         },
         "satellite_note": (
             "Aerial tiles via free Esri World Imagery; NDVI overlay is derived from real OSM green/impervious morphology. "
-            "Replace with Landsat-9/Sentinel-2 STAC imagery when API credentials are configured."
+            "Landsat-9 median LST caches calibrate spatial bias via Research Lab."
         ),
         "interventions": INTERVENTION_CATALOG,
-        "how_to_deploy": HOW_TO_DEPLOY,
+        "modes": build_mode_payload()["modes"],
+        "mode_order": build_mode_payload()["mode_order"],
+        "how_to_deploy": HOW_TO_DEPLOY_BY_KIND,
         "cells": enriched_cells,
     }
 
 
 @app.post("/api/predict")
 def predict_custom(req: PredictRequest) -> Dict:
+    _validate_placements(req.placements)
     grid = _load_grid(req.city)
     wx_payload = _load_weather(req.city)
     wx = _hourly_scenario_weather(wx_payload, req.scenario, req.hour)
-    cells = grid["cells"]
-    base_deltas = _predict_base_deltas(cells, wx)
+    raw_cells = grid["cells"]
+    base_deltas = _predict_base_deltas(raw_cells, wx)
     ambient = float(wx["temp_c"])
+    rh_pct = float(wx["rh_pct"])
+    cells = _attach_flood_and_ndvi(raw_cells, base_deltas, ambient, rh_pct)
 
     cost_ov = _cost_dict(req.cost_overrides)
-    updated = apply_interventions_to_temps(cells, base_deltas, req.placements, ambient)
-    counts = {"tree": 0, "cool_roof": 0, "pocket_park": 0}
+    updated = apply_interventions_to_temps(cells, base_deltas, req.placements, ambient, rh_pct=rh_pct)
+    counts: Dict[str, int] = {}
     spent = 0
     for kind in req.placements.values():
         if kind in INTERVENTION_CATALOG:
-            counts[kind] += 1
+            counts[kind] = counts.get(kind, 0) + 1
             spent += cost_ov.get(kind, int(INTERVENTION_CATALOG[kind]["cost_inr"]))
 
     base_temps = [ambient + base_deltas[str(c["id"])] for c in cells]
     new_temps = [float(updated[str(c["id"])]["predicted_temp_c"]) for c in cells]
     base_hr = sum(1 for c in cells if risk_category(ambient, base_deltas[str(c["id"])]) in ("High", "Extreme"))
     new_hr = sum(1 for c in cells if updated[str(c["id"])]["risk_level"] in ("High", "Extreme"))
+    flood_base_high = sum(1 for c in cells if float(c["flood_risk_score"]) >= 52.0)
+    flood_after_high = sum(1 for v in updated.values() if float(v["flood_risk_score"]) >= 52.0)
+    n = max(1, len(cells))
 
     return {
         "scenario": req.scenario,
@@ -435,8 +467,12 @@ def predict_custom(req: PredictRequest) -> Dict:
         "placement_count": len(req.placements),
         "impact": {
             "peak_temp_drop_c": round(max(base_temps) - max(new_temps), 2),
-            "mean_temp_drop_c": round(sum(base_temps) / len(base_temps) - sum(new_temps) / len(new_temps), 2),
+            "mean_temp_drop_c": round(sum(base_temps) / n - sum(new_temps) / n, 2),
             "high_risk_cells_reduced": base_hr - new_hr,
+            "flood_risk_drop_avg": round(sum(float(v["flood_drop_pts"]) for v in updated.values()) / n, 2),
+            "flood_high_reduced": flood_base_high - flood_after_high,
+            "mean_hi_drop_c": round(sum(float(v["hi_drop_c"]) for v in updated.values()) / n, 2),
+            "mean_ndvi_gain": round(sum(float(v["ndvi_gain"]) for v in updated.values()) / n, 3),
         },
         "roi_5yr": compute_5yr_roi(counts, spent),
         "cells_after": updated,
@@ -445,12 +481,15 @@ def predict_custom(req: PredictRequest) -> Dict:
 
 @app.post("/api/optimize")
 def optimize(req: OptimizeRequest) -> Dict:
+    _validate_placements(req.existing_placements)
     grid = _load_grid(req.city)
     wx_payload = _load_weather(req.city)
     wx = _hourly_scenario_weather(wx_payload, req.scenario, req.hour)
-    cells = grid["cells"]
-    base_deltas = _predict_base_deltas(cells, wx)
+    raw_cells = grid["cells"]
+    base_deltas = _predict_base_deltas(raw_cells, wx)
     ambient = float(wx["temp_c"])
+    rh_pct = float(wx["rh_pct"])
+    cells = _attach_flood_and_ndvi(raw_cells, base_deltas, ambient, rh_pct)
 
     return optimize_cooling_plan(
         cells=cells,
@@ -461,6 +500,8 @@ def optimize(req: OptimizeRequest) -> Dict:
         allowed_types=req.allowed_types,
         balanced_mix=req.balanced_mix,
         cost_overrides=_cost_dict(req.cost_overrides),
+        mode=req.mode,
+        rh_pct=rh_pct,
     )
 
 
@@ -469,18 +510,20 @@ def compare_strategies(req: OptimizeRequest) -> Dict:
     grid = _load_grid(req.city)
     wx_payload = _load_weather(req.city)
     wx = _hourly_scenario_weather(wx_payload, req.scenario, req.hour)
-    cells = grid["cells"]
-    base_deltas = _predict_base_deltas(cells, wx)
+    raw_cells = grid["cells"]
+    base_deltas = _predict_base_deltas(raw_cells, wx)
     ambient = float(wx["temp_c"])
+    rh_pct = float(wx["rh_pct"])
+    cells = _attach_flood_and_ndvi(raw_cells, base_deltas, ambient, rh_pct)
     cost_ov = _cost_dict(req.cost_overrides)
 
     pure = optimize_cooling_plan(
         cells, base_deltas, req.budget_inr, ambient,
-        balanced_mix=False, cost_overrides=cost_ov,
+        balanced_mix=False, cost_overrides=cost_ov, mode=req.mode, rh_pct=rh_pct,
     )
     balanced = optimize_cooling_plan(
         cells, base_deltas, req.budget_inr, ambient,
-        balanced_mix=True, cost_overrides=cost_ov,
+        balanced_mix=True, cost_overrides=cost_ov, mode=req.mode, rh_pct=rh_pct,
     )
     strip = lambda res: {
         "spent_inr": res["spent_inr"],
@@ -492,7 +535,7 @@ def compare_strategies(req: OptimizeRequest) -> Dict:
             "estimated_payback_years": res["roi_5yr"]["estimated_payback_years"],
         },
     }
-    return {"budget_inr": req.budget_inr, "cost_optimal": strip(pure), "balanced_mix": strip(balanced)}
+    return {"mode": req.mode, "budget_inr": req.budget_inr, "cost_optimal": strip(pure), "balanced_mix": strip(balanced)}
 
 
 @app.post("/api/route")

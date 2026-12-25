@@ -860,7 +860,11 @@
 }
 
 .legend-ramp.is-green {
-  background: linear-gradient(90deg, #1e293b 0%, #10b981 55%, #6ee7b7 100%);
+  background: linear-gradient(90deg, #8e4a38 0%, #eab308 45%, #15803d 100%);
+}
+
+.legend-ramp.is-flood {
+  background: linear-gradient(90deg, #10b981 0%, #38bdf8 50%, #1d4ed8 100%);
 }
 
 .legend-ramp.is-bldg {
@@ -901,17 +905,125 @@
   place-items: center;
 }
 
-.legend-icon-dot.is-tree {
+.legend-icon-dot.is-tree,
+.eco-pin.is-tree,
+.ml-pin.is-tree,
+.guide-icon-box.is-tree {
   background: var(--kind-tree);
 }
 
-.legend-icon-dot.is-roof {
+.legend-icon-dot.is-cool_roof,
+.legend-icon-dot.is-roof,
+.eco-pin.is-cool_roof,
+.ml-pin.is-cool_roof,
+.guide-icon-box.is-cool_roof {
   background: var(--kind-roof);
 }
 
-.legend-icon-dot.is-park {
+.legend-icon-dot.is-pocket_park,
+.legend-icon-dot.is-park,
+.eco-pin.is-pocket_park,
+.ml-pin.is-pocket_park,
+.guide-icon-box.is-pocket_park {
   background: var(--kind-park);
 }
+
+.legend-icon-dot.is-storm_drain,
+.eco-pin.is-storm_drain,
+.ml-pin.is-storm_drain,
+.guide-icon-box.is-storm_drain {
+  background: var(--kind-drain);
+}
+
+.legend-icon-dot.is-bioswale,
+.eco-pin.is-bioswale,
+.ml-pin.is-bioswale,
+.guide-icon-box.is-bioswale {
+  background: var(--kind-bioswale);
+}
+
+.legend-icon-dot.is-permeable_paving,
+.eco-pin.is-permeable_paving,
+.ml-pin.is-permeable_paving,
+.guide-icon-box.is-permeable_paving {
+  background: var(--kind-paving);
+}
+
+.legend-icon-dot.is-rain_garden,
+.eco-pin.is-rain_garden,
+.ml-pin.is-rain_garden,
+.guide-icon-box.is-rain_garden {
+  background: var(--kind-rain-garden);
+}
+
+.legend-icon-dot.is-tree_bioswale,
+.eco-pin.is-tree_bioswale,
+.ml-pin.is-tree_bioswale,
+.guide-icon-box.is-tree_bioswale {
+  background: var(--kind-tree-bioswale);
+}
+
+.legend-icon-dot.is-green_roof,
+.eco-pin.is-green_roof,
+.ml-pin.is-green_roof,
+.guide-icon-box.is-green_roof {
+  background: var(--kind-green-roof);
+}
+
+.legend-icon-dot.is-shade_canopy,
+.eco-pin.is-shade_canopy,
+.ml-pin.is-shade_canopy,
+.guide-icon-box.is-shade_canopy {
+  background: var(--kind-canopy);
+}
+
+.legend-icon-dot.is-mist_kiosk,
+.eco-pin.is-mist_kiosk,
+.ml-pin.is-mist_kiosk,
+.guide-icon-box.is-mist_kiosk {
+  background: var(--kind-mist);
+}
+
+.legend-icon-dot.is-cool_shelter,
+.eco-pin.is-cool_shelter,
+.ml-pin.is-cool_shelter,
+.guide-icon-box.is-cool_shelter {
+  background: var(--kind-shelter);
+}
+
+.legend-icon-dot.is-native_trees,
+.eco-pin.is-native_trees,
+.ml-pin.is-native_trees,
+.guide-icon-box.is-native_trees {
+  background: var(--kind-native-trees);
+}
+
+.legend-icon-dot.is-pocket_meadow,
+.eco-pin.is-pocket_meadow,
+.ml-pin.is-pocket_meadow,
+.guide-icon-box.is-pocket_meadow {
+  background: var(--kind-meadow);
+}
+
+.legend-icon-dot.is-shrub_buffer,
+.eco-pin.is-shrub_buffer,
+.ml-pin.is-shrub_buffer,
+.guide-icon-box.is-shrub_buffer {
+  background: var(--kind-shrub);
+}
+
+.priority-badge.is-storm_drain { background: rgba(37, 99, 235, 0.16); color: var(--kind-drain); }
+.priority-badge.is-bioswale { background: rgba(2, 132, 199, 0.16); color: var(--kind-bioswale); }
+.priority-badge.is-permeable_paving { background: rgba(100, 116, 139, 0.2); color: var(--ink-secondary); }
+.priority-badge.is-rain_garden { background: rgba(13, 148, 136, 0.16); color: var(--kind-rain-garden); }
+.priority-badge.is-tree_bioswale { background: rgba(8, 145, 178, 0.16); color: var(--kind-tree-bioswale); }
+.priority-badge.is-green_roof { background: rgba(22, 163, 74, 0.16); color: var(--kind-green-roof); }
+.priority-badge.is-shade_canopy { background: rgba(217, 119, 6, 0.18); color: var(--kind-canopy); }
+.priority-badge.is-mist_kiosk { background: rgba(6, 182, 212, 0.16); color: var(--kind-mist); }
+.priority-badge.is-cool_shelter { background: rgba(225, 29, 72, 0.16); color: var(--kind-shelter); }
+.priority-badge.is-native_trees { background: rgba(21, 128, 61, 0.18); color: var(--kind-native-trees); }
+.priority-badge.is-pocket_meadow { background: rgba(101, 163, 13, 0.18); color: var(--kind-meadow); }
+.priority-badge.is-shrub_buffer { background: rgba(5, 150, 105, 0.18); color: var(--kind-shrub); }
 
 /* Closable Block Inspector Drawer */
 .block-drawer {

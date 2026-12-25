@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
-import { Building2, Columns2, Eye, Leaf, Pause, Play, Trees, X } from 'lucide-react';
+import { Columns2, Eye, Pause, Play, X } from 'lucide-react';
+import { formatPrimaryImpact, getActiveMode, INTERVENTION_META, MODE_CONFIG } from '../modeConfig';
 import Canyon3DView from './Canyon3DView';
+import InterventionIcon from './InterventionIcon';
 import type {
   BasemapId,
   CellAfterState,
@@ -76,11 +78,14 @@ function getCellFill(
   forceBaseline: boolean,
 ): { color: string; opacity: number } {
   const effectiveDelta = !forceBaseline && after ? after.delta_t_c : cell.delta_t_c;
-  const effectiveTemp = !forceBaseline && after ? after.predicted_temp_c : cell.predicted_temp_c;
+  const effectiveFlood = !forceBaseline && after?.flood_risk_score !== undefined ? after.flood_risk_score : cell.flood_risk_score;
+  const effectiveCombined = !forceBaseline && after?.combined_hazard_score !== undefined ? after.combined_hazard_score : cell.combined_hazard_score;
+  const effectiveNdvi = !forceBaseline && after?.ndvi_proxy !== undefined ? after.ndvi_proxy : cell.ndvi_proxy;
+  const effectiveHi = !forceBaseline && after?.heat_index_c !== undefined ? after.heat_index_c : cell.heat_index_c;
   const span = Math.max(0.5, maxDelta - minDelta);
 
   if (layer === 'flood') {
-    const f = Math.max(0, Math.min(1, cell.flood_risk_score / 100));
+    const f = Math.max(0, Math.min(1, effectiveFlood / 100));
     return {
       color: f < 0.5 ? lerpColor('#10b981', '#38bdf8', f * 2) : lerpColor('#38bdf8', '#1d4ed8', (f - 0.5) * 2),
       opacity: 0.56,
@@ -88,22 +93,21 @@ function getCellFill(
   }
   if (layer === 'combined') {
     return {
-      color: thermalColor(Math.max(0, Math.min(1, cell.combined_hazard_score / 100))),
+      color: thermalColor(Math.max(0, Math.min(1, effectiveCombined / 100))),
       opacity: 0.56,
     };
   }
   if (layer === 'ndvi') {
-    const n = Math.max(0, Math.min(1, (cell.ndvi_proxy + 0.1) / 0.9));
+    const n = Math.max(0, Math.min(1, (effectiveNdvi + 0.1) / 0.9));
     return {
       color: n < 0.45 ? lerpColor('#8e4a38', '#eab308', n / 0.45) : lerpColor('#eab308', '#15803d', (n - 0.45) / 0.55),
-      opacity: 0.52,
+      opacity: 0.54,
     };
   }
   if (layer === 'health') {
-    const hi = Math.max(effectiveTemp, cell.heat_index_c - (!forceBaseline && after ? after.cooling_applied_c * 0.8 : 0));
-    if (hi >= 48) return { color: '#be123c', opacity: 0.62 };
-    if (hi >= 41) return { color: '#ea580c', opacity: 0.54 };
-    if (hi >= 33) return { color: '#eab308', opacity: 0.46 };
+    if (effectiveHi >= 48) return { color: '#be123c', opacity: 0.62 };
+    if (effectiveHi >= 41) return { color: '#ea580c', opacity: 0.54 };
+    if (effectiveHi >= 33) return { color: '#eab308', opacity: 0.46 };
     return { color: '#059669', opacity: 0.42 };
   }
   if (layer === 'green') {
@@ -125,11 +129,13 @@ function getCellFill(
     };
   }
   if (layer === 'plan' && !forceBaseline) {
-    if (after?.intervention === 'pocket_park') return { color: '#0d9488', opacity: 0.66 };
-    if (after?.intervention === 'tree') return { color: '#10b981', opacity: 0.58 };
-    if (after?.intervention === 'cool_roof') return { color: '#0284c7', opacity: 0.6 };
-    if (after && after.cooling_applied_c > 0.05) return { color: '#6ee7b7', opacity: 0.42 };
-    return { color: thermalColor((effectiveDelta - minDelta) / span), opacity: 0.25 };
+    if (after?.intervention && INTERVENTION_META[after.intervention]) {
+      return { color: INTERVENTION_META[after.intervention].hex, opacity: 0.64 };
+    }
+    if (after && (after.cooling_applied_c > 0.05 || (after.flood_drop_pts ?? 0) > 1.0 || (after.ndvi_gain ?? 0) > 0.01)) {
+      return { color: '#6ee7b7', opacity: 0.36 };
+    }
+    return { color: thermalColor((effectiveDelta - minDelta) / span), opacity: 0.24 };
   }
 
   return {
@@ -137,12 +143,6 @@ function getCellFill(
     opacity: 0.46,
   };
 }
-
-const PIN_SVGS: Record<InterventionKind, string> = {
-  tree: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-7"/><path d="M8 15h8l-4-6 3-1-3-5-3 5 3 1-4 6Z"/></svg>',
-  cool_roof: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>',
-  pocket_park: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
-};
 
 const CP_LABELS: Array<{ label: string; lat: number; lon: number }> = [
   { label: 'Central Park', lat: 28.6328, lon: 77.2197 },
@@ -155,7 +155,11 @@ const CP_LABELS: Array<{ label: string; lat: number; lon: number }> = [
 ];
 
 function riskClass(level: string): string {
-  return `is-${level.toLowerCase()}`;
+  const k = level.toLowerCase();
+  if (k === 'severe' || k === 'critical' || k === 'emergency') return 'is-extreme';
+  if (k === 'danger') return 'is-high';
+  if (k === 'low' || k === 'safe') return 'is-mild';
+  return `is-${k}`;
 }
 
 export default function ThermalMap({
@@ -202,6 +206,8 @@ export default function ThermalMap({
 
   const hasPlan = Boolean(afterStates && Object.keys(placements).length > 0);
   const isSplit = compareMode === 'split' && hasPlan;
+  const activeMode = getActiveMode(layer);
+  const modeCfg = MODE_CONFIG[activeMode];
 
   const applyClip = (pct: number) => {
     splitPctRef.current = Math.max(12, Math.min(88, pct));
@@ -241,7 +247,6 @@ export default function ThermalMap({
     };
   }, []);
 
-  // Keep Leaflet crisp when switching back from 3D mode
   useEffect(() => {
     if (viewMode !== '2d' || !mapRef.current) return;
     const t = window.setTimeout(() => {
@@ -250,7 +255,6 @@ export default function ThermalMap({
     return () => window.clearTimeout(t);
   }, [viewMode]);
 
-  // Fit bounds when switching city preset
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -274,7 +278,6 @@ export default function ThermalMap({
     }
   }, [cityId, bbox.east, bbox.north, bbox.south, bbox.west]);
 
-  // Swap basemap tiles (CARTO dark_all/light_all/voyager + free Esri Satellite!)
   useEffect(() => {
     const group = tileGroupRef.current;
     if (!group) return;
@@ -311,12 +314,10 @@ export default function ThermalMap({
     }).addTo(group);
   }, [basemap, theme]);
 
-  // Keep clip-path synced with compareMode
   useEffect(() => {
     applyClip(splitPctRef.current);
   }, [isSplit]);
 
-  // Pointer drag logic for Before/After split curtain
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       if (!draggingRef.current || !containerRef.current) return;
@@ -342,7 +343,6 @@ export default function ThermalMap({
     });
   }, [focusToken, selectedCell]);
 
-  // Render cells (baseline & cooled panes cleanly supporting instant flip AND split curtain!)
   useEffect(() => {
     const baseGroup = baseGridRef.current;
     const coolGroup = coolGridRef.current;
@@ -355,7 +355,13 @@ export default function ThermalMap({
     const maxDelta = Math.max(...deltas);
     const hotspotIds = new Set(
       [...cells]
-        .sort((a, b) => b.risk_score - a.risk_score)
+        .sort((a, b) =>
+          layer === 'flood'
+            ? b.flood_risk_score - a.flood_risk_score
+            : layer === 'combined'
+              ? b.combined_hazard_score - a.combined_hazard_score
+              : b.risk_score - a.risk_score,
+        )
         .slice(0, 3)
         .map((c) => c.id),
     );
@@ -366,7 +372,6 @@ export default function ThermalMap({
       const isSelected = selectedCell?.id === cell.id && drawerOpen;
       const appliedKind = !showingBefore ? placements[cell.id] : undefined;
 
-      // Baseline rectangle (visible in Before and left side of Split)
       if (showingBefore || isSplit) {
         const bf = getCellFill(cell, after, layer === 'plan' ? 'temp' : layer, minDelta, maxDelta, true);
         L.rectangle(cell.bounds, {
@@ -381,7 +386,6 @@ export default function ThermalMap({
           .addTo(baseGroup);
       }
 
-      // Active/Cooled rectangle (full map in After/Normal, right side in Split)
       if (!showingBefore) {
         const cf = getCellFill(cell, after, layer, minDelta, maxDelta, false);
         const rect = L.rectangle(cell.bounds, {
@@ -395,19 +399,38 @@ export default function ThermalMap({
 
         const effTemp = after ? after.predicted_temp_c : cell.predicted_temp_c;
         const effDelta = after ? after.delta_t_c : cell.delta_t_c;
-        const effRisk = after ? after.risk_level : cell.risk_level;
-        const actionLine = appliedKind ? `<br/><strong>Planned:</strong> ${appliedKind.replace('_', ' ')}` : '';
-        rect.bindTooltip(
-          `<strong>${cell.zone_name}</strong><br/>${effTemp.toFixed(1)} °C (${effDelta >= 0 ? '+' : ''}${effDelta.toFixed(2)}°) · ${effRisk}<br/>NDVI ${cell.ndvi_proxy.toFixed(2)} · Paved ${(cell.road_impervious * 100).toFixed(0)}%${actionLine}`,
-          { className: 'eco-tooltip', sticky: true, direction: 'top' },
-        );
+        const effFlood = after?.flood_risk_score ?? cell.flood_risk_score;
+        const effFloodLvl = after?.flood_risk_level ?? cell.flood_risk_level;
+        const effNdvi = after?.ndvi_proxy ?? cell.ndvi_proxy;
+        const effHi = after?.heat_index_c ?? cell.heat_index_c;
+        const effComb = after?.combined_hazard_score ?? cell.combined_hazard_score;
+        const appliedLabel = appliedKind ? INTERVENTION_META[appliedKind]?.label ?? appliedKind : '';
+
+        let detailLine = `${effTemp.toFixed(1)} °C (${effDelta >= 0 ? '+' : ''}${effDelta.toFixed(2)}°) · Paved ${(cell.road_impervious * 100).toFixed(0)}%`;
+        if (layer === 'flood') {
+          detailLine = `Flood ${effFlood.toFixed(0)}/100 (${effFloodLvl}) · Sink ${cell.sink_depth_m}m`;
+        } else if (layer === 'combined') {
+          detailLine = `Combined ${effComb.toFixed(0)}/100 · ${effTemp.toFixed(1)}°C / Flood ${effFlood.toFixed(0)}`;
+        } else if (layer === 'health') {
+          detailLine = `Feels like ${effHi.toFixed(1)}°C · ${cell.footfall_label}`;
+        } else if (layer === 'ndvi') {
+          detailLine = `NDVI ${effNdvi.toFixed(2)} · Green ${(cell.green_cover * 100).toFixed(0)}%`;
+        }
+
+        const actionLine = appliedLabel ? `<br/><strong>Planned:</strong> ${appliedLabel}` : '';
+        rect.bindTooltip(`<strong>${cell.zone_name}</strong><br/>${detailLine}${actionLine}`, {
+          className: 'eco-tooltip',
+          sticky: true,
+          direction: 'top',
+        });
         rect.on('click', () => onSelectCell(cell.id));
         rect.addTo(coolGroup);
 
-        if (appliedKind) {
+        if (appliedKind && INTERVENTION_META[appliedKind]) {
+          const meta = INTERVENTION_META[appliedKind];
           const icon = L.divIcon({
             className: '',
-            html: `<div class="eco-pin is-${appliedKind}">${PIN_SVGS[appliedKind]}</div>`,
+            html: `<div class="eco-pin ${meta.colorClass}">${meta.pinSvg}</div>`,
             iconSize: [25, 25],
             iconAnchor: [12, 12],
           });
@@ -416,10 +439,10 @@ export default function ThermalMap({
             interactive: false,
             pane: isSplit ? 'cooledPane' : undefined,
           }).addTo(coolGroup);
-        } else if (hotspotIds.has(cell.id) && (layer === 'temp' || layer === 'health')) {
+        } else if (hotspotIds.has(cell.id) && (layer === 'temp' || layer === 'flood' || layer === 'combined' || layer === 'health')) {
           const pinIcon = L.divIcon({
             className: '',
-            html: '<div class="hotspot-marker" title="Top hotspot"></div>',
+            html: '<div class="hotspot-marker" title="Top priority cell"></div>',
             iconSize: [10, 10],
             iconAnchor: [5, 5],
           });
@@ -430,7 +453,6 @@ export default function ThermalMap({
     applyClip(splitPctRef.current);
   }, [cells, afterStates, placements, layer, selectedCell, drawerOpen, onSelectCell, compareMode, isSplit]);
 
-  // Draw Cool-Walk Dijkstra routes
   useEffect(() => {
     const group = routeGroupRef.current;
     if (!group) return;
@@ -476,27 +498,35 @@ export default function ThermalMap({
 
   const selAfter = selectedCell && compareMode !== 'before' && afterStates ? afterStates[selectedCell.id] : undefined;
   const selTemp = selAfter ? selAfter.predicted_temp_c : selectedCell?.predicted_temp_c ?? 0;
-  const selDelta = selAfter ? selAfter.delta_t_c : selectedCell?.delta_t_c ?? 0;
   const selRisk = selAfter ? selAfter.risk_level : selectedCell?.risk_level ?? 'Cool';
+  const selFloodScore = selAfter?.flood_risk_score ?? selectedCell?.flood_risk_score ?? 0;
+  const selFloodLevel = selAfter?.flood_risk_level ?? selectedCell?.flood_risk_level ?? 'Low';
+  const selCombined = selAfter?.combined_hazard_score ?? selectedCell?.combined_hazard_score ?? 0;
+  const selHi = selAfter?.heat_index_c ?? selectedCell?.heat_index_c ?? 0;
+  const selNdvi = selAfter?.ndvi_proxy ?? selectedCell?.ndvi_proxy ?? 0;
   const selApplied = selectedCell ? placements[selectedCell.id] : undefined;
 
-  const legendTitle =
+  const drawerKinds = modeCfg.kinds;
+  const appliedOutsideMode = Boolean(selApplied && !drawerKinds.includes(selApplied));
+
+  const legendPins: InterventionKind[] =
+    layer === 'plan'
+      ? (Array.from(new Set(Object.values(placements))).slice(0, 4) as InterventionKind[])
+      : modeCfg.kinds;
+
+  const lowLbl = layer === 'temp' || layer === 'plan' ? `${minTemp.toFixed(0)}°C` : modeCfg.lowLabel;
+  const highLbl = layer === 'temp' || layer === 'plan' ? `${maxTemp.toFixed(0)}°C` : modeCfg.highLabel;
+
+  const selBadgeText =
     layer === 'flood'
-      ? 'Flood Risk'
+      ? `${selFloodLevel} flood`
       : layer === 'combined'
-        ? 'Heat + Flood'
-        : layer === 'ndvi'
-          ? 'NDVI Proxy'
-          : layer === 'health'
-            ? 'Health Tier'
-            : layer === 'green'
-              ? 'Green Cover'
-              : layer === 'building'
-                ? 'Paved Surface'
-                : 'Surface Temp';
-  const rampClass = layer === 'green' || layer === 'ndvi' || layer === 'flood' ? 'is-green' : layer === 'building' ? 'is-bldg' : 'is-thermal';
-  const lowLbl = layer === 'flood' || layer === 'combined' ? 'Low' : layer === 'ndvi' ? '-0.1' : layer === 'green' || layer === 'building' ? '0%' : `${minTemp.toFixed(0)}°C`;
-  const highLbl = layer === 'flood' || layer === 'combined' ? 'Severe' : layer === 'ndvi' ? '+0.8' : layer === 'green' ? '95%' : layer === 'building' ? '98%' : `${maxTemp.toFixed(0)}°C`;
+        ? `${selCombined.toFixed(0)}/100 hazard`
+        : layer === 'health'
+          ? `HI ${selHi.toFixed(1)}°C`
+          : layer === 'ndvi'
+            ? `NDVI ${selNdvi.toFixed(2)}`
+            : `${selRisk} heat`;
 
   return (
     <>
@@ -520,13 +550,13 @@ export default function ThermalMap({
 
       {isSplit && viewMode === '2d' && (
         <>
-          <span className="wipe-tag is-left">Baseline (Raw Heat)</span>
-          <span className="wipe-tag is-right">After Cooling Plan</span>
+          <span className="wipe-tag is-left">Baseline</span>
+          <span className="wipe-tag is-right">After Plan</span>
           <div
             ref={wipeHandleRef}
             className="wipe-handle"
             role="slider"
-            aria-label="Drag to compare before and after cooling"
+            aria-label="Drag to compare before and after plan"
             aria-valuemin={12}
             aria-valuemax={88}
             aria-valuenow={Math.round(splitPctRef.current)}
@@ -609,7 +639,6 @@ export default function ThermalMap({
         </div>
       </div>
 
-      {/* 24-Hour Time-Lapse Scrubber */}
       <div className="timelapse-dock" aria-label="24-hour thermal time-lapse">
         <button type="button" className="play-btn" onClick={onTogglePlay} aria-label={isPlaying ? 'Pause time-lapse' : 'Play 24-hour time-lapse'}>
           {isPlaying ? <Pause size={14} /> : <Play size={14} />}
@@ -637,13 +666,13 @@ export default function ThermalMap({
           </div>
 
           <div className="drawer-badges">
-            <span className={`risk-badge ${riskClass(selRisk)}`}>{selRisk} heat</span>
-            <span className="subtle-meta">{selectedCell.footfall_label} · NDVI {selectedCell.ndvi_proxy.toFixed(2)}</span>
+            <span className={`risk-badge ${riskClass(layer === 'flood' ? selFloodLevel : selRisk)}`}>{selBadgeText}</span>
+            <span className="subtle-meta">{selectedCell.footfall_label} · NDVI {selNdvi.toFixed(2)}</span>
           </div>
 
           <p className="drawer-why">{selectedCell.why_hot}</p>
           <div className="flood-line">
-            Monsoon flood risk: <strong>{selectedCell.flood_risk_level}</strong> ({selectedCell.flood_risk_score}/100) · Sink {selectedCell.sink_depth_m}m · Combined hazard {selectedCell.combined_hazard_score}/100
+            Flood: <strong>{selFloodLevel}</strong> ({selFloodScore.toFixed(0)}/100) · Sink {selectedCell.sink_depth_m}m · Combined {selCombined.toFixed(0)}/100
           </div>
 
           <div className="drawer-metrics">
@@ -653,7 +682,7 @@ export default function ThermalMap({
             </div>
             <div>
               <div className="dm-label">Heat Index</div>
-              <div className="dm-val">{selectedCell.heat_index_c.toFixed(1)}°C</div>
+              <div className="dm-val">{selHi.toFixed(1)}°C</div>
             </div>
             <div>
               <div className="dm-label">Elevation</div>
@@ -662,52 +691,69 @@ export default function ThermalMap({
           </div>
 
           <div className="drawer-actions">
-            <button
-              type="button"
-              className={`drawer-action-btn ${selApplied === 'tree' ? 'is-applied' : ''}`}
-              onClick={() => onToggleIntervention('tree')}
-              disabled={busy}
-            >
-              <span className="drawer-action-left"><Trees size={14} /> Plant street trees</span>
-              <span className="drawer-action-meta">-{selectedCell.cooling_potential.tree.toFixed(1)}°C · ₹{(costMap.tree / 1000).toFixed(0)}k</span>
-            </button>
-            <button
-              type="button"
-              className={`drawer-action-btn ${selApplied === 'cool_roof' ? 'is-applied' : ''}`}
-              onClick={() => onToggleIntervention('cool_roof')}
-              disabled={busy}
-            >
-              <span className="drawer-action-left"><Building2 size={14} /> Apply cool roof</span>
-              <span className="drawer-action-meta">-{selectedCell.cooling_potential.cool_roof.toFixed(1)}°C · ₹{(costMap.cool_roof / 1000).toFixed(0)}k</span>
-            </button>
-            <button
-              type="button"
-              className={`drawer-action-btn ${selApplied === 'pocket_park' ? 'is-applied' : ''}`}
-              onClick={() => onToggleIntervention('pocket_park')}
-              disabled={busy}
-            >
-              <span className="drawer-action-left"><Leaf size={14} /> Build pocket park</span>
-              <span className="drawer-action-meta">-{selectedCell.cooling_potential.pocket_park.toFixed(1)}°C · ₹{(costMap.pocket_park / 1000).toFixed(0)}k</span>
-            </button>
+            <div className="subtle-meta">{modeCfg.label} mode actions</div>
+            {drawerKinds.map((kind) => {
+              const meta = INTERVENTION_META[kind];
+              const isApplied = selApplied === kind;
+              return (
+                <button
+                  key={kind}
+                  type="button"
+                  className={`drawer-action-btn ${isApplied ? 'is-applied' : ''}`}
+                  onClick={() => onToggleIntervention(kind)}
+                  disabled={busy}
+                >
+                  <span className="drawer-action-left">
+                    <InterventionIcon kind={kind} size={14} /> {meta.actionVerb}
+                  </span>
+                  <span className="drawer-action-meta">
+                    {formatPrimaryImpact(selectedCell, kind)} · ₹{((costMap[kind] ?? meta.defaultCost) / 1000).toFixed(0)}k
+                  </span>
+                </button>
+              );
+            })}
+            {appliedOutsideMode && selApplied && (
+              <button
+                type="button"
+                className="drawer-action-btn is-applied"
+                onClick={() => onToggleIntervention(selApplied)}
+                disabled={busy}
+              >
+                <span className="drawer-action-left">
+                  <InterventionIcon kind={selApplied} size={14} /> Remove {INTERVENTION_META[selApplied]?.shortLabel}
+                </span>
+                <span className="drawer-action-meta">{MODE_CONFIG[INTERVENTION_META[selApplied].mode].label}</span>
+              </button>
+            )}
           </div>
         </aside>
       )}
 
       <div className="map-legend">
         <div className="legend-head">
-          <span>{legendTitle}</span>
+          <span>{layer === 'plan' ? 'Active Plan' : modeCfg.legendTitle}</span>
           <span className="legend-sub">150m grid</span>
         </div>
-        <div className={`legend-ramp ${rampClass}`} />
+        <div className={`legend-ramp ${layer === 'plan' ? 'is-thermal' : modeCfg.rampClass}`} />
         <div className="legend-ticks">
           <span>{lowLbl}</span>
           <span>{highLbl}</span>
         </div>
-        <div className="legend-pins">
-          <span className="legend-pin-item"><span className="legend-icon-dot is-tree"><Trees size={10} /></span> Trees</span>
-          <span className="legend-pin-item"><span className="legend-icon-dot is-roof"><Building2 size={10} /></span> Roof</span>
-          <span className="legend-pin-item"><span className="legend-icon-dot is-park"><Leaf size={10} /></span> Park</span>
-        </div>
+        {legendPins.length > 0 && (
+          <div className="legend-pins">
+            {legendPins.map((kind) => {
+              const meta = INTERVENTION_META[kind];
+              return (
+                <span key={kind} className="legend-pin-item">
+                  <span className={`legend-icon-dot ${meta.colorClass}`}>
+                    <InterventionIcon kind={kind} size={10} />
+                  </span>
+                  {meta.shortLabel}
+                </span>
+              );
+            })}
+          </div>
+        )}
       </div>
     </>
   );

@@ -26,6 +26,18 @@
   --kind-tree: #10b981;
   --kind-roof: #38bdf8;
   --kind-park: #2dd4bf;
+  --kind-drain: #2563eb;
+  --kind-bioswale: #0284c7;
+  --kind-paving: #64748b;
+  --kind-rain-garden: #0d9488;
+  --kind-tree-bioswale: #0891b2;
+  --kind-green-roof: #16a34a;
+  --kind-canopy: #d97706;
+  --kind-mist: #06b6d4;
+  --kind-shelter: #e11d48;
+  --kind-native-trees: #15803d;
+  --kind-meadow: #65a30d;
+  --kind-shrub: #059669;
 
   /* Thermal Magma Ramp */
   --thermal-cool: #06b6d4;
@@ -81,6 +93,18 @@
   --kind-tree: #059669;
   --kind-roof: #0284c7;
   --kind-park: #0d9488;
+  --kind-drain: #1d4ed8;
+  --kind-bioswale: #0284c7;
+  --kind-paving: #475569;
+  --kind-rain-garden: #0f766e;
+  --kind-tree-bioswale: #0e7490;
+  --kind-green-roof: #15803d;
+  --kind-canopy: #b45309;
+  --kind-mist: #0891b2;
+  --kind-shelter: #be123c;
+  --kind-native-trees: #166534;
+  --kind-meadow: #4d7c0f;
+  --kind-shrub: #047857;
 
   --thermal-cool: #0891b2;
   --thermal-mild: #10b981;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Compass, RotateCw } from 'lucide-react';
+import { INTERVENTION_META } from '../modeConfig';
 import type { CellAfterState, GridCell, InterventionKind, LayerId, RouteResponse } from '../types';
 
 interface Canyon3DViewProps {
@@ -57,25 +58,26 @@ function buildGridGeoJson(
       let opacity = 0.42;
 
       if (layer === 'flood') {
-        const f = Math.max(0, Math.min(1, c.flood_risk_score / 100));
+        const fv = after?.flood_risk_score ?? c.flood_risk_score;
+        const f = Math.max(0, Math.min(1, fv / 100));
         color = f < 0.5 ? lerpHex('#10b981', '#38bdf8', f * 2) : lerpHex('#38bdf8', '#1d4ed8', (f - 0.5) * 2);
         opacity = 0.5;
       } else if (layer === 'combined') {
-        color = thermalColor(Math.max(0, Math.min(1, c.combined_hazard_score / 100)));
+        const cv = after?.combined_hazard_score ?? c.combined_hazard_score;
+        color = thermalColor(Math.max(0, Math.min(1, cv / 100)));
+        opacity = 0.5;
+      } else if (layer === 'health') {
+        const hi = after?.heat_index_c ?? c.heat_index_c;
+        color = hi >= 48 ? '#be123c' : hi >= 41 ? '#ea580c' : hi >= 33 ? '#eab308' : '#059669';
         opacity = 0.5;
       } else if (layer === 'ndvi' || layer === 'green') {
-        color = lerpHex('#334155', '#10b981', Math.max(0, Math.min(1, c.green_cover * 1.45)));
-        opacity = 0.46;
+        const nv = after?.ndvi_proxy ?? c.ndvi_proxy;
+        color = lerpHex('#8e4a38', '#15803d', Math.max(0, Math.min(1, (nv + 0.1) / 0.9)));
+        opacity = 0.48;
       } else if (layer === 'plan') {
-        if (applied === 'pocket_park') {
-          color = '#0d9488';
+        if (applied && INTERVENTION_META[applied]) {
+          color = INTERVENTION_META[applied].hex;
           opacity = 0.65;
-        } else if (applied === 'tree') {
-          color = '#10b981';
-          opacity = 0.58;
-        } else if (applied === 'cool_roof') {
-          color = '#0284c7';
-          opacity = 0.6;
         } else {
           opacity = 0.2;
         }
@@ -154,9 +156,10 @@ export default function Canyon3DView({
     for (const [cid, kind] of Object.entries(curPl).slice(0, 60)) {
       const cell = byId.get(cid);
       if (!cell) continue;
+      const meta = INTERVENTION_META[kind];
       const el = document.createElement('div');
-      el.className = `ml-pin is-${kind}`;
-      el.title = `${cell.zone_name} - ${kind.replace('_', ' ')}`;
+      el.className = `ml-pin ${meta?.colorClass ?? 'is-tree'}`;
+      el.title = `${cell.zone_name} - ${meta?.label ?? kind.replace('_', ' ')}`;
       markersRef.current.push(new maplibregl.Marker({ element: el }).setLngLat([cell.lon, cell.lat]).addTo(map));
     }
     if (curRoute?.fastest.coords.length) {
