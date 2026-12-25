@@ -157,3 +157,12 @@ def test_satellite_csv_calibration():
     assert body["matched_points"] == 5
     assert body["rmse_after_c"] <= body["rmse_before_c"] + 0.01
     assert "LANDSAT/LC09" in body["gee_script"]
+
+
+def test_satellite_gee_status():
+    res = client.get("/api/satellite/status")
+    assert res.status_code == 200
+    body = res.json()
+    assert "library_installed" in body
+    assert "authenticated" in body
+    assert "ready" in body

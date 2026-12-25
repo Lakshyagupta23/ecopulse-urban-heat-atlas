@@ -3,11 +3,14 @@ import { Copy, Cpu, Radio, Satellite, Sparkles, Trash2 } from 'lucide-react';
 import {
   deleteSensors,
   fetchGeeScript,
+  fetchGeeStatus,
   fetchSensors,
   postCalibrateCsv,
+  postFetchGee,
   postPareto,
   postSeedDemoSensors,
   type CalibrateResponse,
+  type GeeStatus,
   type ParetoPoint,
   type ParetoResponse,
   type SensorsResponse,
@@ -41,6 +44,16 @@ export default function LabView({
   const [sensorBusy, setSensorBusy] = useState(false);
 
   const [geeScript, setGeeScript] = useState<string>('');
+  const [geeProjectId, setGeeProjectId] = useState<string>(() => {
+    try {
+      return localStorage.getItem('ecopulse-gee-project') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [geeStatus, setGeeStatus] = useState<GeeStatus | null>(null);
+  const [geeBusy, setGeeBusy] = useState<boolean>(false);
+  const [geeMeta, setGeeMeta] = useState<string>('');
   const [csvText, setCsvText] = useState<string>(
     'lat,lon,observed_lst_c\n28.6328,77.2197,43.2\n28.6315,77.2167,46.4\n28.6296,77.2248,45.8\n28.6272,77.2188,45.3\n28.6271,77.2166,44.7',
   );
@@ -51,7 +64,30 @@ export default function LabView({
   useEffect(() => {
     fetchSensors(cityId, scenario, hour).then(setSensors).catch(() => {});
     fetchGeeScript().then((r) => setGeeScript(r.script)).catch(() => {});
+    fetchGeeStatus(geeProjectId).then(setGeeStatus).catch(() => {});
   }, [cityId, scenario, hour]);
+
+  async function runLiveGeeFetch() {
+    setGeeBusy(true);
+    setCalErr(null);
+    setGeeMeta('');
+    try {
+      try {
+        localStorage.setItem('ecopulse-gee-project', geeProjectId.trim());
+      } catch {
+        // ignore storage errors
+      }
+      const res = await postFetchGee(cityId, scenario, hour, geeProjectId, false);
+      setCsvText(res.csv_text);
+      setCalResult(res);
+      setGeeMeta(`${res.collection} · ${res.scene_count} scenes (${res.mode}) · ${res.date_window}`);
+      fetchGeeStatus(geeProjectId).then(setGeeStatus).catch(() => {});
+    } catch (err) {
+      setCalErr(err instanceof Error ? err.message : 'Live Earth Engine fetch failed.');
+    } finally {
+      setGeeBusy(false);
+    }
+  }
 
   async function runPareto() {
     setParetoBusy(true);
@@ -306,10 +342,26 @@ export default function LabView({
               <Satellite size={17} color="var(--accent)" />
               <span className="card-title">Landsat-9 / ECOSTRESS Thermal Calibration</span>
             </div>
-            <button type="button" className="btn-primary" onClick={() => void runCalibration()}>
-              Fit bias correction
-            </button>
+            <div className="filter-controls">
+              <span className="cost-pill">
+                {geeStatus?.authenticated ? 'GEE Auth Ready' : 'Auth Pending'}
+              </span>
+              <input
+                type="text"
+                className="search-input"
+                placeholder="GCP Project ID (e.g. ecopulse-456)"
+                value={geeProjectId}
+                onChange={(e) => setGeeProjectId(e.target.value)}
+              />
+              <button type="button" className="btn-primary" onClick={() => void runLiveGeeFetch()} disabled={geeBusy}>
+                {geeBusy ? 'Fetching...' : 'Fetch Live Landsat-9'}
+              </button>
+              <button type="button" className="btn-ghost" onClick={() => void runCalibration()}>
+                Fit CSV
+              </button>
+            </div>
           </div>
+          {geeMeta && <div className="flood-line">{geeMeta}</div>}
           <div className="two-col-grid">
             <div>
               <label className="route-label">
