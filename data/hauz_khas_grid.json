@@ -11231,7 +11231,10 @@
   ],
   "data_quality": {
     "ndvi_source": "Sentinel-2 10m (observed)",
-    "summer_lst_source": "LANDSAT/LC09/C02/T1_L2"
+    "summer_lst_source": "LANDSAT/LC09/C02/T1_L2",
+    "osm_real": true,
+    "elevation_real": true,
+    "landmarks_source": "preset_verified"
   },
   "satellite_meta": {
     "s2_collection": "COPERNICUS/S2_SR_HARMONIZED",
