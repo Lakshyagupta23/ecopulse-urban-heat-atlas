@@ -28,9 +28,12 @@ def test_health_ready():
 def test_cities_listed():
     res = client.get("/api/cities")
     assert res.status_code == 200
-    ids = [c["id"] for c in res.json()["cities"]]
+    cities = res.json()["cities"]
+    ids = [c["id"] for c in cities]
     assert "cp_delhi" in ids
     assert "ghaziabad_ipec" in ids
+    assert "hauz_khas" in ids
+    assert "bengaluru_mg" in ids
 
 
 def test_grid_returns_400_cp_cells_and_advisory():

@@ -32,6 +32,32 @@ export async function postLoadCity(cityId: string): Promise<{ status: string; ci
   );
 }
 
+export interface GeocodePlace {
+  name: string;
+  short_name: string;
+  lat: number;
+  lon: number;
+  type: string;
+}
+
+export async function fetchGeocode(q: string): Promise<{ results: GeocodePlace[] }> {
+  return parseJson(await fetch(`/api/geocode?q=${encodeURIComponent(q)}`));
+}
+
+export async function postLoadCustomCity(
+  name: string,
+  lat: number,
+  lon: number,
+): Promise<{ status: string; city_id: string; name: string; source: string }> {
+  return parseJson(
+    await fetch('/api/city/load_custom', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, lat, lon }),
+    }),
+  );
+}
+
 export async function fetchGrid(
   scenario: ScenarioId,
   city = 'cp_delhi',

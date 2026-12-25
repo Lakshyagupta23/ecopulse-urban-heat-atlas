@@ -100,11 +100,41 @@ CITY_PRESETS: Dict[str, Dict[str, object]] = {
 }
 
 
+import json
+from pathlib import Path
+
+
+CUSTOM_REGISTRY_PATH = Path(__file__).resolve().parent.parent / "data" / "custom_cities.json"
+
+
+def _load_custom_cities() -> Dict[str, Dict[str, object]]:
+    if not CUSTOM_REGISTRY_PATH.exists():
+        return {}
+    try:
+        raw = json.loads(CUSTOM_REGISTRY_PATH.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else {}
+    except Exception:
+        return {}
+
+
+def register_custom_city(spec: Dict[str, object]) -> None:
+    CUSTOM_REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    current = _load_custom_cities()
+    current[str(spec["id"])] = spec
+    CUSTOM_REGISTRY_PATH.write_text(json.dumps(current, indent=2), encoding="utf-8")
+
+
+def get_city_spec(city_id: str) -> Dict[str, object] | None:
+    if city_id in CITY_PRESETS:
+        return CITY_PRESETS[city_id]
+    return _load_custom_cities().get(city_id)
+
+
 def list_city_summaries() -> List[Dict[str, object]]:
-    from pathlib import Path
     data_dir = Path(__file__).resolve().parent.parent / "data"
+    merged = {**CITY_PRESETS, **_load_custom_cities()}
     out = []
-    for cid, spec in CITY_PRESETS.items():
+    for cid, spec in merged.items():
         cached = (data_dir / str(spec["grid_file"])).exists()
         out.append(
             {
@@ -113,11 +143,12 @@ def list_city_summaries() -> List[Dict[str, object]]:
                 "short_name": spec["short_name"],
                 "center": spec["center"],
                 "cached": cached,
+                "custom": cid.startswith("custom_"),
             }
         )
     return out
 
 
 def get_city_landmarks(city_id: str) -> List[Tuple[str, float, float]]:
-    spec = CITY_PRESETS.get(city_id) or CITY_PRESETS["cp_delhi"]
-    return list(spec["landmarks"])  # type: ignore[arg-type]
+    spec = get_city_spec(city_id) or CITY_PRESETS["cp_delhi"]
+    return [tuple(lm) for lm in spec["landmarks"]]  # type: ignore[misc,arg-type]

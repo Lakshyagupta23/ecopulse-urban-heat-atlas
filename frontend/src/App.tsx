@@ -5,6 +5,7 @@ import {
   Building2,
   Download,
   Footprints,
+  Globe,
   HeartPulse,
   Leaf,
   Map as MapIcon,
@@ -21,13 +22,16 @@ import {
 } from 'lucide-react';
 import {
   fetchCities,
+  fetchGeocode,
   fetchGrid,
   fetchModels,
   postCompareStrategies,
   postLoadCity,
+  postLoadCustomCity,
   postOptimize,
   postPredict,
   postRoute,
+  type GeocodePlace,
 } from './api';
 import AnimatedNumber from './components/AnimatedNumber';
 import BenchmarkView from './components/BenchmarkView';
@@ -67,6 +71,10 @@ export default function App() {
 
   const [cities, setCities] = useState<CitySummary[]>([]);
   const [cityId, setCityId] = useState<string>('cp_delhi');
+  const [cityPopOpen, setCityPopOpen] = useState<boolean>(false);
+  const [citySearch, setCitySearch] = useState<string>('');
+  const [geoResults, setGeoResults] = useState<GeocodePlace[]>([]);
+  const [geoBusy, setGeoBusy] = useState<boolean>(false);
   const [scenario, setScenario] = useState<ScenarioId>('summer');
   const [hour, setHour] = useState<number>(14);
   const [hourOverride, setHourOverride] = useState<number | null>(null);
@@ -192,6 +200,45 @@ export default function App() {
       setCityId(nextCityId);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not fetch OSM data for that city.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleGeocodeSearch() {
+    if (citySearch.trim().length < 2) return;
+    setGeoBusy(true);
+    setError(null);
+    try {
+      const res = await fetchGeocode(citySearch.trim());
+      setGeoResults(res.results);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Online city search failed.');
+    } finally {
+      setGeoBusy(false);
+    }
+  }
+
+  async function handlePickCustomCity(place: GeocodePlace) {
+    setBusy(true);
+    setCityPopOpen(false);
+    setIsPlaying(false);
+    setError(null);
+    setPlacements({});
+    setAfterStates(null);
+    setOptResult(null);
+    setStrategyCompare(null);
+    setRouteResult(null);
+    setHourOverride(null);
+    try {
+      const loaded = await postLoadCustomCity(place.name, place.lat, place.lon);
+      const refreshed = await fetchCities();
+      setCities(refreshed.cities);
+      setCityId(loaded.city_id);
+      setCitySearch('');
+      setGeoResults([]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load custom city online.');
     } finally {
       setBusy(false);
     }
@@ -450,19 +497,65 @@ export default function App() {
             <span className="brand-title">EcoPulse</span>
           </div>
           <span className="brand-divider" />
-          <select
-            className="city-select"
-            aria-label="Select city"
-            value={cityId}
-            onChange={(e) => void handleCityChange(e.target.value)}
-            disabled={busy}
-          >
-            {(cities.length ? cities : [{ id: 'cp_delhi', short_name: 'Connaught Place', cached: true, name: '', center: { lat: 0, lon: 0 } }]).map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.short_name}{c.cached ? '' : ' (fetch)'}
-              </option>
-            ))}
-          </select>
+          <div className="city-picker-wrap">
+            <select
+              className="city-select"
+              aria-label="Select city"
+              value={cityId}
+              onChange={(e) => void handleCityChange(e.target.value)}
+              disabled={busy}
+            >
+              {(cities.length ? cities : [{ id: 'cp_delhi', short_name: 'Connaught Place', cached: true, name: '', center: { lat: 0, lon: 0 } }]).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.short_name}{c.cached ? '' : ' (fetch)'}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="city-add-btn"
+              onClick={() => setCityPopOpen((v) => !v)}
+              title="Search and load any city online"
+              aria-label="Search and load any city online"
+            >
+              <Globe size={15} />
+            </button>
+            {cityPopOpen && (
+              <div className="city-popover" role="dialog" aria-label="Load any city online">
+                <div className="section-title">Load any city online</div>
+                <div className="city-popover-row">
+                  <input
+                    type="text"
+                    className="city-popover-input"
+                    placeholder="e.g., Jaipur, Pune, Mumbai, London"
+                    value={citySearch}
+                    onChange={(e) => setCitySearch(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') void handleGeocodeSearch();
+                    }}
+                  />
+                  <button type="button" className="btn-primary" onClick={() => void handleGeocodeSearch()} disabled={geoBusy}>
+                    {geoBusy ? '...' : 'Find'}
+                  </button>
+                </div>
+                {geoResults.length > 0 && (
+                  <div className="city-pop-results">
+                    {geoResults.map((p) => (
+                      <button
+                        key={`${p.lat}-${p.lon}`}
+                        type="button"
+                        className="city-pop-item"
+                        onClick={() => void handlePickCustomCity(p)}
+                      >
+                        <strong>{p.short_name}</strong>
+                        <span className="city-pop-sub">{p.name.slice(0, 56)}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         <nav className="view-tabs" aria-label="Primary views">
