@@ -290,6 +290,8 @@ def load_custom_city(req: CustomCityLoadRequest) -> Dict:
             "cells": len(grid["cells"]),
             "source": grid["sources"]["osm_mirror"],
             "counts": grid["sources"]["counts"],
+            "landmarks_count": len(grid.get("landmarks") or []),
+            "data_quality": grid.get("data_quality"),
         }
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Could not build custom city grid: {exc}")
@@ -353,6 +355,20 @@ def grid_state(
     deltas = []
     his = []
 
+    raw_lms = grid.get("landmarks") if city.startswith("custom_") and grid.get("landmarks") else get_city_landmarks(city)
+    lm_tuples = [(str(lm[0]), float(lm[1]), float(lm[2])) for lm in raw_lms]
+    bbox = grid["bbox"]
+    visible_lms = [
+        {
+            "label": name.split("(")[0].split(" / ")[0].strip(),
+            "full_name": name,
+            "lat": float(lat),
+            "lon": float(lon),
+        }
+        for name, lat, lon in lm_tuples
+        if bbox["south"] <= lat <= bbox["north"] and bbox["west"] <= lon <= bbox["east"]
+    ][:8]
+
     for c in cells:
         cid = str(c["id"])
         dt = base_deltas[cid]
@@ -377,7 +393,7 @@ def grid_state(
         enriched_cells.append(
             {
                 **c,
-                **describe_cell(c, city),
+                **describe_cell(c, city, override_landmarks=lm_tuples if city.startswith("custom_") else None),
                 **flood_info,
                 **combined_info,
                 "delta_t_c": dt,
@@ -438,17 +454,13 @@ def grid_state(
         "modes": build_mode_payload()["modes"],
         "mode_order": build_mode_payload()["mode_order"],
         "how_to_deploy": HOW_TO_DEPLOY_BY_KIND,
-        "landmarks": [
-            {
-                "label": name.split("(")[0].split(" / ")[0].strip(),
-                "full_name": name,
-                "lat": float(lat),
-                "lon": float(lon),
-            }
-            for name, lat, lon in get_city_landmarks(city)
-            if grid["bbox"]["south"] <= float(lat) <= grid["bbox"]["north"]
-            and grid["bbox"]["west"] <= float(lon) <= grid["bbox"]["east"]
-        ][:8],
+        "data_quality": grid.get("data_quality") or {
+            "osm_real": int(grid["sources"]["counts"]["buildings"]) > 0 or int(grid["sources"]["counts"]["roads"]) > 0,
+            "elevation_real": "90m DEM" in str(grid["sources"]["elevation"]),
+            "landmarks_source": "osm_overpass" if city.startswith("custom_") else "preset_verified",
+        },
+        "summer_peak_source": wx_payload.get("summer_peak_source", "Preset peak stress test"),
+        "landmarks": visible_lms,
         "cells": enriched_cells,
     }
 

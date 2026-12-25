@@ -1253,19 +1253,53 @@
   pointer-events: none;
 }
 
-/* Permanent Landmark Badges */
+/* Exact-Coordinate Landmark Pin & Centered Badge */
+.landmark-anchor {
+  position: relative;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.landmark-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  transform: translate(-50%, -50%);
+}
+
 .cp-landmark-tag {
+  position: absolute;
+  left: 0;
+  top: -6px;
+  transform: translate(-50%, -100%);
   background: var(--landmark-bg);
   border: 1px solid var(--landmark-border);
   color: var(--landmark-ink);
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  padding: 2.5px 8px;
+  padding: 2px 7px;
   border-radius: var(--r-pill);
   white-space: nowrap;
   box-shadow: var(--shadow-sm);
   pointer-events: none;
+}
+
+.dq-warning {
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-ink);
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 /* Springy Intervention Pins */
