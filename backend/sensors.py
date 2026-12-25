@@ -39,7 +39,7 @@ void loop() {
     http.begin(ENDPOINT);
     http.addHeader("Content-Type", "application/json");
     String body = String("{\\"device_id\\":\\"esp32-ipec-01\\",\\"name\\":\\"IPEC Courtyard\\",")
-      + "\\"city\\":\\"ghaziabad_ipec\\",\\"lat\\":28.6448,\\"lon\\":77.3726,"
+      + "\\"city\\":\\"ghaziabad_ipec\\",\\"lat\\":28.6592,\\"lon\\":77.3400,"
       + "\\"temp_c\\":" + String(t, 2) + ",\\"rh_pct\\":" + String(h, 1) + "}";
     http.POST(body);
     http.end();
