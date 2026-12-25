@@ -12,6 +12,7 @@ interface ThermalMapProps {
   onChangeLayer: (layer: LayerId) => void;
   basemap: BasemapId;
   onChangeBasemap: (basemap: BasemapId) => void;
+  theme: 'dark' | 'light';
   compareMode: 'after' | 'before';
   onChangeCompareMode: (mode: 'after' | 'before') => void;
   selectedCell: GridCell | null;
@@ -42,10 +43,10 @@ function lerpColor(a: string, b: string, t: number): string {
 
 function thermalColor(norm: number): string {
   const t = Math.max(0, Math.min(1, norm));
-  if (t < 0.28) return lerpColor('#248070', '#72ab6b', t / 0.28);
-  if (t < 0.55) return lerpColor('#72ab6b', '#ddb03b', (t - 0.28) / 0.27);
-  if (t < 0.8) return lerpColor('#ddb03b', '#d76332', (t - 0.55) / 0.25);
-  return lerpColor('#d76332', '#9e2a2b', (t - 0.8) / 0.2);
+  if (t < 0.26) return lerpColor('#06b6d4', '#34d399', t / 0.26);
+  if (t < 0.52) return lerpColor('#34d399', '#facc15', (t - 0.26) / 0.26);
+  if (t < 0.78) return lerpColor('#facc15', '#f97316', (t - 0.52) / 0.26);
+  return lerpColor('#f97316', '#f43f5e', (t - 0.78) / 0.22);
 }
 
 function getCellFill(
@@ -120,6 +121,7 @@ export default function ThermalMap({
   onChangeLayer,
   basemap,
   onChangeBasemap,
+  theme,
   compareMode,
   onChangeCompareMode,
   selectedCell,
@@ -179,7 +181,14 @@ export default function ThermalMap({
     const cartoKey = import.meta.env.VITE_CARTO_API_KEY as string | undefined;
 
     if (cartoKey) {
-      const style = basemap === 'atlas' ? 'light_all' : 'voyager';
+      const style =
+        theme === 'dark'
+          ? basemap === 'atlas'
+            ? 'dark_all'
+            : 'voyager'
+          : basemap === 'atlas'
+            ? 'light_all'
+            : 'voyager';
       L.tileLayer(
         `https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey)}`,
         { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19 },
@@ -202,7 +211,7 @@ export default function ThermalMap({
         maxZoom: 19,
       }).addTo(group);
     }
-  }, [basemap]);
+  }, [basemap, theme]);
 
   useEffect(() => {
     if (!focusToken || !selectedCell || !mapRef.current) return;
@@ -222,6 +231,12 @@ export default function ThermalMap({
     const deltas = cells.map((c) => c.delta_t_c);
     const minDelta = Math.min(...deltas);
     const maxDelta = Math.max(...deltas);
+    const hotspotIds = new Set(
+      [...cells]
+        .sort((a, b) => b.risk_score - a.risk_score)
+        .slice(0, 3)
+        .map((c) => c.id),
+    );
 
     for (const cell of cells) {
       const after = afterStates ? afterStates[cell.id] : undefined;
@@ -253,10 +268,18 @@ export default function ThermalMap({
         const icon = L.divIcon({
           className: '',
           html: `<div class="eco-pin is-${appliedKind}">${PIN_SVGS[appliedKind]}</div>`,
-          iconSize: [24, 24],
+          iconSize: [25, 25],
           iconAnchor: [12, 12],
         });
         L.marker([cell.lat, cell.lon], { icon, interactive: false }).addTo(group);
+      } else if (hotspotIds.has(cell.id) && (layer === 'temp' || layer === 'delta')) {
+        const pulseIcon = L.divIcon({
+          className: '',
+          html: '<div class="hotspot-pulse"></div>',
+          iconSize: [26, 26],
+          iconAnchor: [13, 13],
+        });
+        L.marker([cell.lat, cell.lon], { icon: pulseIcon, interactive: false }).addTo(group);
       }
     }
   }, [cells, afterStates, placements, layer, selectedCell, drawerOpen, onSelectCell, showingBefore]);

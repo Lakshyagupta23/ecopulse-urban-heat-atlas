@@ -7,12 +7,15 @@ import {
   Leaf,
   Map as MapIcon,
   MapPin,
+  Moon,
   RotateCcw,
   Sparkles,
+  Sun,
   ThermometerSun,
   Trees,
 } from 'lucide-react';
 import { fetchGrid, fetchModels, postOptimize, postPredict } from './api';
+import AnimatedNumber from './components/AnimatedNumber';
 import BenchmarkView from './components/BenchmarkView';
 import PlantingGuideView from './components/PlantingGuideView';
 import ThermalMap from './components/ThermalMap';
@@ -33,6 +36,14 @@ function formatInr(amount: number): string {
 }
 
 export default function App() {
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      const saved = localStorage.getItem('ecopulse-theme');
+      return saved === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [view, setView] = useState<ViewTab>('map');
   const [scenario, setScenario] = useState<ScenarioId>('summer');
   const [layer, setLayer] = useState<LayerId>('temp');
@@ -54,6 +65,15 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('ecopulse-theme', theme);
+    } catch {
+      // ignore storage errors in restricted browsing modes
+    }
+  }, [theme]);
 
   useEffect(() => {
     fetchModels().then(setModels).catch(() => {});
@@ -309,6 +329,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      {busy && <div className="top-progress" aria-hidden="true" />}
       <header className="topbar">
         <div className="topbar-left">
           <div className="brand-lockup">
@@ -375,6 +396,15 @@ export default function App() {
             <span className="live-dot" />
             {grid?.weather_mode === 'live' ? 'Live' : 'Cached'}
           </span>
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+            aria-label={theme === 'dark' ? 'Switch to daylight mode' : 'Switch to midnight radar mode'}
+            title={theme === 'dark' ? 'Switch to daylight mode' : 'Switch to midnight radar mode'}
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
           <button type="button" className="btn-primary" onClick={handleExportCsv} disabled={!hasPlan}>
             <Download size={13} /> Export CSV
           </button>
@@ -395,7 +425,7 @@ export default function App() {
                 <div className="hero-temp-row">
                   <div className="hero-temp-figure">
                     <span className={`hero-temp-num ${liveSummary.peak_temp_c >= 40 ? 'is-hot' : ''}`}>
-                      {liveSummary.peak_temp_c.toFixed(1)}
+                      <AnimatedNumber value={liveSummary.peak_temp_c} decimals={1} />
                     </span>
                     <span className="hero-temp-unit">°C</span>
                   </div>
@@ -410,12 +440,14 @@ export default function App() {
                 <div className="inline-stats">
                   <div>
                     <div className="inline-stat-k">CP Average</div>
-                    <div className="inline-stat-v">{liveSummary.mean_temp_c.toFixed(1)}°C</div>
+                    <div className="inline-stat-v">
+                      <AnimatedNumber value={liveSummary.mean_temp_c} decimals={1} suffix="°C" />
+                    </div>
                   </div>
                   <div>
                     <div className="inline-stat-k">High-Risk</div>
                     <div className={`inline-stat-v ${liveSummary.high_risk_cells > 40 ? 'is-alert' : 'is-teal'}`}>
-                      {liveSummary.high_risk_cells}
+                      <AnimatedNumber value={liveSummary.high_risk_cells} decimals={0} />
                     </div>
                   </div>
                   <div>
@@ -428,10 +460,31 @@ export default function App() {
                     <span>24h thermal curve</span>
                     <span className="mono-val">{grid.weather.time_label}</span>
                   </div>
-                  <svg className="spark-svg" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true">
-                    <path d={sparkPath.area} fill="rgba(15, 82, 70, 0.1)" />
-                    <path d={sparkPath.line} fill="none" stroke="#0f5246" strokeWidth="1.8" strokeLinecap="round" />
-                    <circle cx={sparkPath.mx} cy={sparkPath.my} r="4" fill="#9e2a2b" stroke="#ffffff" strokeWidth="1.5" />
+                  <svg
+                    key={scenario}
+                    className="spark-svg"
+                    viewBox="0 0 300 38"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path d={sparkPath.area} fill="var(--spark-fill)" />
+                    <path
+                      className="spark-line"
+                      d={sparkPath.line}
+                      fill="none"
+                      stroke="var(--accent)"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                    <circle
+                      className="spark-dot"
+                      cx={sparkPath.mx}
+                      cy={sparkPath.my}
+                      r="4.2"
+                      fill="var(--thermal-extreme)"
+                      stroke="var(--bg-surface)"
+                      strokeWidth="1.8"
+                    />
                   </svg>
                 </div>
               </section>
@@ -477,11 +530,15 @@ export default function App() {
                     <div className="outcome-top">
                       <div>
                         <div className="outcome-metric-label">Avg cooling</div>
-                        <div className="outcome-metric-val">-{optResult.impact.mean_temp_drop_c.toFixed(2)}°C</div>
+                        <div className="outcome-metric-val">
+                          <AnimatedNumber value={optResult.impact.mean_temp_drop_c} decimals={2} prefix="-" suffix="°C" />
+                        </div>
                       </div>
                       <div>
                         <div className="outcome-metric-label">Exposure cut</div>
-                        <div className="outcome-metric-val is-right">{optResult.impact.exposure_reduction_pct.toFixed(1)}%</div>
+                        <div className="outcome-metric-val is-right">
+                          <AnimatedNumber value={optResult.impact.exposure_reduction_pct} decimals={1} suffix="%" />
+                        </div>
                       </div>
                     </div>
                     <div className="outcome-counts">
@@ -533,6 +590,7 @@ export default function App() {
             onChangeLayer={setLayer}
             basemap={basemap}
             onChangeBasemap={setBasemap}
+            theme={theme}
             compareMode={compareMode}
             onChangeCompareMode={setCompareMode}
             selectedCell={selectedCell}

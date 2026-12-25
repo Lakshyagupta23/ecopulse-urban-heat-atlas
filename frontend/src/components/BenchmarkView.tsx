@@ -114,8 +114,8 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
                 </span>
               </div>
               <svg className="error-chart-svg" viewBox="0 0 520 168" role="img" aria-label="MAE and RMSE comparison chart">
-                <line x1="20" y1={noiseY} x2="500" y2={noiseY} stroke="#9e6a08" strokeWidth="1.2" strokeDasharray="5 4" />
-                <text x="498" y={noiseY - 5} textAnchor="end" fontSize="9.5" fill="#7a5205" fontFamily="JetBrains Mono, monospace">
+                <line x1="20" y1={noiseY} x2="500" y2={noiseY} stroke="var(--thermal-warm)" strokeWidth="1.2" strokeDasharray="5 4" />
+                <text x="498" y={noiseY - 5} textAnchor="end" fontSize="9.5" fill="var(--thermal-warm)" fontFamily="JetBrains Mono, monospace">
                   0.14°C noise floor
                 </text>
                 {models.models.map((m, idx) => {
@@ -124,15 +124,15 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
                   const rmseH = Math.max(4, (m.rmse_c / maxErr) * chartHeight);
                   return (
                     <g key={m.name}>
-                      <rect x={groupX} y={chartBottom - maeH} width="24" height={maeH} rx="3" fill="#1b6b5f" />
-                      <text x={groupX + 12} y={chartBottom - maeH - 4} textAnchor="middle" fontSize="8.5" fill="#141a21" fontFamily="JetBrains Mono, monospace">
+                      <rect className="anim-bar-y" x={groupX} y={chartBottom - maeH} width="24" height={maeH} rx="3" fill="var(--accent)" />
+                      <text x={groupX + 12} y={chartBottom - maeH - 4} textAnchor="middle" fontSize="8.5" fill="var(--ink-primary)" fontFamily="JetBrains Mono, monospace">
                         {m.mae_c.toFixed(3)}
                       </text>
-                      <rect x={groupX + 29} y={chartBottom - rmseH} width="24" height={rmseH} rx="3" fill="#77c2b3" />
-                      <text x={groupX + 41} y={chartBottom - rmseH - 4} textAnchor="middle" fontSize="8.5" fill="#4d5866" fontFamily="JetBrains Mono, monospace">
+                      <rect className="anim-bar-y" x={groupX + 29} y={chartBottom - rmseH} width="24" height={rmseH} rx="3" fill="#38bdf8" />
+                      <text x={groupX + 41} y={chartBottom - rmseH - 4} textAnchor="middle" fontSize="8.5" fill="var(--ink-secondary)" fontFamily="JetBrains Mono, monospace">
                         {m.rmse_c.toFixed(3)}
                       </text>
-                      <text x={groupX + 26} y="157" textAnchor="middle" fontSize="10" fill="#4d5866" fontFamily="Plus Jakarta Sans, sans-serif">
+                      <text x={groupX + 26} y="157" textAnchor="middle" fontSize="10" fill="var(--ink-secondary)" fontFamily="Plus Jakarta Sans, sans-serif">
                         {shortModelName(m.name)}
                       </text>
                     </g>
@@ -158,8 +158,8 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
                       <span className="fi-pct">{item.importance_pct.toFixed(1)}%</span>
                     </div>
                     <svg className="fi-svg" viewBox="0 0 100 7" preserveAspectRatio="none">
-                      <rect x="0" y="0" width="100" height="7" rx="3.5" fill="#e8e4db" />
-                      <rect x="0" y="0" width={widthPct} height="7" rx="3.5" fill="#1b6b5f" />
+                      <rect x="0" y="0" width="100" height="7" rx="3.5" fill="var(--bar-track)" />
+                      <rect className="anim-bar-x" x="0" y="0" width={widthPct} height="7" rx="3.5" fill="var(--accent)" />
                     </svg>
                   </div>
                 );
