@@ -211,3 +211,26 @@ def test_health_ndvi_combined_modes_and_invalid_type_rejected():
 
     bad = client.post("/api/predict", json={"scenario": "summer", "placements": {"r00c00": "fake_gadget"}})
     assert bad.status_code == 400
+
+
+def test_grid_includes_hourly_preview_and_mode_aware_pareto():
+    grid = client.get("/api/grid?scenario=live").json()
+    assert isinstance(grid.get("hourly_preview"), list)
+    assert len(grid["hourly_preview"]) >= 12
+    assert "temp_c" in grid["hourly_preview"][0]
+
+    pf = client.post("/api/pareto", json={"scenario": "summer", "mode": "flood", "budget_inr": 500000})
+    assert pf.status_code == 200
+    body = pf.json()
+    assert body["mode"] == "flood"
+    assert body["metric_key"] == "flood_risk_drop_avg"
+    for pt in body["points"]:
+        for kind in pt["placements"].values():
+            assert kind in {"storm_drain", "bioswale", "permeable_paving"}
+
+    # Realistic cost floor clamping prevents ₹5,000 pocket parks
+    opt = client.post(
+        "/api/optimize",
+        json={"scenario": "summer", "mode": "temp", "budget_inr": 250000, "cost_overrides": {"pocket_park": 2000}},
+    ).json()
+    assert opt["costs_used"]["pocket_park"] >= 20000

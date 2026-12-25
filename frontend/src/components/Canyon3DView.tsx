@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Compass, RotateCw } from 'lucide-react';
+import { Compass } from 'lucide-react';
 import { INTERVENTION_META } from '../modeConfig';
 import type { CellAfterState, GridCell, InterventionKind, LayerId, RouteResponse } from '../types';
 
@@ -70,7 +70,7 @@ function buildGridGeoJson(
         const hi = after?.heat_index_c ?? c.heat_index_c;
         color = hi >= 48 ? '#be123c' : hi >= 41 ? '#ea580c' : hi >= 33 ? '#eab308' : '#059669';
         opacity = 0.5;
-      } else if (layer === 'ndvi' || layer === 'green') {
+      } else if (layer === 'ndvi') {
         const nv = after?.ndvi_proxy ?? c.ndvi_proxy;
         color = lerpHex('#8e4a38', '#15803d', Math.max(0, Math.min(1, (nv + 0.1) / 0.9)));
         opacity = 0.48;
@@ -130,8 +130,6 @@ export default function Canyon3DView({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
-  const orbitRafRef = useRef<number | null>(null);
-  const isOrbitingRef = useRef<boolean>(false);
   const [statusMsg, setStatusMsg] = useState<string>('Loading 3D city tiles...');
   const [hasError, setHasError] = useState<boolean>(false);
   const dataRef = useRef({ cells, afterStates, placements, route, layer, selectedCellId });
@@ -181,7 +179,10 @@ export default function Canyon3DView({
     setHasError(false);
     setStatusMsg('Loading 3D city tiles...');
 
-    const styleUrl = 'https://tiles.openfreemap.org/styles/liberty';
+    const styleUrl =
+      theme === 'dark'
+        ? 'https://tiles.openfreemap.org/styles/dark'
+        : 'https://tiles.openfreemap.org/styles/liberty';
     let map: maplibregl.Map;
     try {
       map = new maplibregl.Map({
@@ -306,8 +307,6 @@ export default function Canyon3DView({
 
     return () => {
       window.clearTimeout(resizeTimer);
-      isOrbitingRef.current = false;
-      if (orbitRafRef.current) cancelAnimationFrame(orbitRafRef.current);
       for (const m of markersRef.current) m.remove();
       markersRef.current = [];
       map.remove();
@@ -320,26 +319,7 @@ export default function Canyon3DView({
     if (map && map.isStyleLoaded()) syncOverlays(map);
   }, [cells, afterStates, placements, route, layer, selectedCellId]);
 
-  function toggleOrbit() {
-    const map = mapRef.current;
-    if (!map) return;
-    if (isOrbitingRef.current) {
-      isOrbitingRef.current = false;
-      if (orbitRafRef.current) cancelAnimationFrame(orbitRafRef.current);
-      return;
-    }
-    isOrbitingRef.current = true;
-    const step = () => {
-      if (!isOrbitingRef.current || !mapRef.current) return;
-      mapRef.current.setBearing(mapRef.current.getBearing() + 0.18);
-      orbitRafRef.current = requestAnimationFrame(step);
-    };
-    orbitRafRef.current = requestAnimationFrame(step);
-  }
-
   function resetCamera() {
-    isOrbitingRef.current = false;
-    if (orbitRafRef.current) cancelAnimationFrame(orbitRafRef.current);
     mapRef.current?.easeTo({
       center: [center.lon, center.lat],
       zoom: 15.1,
@@ -356,13 +336,10 @@ export default function Canyon3DView({
         <div className={hasError ? 'ml-status is-error' : 'ml-status'}>{statusMsg}</div>
       )}
       <div className="ml-controls">
-        <button type="button" className="float-pill ml-btn" onClick={toggleOrbit}>
-          <RotateCw size={12} /> Orbit 3D
-        </button>
         <button type="button" className="float-pill ml-btn" onClick={resetCamera}>
           <Compass size={12} /> Reset View
         </button>
-        <span className="ml-hint">Real 3D OSM Buildings · {String(hour).padStart(2, '0')}:00 IST · Right-drag to tilt/rotate</span>
+        <span className="ml-hint">OSM 3D buildings (12m default where height tag missing) · {String(hour).padStart(2, '0')}:00 IST · Right-drag to tilt</span>
       </div>
     </div>
   );

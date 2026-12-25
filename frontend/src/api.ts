@@ -159,13 +159,20 @@ export interface ParetoPoint {
   mean_temp_drop_c: number;
   peak_temp_drop_c: number;
   exposure_reduction_pct: number;
-  counts: Record<InterventionKind, number>;
+  flood_risk_drop_avg?: number;
+  mean_hi_drop_c?: number;
+  mean_ndvi_gain?: number;
+  combined_drop_avg?: number;
+  objective_value?: number;
+  counts: Partial<Record<InterventionKind, number>>;
   placements: Record<string, InterventionKind>;
   efficiency_per_lakh: number;
   pareto_optimal: boolean;
 }
 
 export interface ParetoResponse {
+  mode?: PlanMode;
+  metric_key?: string;
   max_budget_inr: number;
   points: ParetoPoint[];
   optimal_count: number;
@@ -176,13 +183,14 @@ export async function postPareto(
   scenario: ScenarioId,
   hour: number | null,
   budgetInr: number,
-  costOverrides?: Record<InterventionKind, number>,
+  costOverrides?: Partial<Record<InterventionKind, number>>,
+  mode: PlanMode = 'temp',
 ): Promise<ParetoResponse> {
   return parseJson<ParetoResponse>(
     await fetch('/api/pareto', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ city, scenario, hour, budget_inr: budgetInr, cost_overrides: costOverrides }),
+      body: JSON.stringify({ city, scenario, mode, hour, budget_inr: budgetInr, cost_overrides: costOverrides }),
     }),
   );
 }

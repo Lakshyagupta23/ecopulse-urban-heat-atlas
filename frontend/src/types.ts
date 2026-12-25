@@ -16,7 +16,7 @@ export type InterventionKind =
   | 'native_trees'
   | 'pocket_meadow'
   | 'shrub_buffer';
-export type LayerId = 'temp' | 'health' | 'flood' | 'combined' | 'ndvi' | 'building' | 'green' | 'plan';
+export type LayerId = 'temp' | 'health' | 'flood' | 'combined' | 'ndvi' | 'plan';
 export type ViewTab = 'map' | 'guide' | 'lab' | 'models';
 export type BasemapId = 'atlas' | 'streets' | 'satellite';
 
@@ -126,6 +126,14 @@ export interface GridSummary {
   flood_risk_cells: number;
 }
 
+export interface HourlyPreviewItem {
+  time: string;
+  temp_c: number;
+  rh_pct: number;
+  wind_kmh: number;
+  solar_wm2: number;
+}
+
 export interface GridResponse {
   city_id: string;
   zone: string;
@@ -144,6 +152,7 @@ export interface GridResponse {
   scenario: ScenarioId;
   hour: number | null;
   weather: WeatherScenario;
+  hourly_preview?: HourlyPreviewItem[];
   advisory: HeatAdvisory;
   summary: GridSummary;
   satellite_note: string;
