@@ -37,7 +37,12 @@ from physics_model import (
 )
 from roi import compute_5yr_roi, compute_heat_health_advisory
 from routing import compute_cool_walk
-from satellite_calibration import GEE_EXPORT_SCRIPT, calibrate_from_csv
+from satellite_calibration import (
+    GEE_EXPORT_SCRIPT,
+    calibrate_from_csv,
+    fetch_live_landsat9_calibration,
+    get_gee_status,
+)
 from sensors import clear_readings, ingest_reading, seed_demo_sensors, validate_against_predictions
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
@@ -589,9 +594,44 @@ def delete_sensors() -> Dict:
     return {"status": "cleared"}
 
 
+class GeeFetchRequest(BaseModel):
+    city: str = "cp_delhi"
+    scenario: Literal["live", "plus3h", "summer"] = "summer"
+    hour: Optional[int] = Field(default=None, ge=0, le=23)
+    project_id: Optional[str] = None
+    force: bool = False
+
+
 @app.get("/api/satellite/gee_script")
 def get_gee_script() -> Dict:
     return {"script": GEE_EXPORT_SCRIPT}
+
+
+@app.get("/api/satellite/status")
+def get_satellite_status(project_id: Optional[str] = Query(default=None)) -> Dict:
+    return get_gee_status(project_id)
+
+
+@app.post("/api/satellite/fetch_gee")
+def post_fetch_gee(req: GeeFetchRequest) -> Dict:
+    grid = _load_grid(req.city)
+    wx_payload = _load_weather(req.city)
+    wx = _hourly_scenario_weather(wx_payload, req.scenario, req.hour)
+    cells = grid["cells"]
+    base_deltas = _predict_base_deltas(cells, wx)
+    ambient = float(wx["temp_c"])
+    preds = {str(c["id"]): round(ambient + base_deltas[str(c["id"])], 2) for c in cells}
+    try:
+        return fetch_live_landsat9_calibration(
+            city_id=req.city,
+            bbox=grid["bbox"],
+            cells=cells,
+            preds_by_id=preds,
+            project_id=req.project_id,
+            force=req.force,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
 
 
 @app.post("/api/satellite/calibrate")

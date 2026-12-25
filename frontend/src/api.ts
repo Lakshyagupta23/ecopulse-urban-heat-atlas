@@ -254,3 +254,41 @@ export async function postCalibrateCsv(
 export async function fetchGeeScript(): Promise<{ script: string }> {
   return parseJson<{ script: string }>(await fetch('/api/satellite/gee_script'));
 }
+
+export interface GeeStatus {
+  library_installed: boolean;
+  authenticated: boolean;
+  project_id_configured: boolean;
+  project_id: string;
+  ready: boolean;
+}
+
+export interface GeeFetchResponse extends CalibrateResponse {
+  mode: 'live' | 'cached';
+  collection: string;
+  scene_count: number;
+  date_window: string;
+  csv_text: string;
+  fetched_at_utc: string;
+}
+
+export async function fetchGeeStatus(projectId?: string): Promise<GeeStatus> {
+  const qs = projectId ? `?project_id=${encodeURIComponent(projectId)}` : '';
+  return parseJson<GeeStatus>(await fetch(`/api/satellite/status${qs}`));
+}
+
+export async function postFetchGee(
+  city: string,
+  scenario: ScenarioId,
+  hour: number | null,
+  projectId: string,
+  force = false,
+): Promise<GeeFetchResponse> {
+  return parseJson<GeeFetchResponse>(
+    await fetch('/api/satellite/fetch_gee', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city, scenario, hour, project_id: projectId.trim() || undefined, force }),
+    }),
+  );
+}
