@@ -241,6 +241,15 @@ export default function ThermalMap({
     };
   }, []);
 
+  // Keep Leaflet crisp when switching back from 3D mode
+  useEffect(() => {
+    if (viewMode !== '2d' || !mapRef.current) return;
+    const t = window.setTimeout(() => {
+      mapRef.current?.invalidateSize();
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [viewMode]);
+
   // Fit bounds when switching city preset
   useEffect(() => {
     const map = mapRef.current;
@@ -491,7 +500,10 @@ export default function ThermalMap({
 
   return (
     <>
-      {viewMode === '3d' ? (
+      <div className={viewMode === '3d' ? 'map-canvas is-hidden' : 'map-canvas'}>
+        <div ref={containerRef} className="map-canvas" />
+      </div>
+      {viewMode === '3d' && (
         <Canyon3DView
           center={center}
           cells={cells}
@@ -504,8 +516,6 @@ export default function ThermalMap({
           selectedCellId={selectedCell?.id ?? null}
           onSelectCell={onSelectCell}
         />
-      ) : (
-        <div ref={containerRef} className="map-canvas" />
       )}
 
       {isSplit && viewMode === '2d' && (
