@@ -4,6 +4,7 @@ import {
   BookOpen,
   Building2,
   Download,
+  ExternalLink,
   FlaskConical,
   Footprints,
   Globe,
@@ -969,6 +970,23 @@ export default function App() {
                           ? 'Direct path is already the coolest corridor.'
                           : `Cool-Walk saves ${routeResult.comparison.temp_saved_c.toFixed(2)}°C avg exposure for +${routeResult.comparison.extra_minutes} min walk (+${routeResult.comparison.extra_distance_m}m).`}
                       </p>
+                      {routeResult.coolest.coords.length >= 2 && (
+                        <a
+                          className="btn-primary btn-full gmaps-link"
+                          href={(() => {
+                            const pts = routeResult.coolest.coords;
+                            const origin = `${pts[0][0]},${pts[0][1]}`;
+                            const dest = `${pts[pts.length - 1][0]},${pts[pts.length - 1][1]}`;
+                            const midIdx = Math.floor(pts.length / 2);
+                            const wp = pts.length >= 4 ? `&waypoints=${pts[midIdx][0]},${pts[midIdx][1]}` : '';
+                            return `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${wp}&travelmode=walking`;
+                          })()}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <ExternalLink size={13} /> Open Cool-Walk in Google Maps
+                        </a>
+                      )}
                     </div>
                   )}
                 </section>
@@ -1009,6 +1027,7 @@ export default function App() {
           </aside>
 
           <ThermalMap
+            center={grid.center}
             bbox={grid.bbox}
             cityId={cityId}
             cells={grid.cells}

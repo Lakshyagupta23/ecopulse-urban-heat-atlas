@@ -12,6 +12,7 @@ import type {
 } from '../types';
 
 interface ThermalMapProps {
+  center: { lat: number; lon: number };
   bbox: { south: number; north: number; west: number; east: number };
   cityId: string;
   cells: GridCell[];
@@ -158,6 +159,7 @@ function riskClass(level: string): string {
 }
 
 export default function ThermalMap({
+  center,
   bbox,
   cityId,
   cells,
@@ -491,9 +493,11 @@ export default function ThermalMap({
     <>
       {viewMode === '3d' ? (
         <Canyon3DView
+          center={center}
           cells={cells}
           afterStates={afterStates}
           placements={placements}
+          route={route}
           layer={layer}
           hour={hour}
           theme={theme}
