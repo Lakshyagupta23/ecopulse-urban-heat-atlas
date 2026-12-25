@@ -1,0 +1,187 @@
+export type ScenarioId = 'live' | 'plus3h' | 'summer';
+export type InterventionKind = 'tree' | 'cool_roof' | 'pocket_park';
+export type LayerId = 'temp' | 'delta' | 'building' | 'green' | 'plan';
+export type ViewTab = 'map' | 'guide' | 'models';
+export type BasemapId = 'atlas' | 'streets';
+
+export interface WeatherScenario {
+  label: string;
+  time_label: string;
+  temp_c: number;
+  rh_pct: number;
+  wind_kmh: number;
+  solar_wm2: number;
+  prev_solar_wm2: number;
+  hour_local: number;
+}
+
+export interface InterventionSpec {
+  label: string;
+  cost_inr: number;
+  spillover: number;
+  max_green: number;
+  min_building: number;
+  description: string;
+}
+
+export interface DeployGuideItem {
+  title: string;
+  where: string;
+  how: string;
+  timeline: string;
+  maintenance: string;
+}
+
+export interface GridCell {
+  id: string;
+  row: number;
+  col: number;
+  lat: number;
+  lon: number;
+  bounds: [[number, number], [number, number]];
+  zone_name: string;
+  landmark_near: string;
+  why_hot: string;
+  best_action_hint: string;
+  footfall_label: string;
+  building_count: number;
+  building_density: number;
+  road_impervious: number;
+  green_cover: number;
+  water_proximity: number;
+  elevation_m: number;
+  central_canyon_index: number;
+  exposure_weight: number;
+  dist_from_cp_m: number;
+  delta_t_c: number;
+  predicted_temp_c: number;
+  heat_index_c: number;
+  risk_score: number;
+  risk_level: string;
+  cooling_potential: Record<InterventionKind, number>;
+}
+
+export interface GridSummary {
+  ambient_temp_c: number;
+  peak_temp_c: number;
+  min_temp_c: number;
+  mean_temp_c: number;
+  max_delta_t_c: number;
+  mean_delta_t_c: number;
+  high_risk_cells: number;
+  extreme_cells: number;
+}
+
+export interface GridResponse {
+  zone: string;
+  center: { lat: number; lon: number };
+  bbox: { south: number; north: number; west: number; east: number };
+  rows: number;
+  cols: number;
+  cell_size_m: { width: number; height: number };
+  sources: {
+    osm_mirror: string;
+    elevation: string;
+    counts: { buildings: number; roads: number; green: number; water: number };
+  };
+  weather_mode: string;
+  weather_source: string;
+  scenario: ScenarioId;
+  weather: WeatherScenario;
+  summary: GridSummary;
+  interventions: Record<InterventionKind, InterventionSpec>;
+  how_to_deploy: Record<InterventionKind, DeployGuideItem>;
+  cells: GridCell[];
+}
+
+export interface CellAfterState {
+  cooling_applied_c: number;
+  delta_t_c: number;
+  predicted_temp_c: number;
+  risk_score: number;
+  risk_level: string;
+  intervention: InterventionKind | null;
+}
+
+export interface OptimizeAction {
+  cell_id: string;
+  intervention: InterventionKind;
+  label: string;
+  cost_inr: number;
+  direct_cooling_c: number;
+}
+
+export interface OptimizeResponse {
+  budget_inr: number;
+  spent_inr: number;
+  remaining_inr: number;
+  counts: Record<InterventionKind, number>;
+  placements: Record<string, InterventionKind>;
+  actions: OptimizeAction[];
+  before: {
+    peak_temp_c: number;
+    mean_temp_c: number;
+    peak_delta_t_c: number;
+    mean_delta_t_c: number;
+    high_risk_cells: number;
+    weighted_heat_exposure: number;
+  };
+  after: {
+    peak_temp_c: number;
+    mean_temp_c: number;
+    peak_delta_t_c: number;
+    mean_delta_t_c: number;
+    high_risk_cells: number;
+    weighted_heat_exposure: number;
+  };
+  impact: {
+    peak_temp_drop_c: number;
+    mean_temp_drop_c: number;
+    high_risk_cells_reduced: number;
+    exposure_reduction_pct: number;
+  };
+  cells_after: Record<string, CellAfterState>;
+}
+
+export interface PredictResponse {
+  scenario: ScenarioId;
+  spent_inr: number;
+  placement_count: number;
+  impact: {
+    peak_temp_drop_c: number;
+    mean_temp_drop_c: number;
+    high_risk_cells_reduced: number;
+  };
+  cells_after: Record<string, CellAfterState>;
+}
+
+export interface ModelMetric {
+  name: string;
+  family: string;
+  mae_c: number;
+  rmse_c: number;
+  r2: number;
+  train_seconds: number;
+  val_inference_ms: number;
+}
+
+export interface FeatureImportanceItem {
+  feature: string;
+  importance_pct: number;
+  mae_impact_c: number;
+}
+
+export interface ModelsResponse {
+  best_model_name: string;
+  dataset_rows: number;
+  train_rows: number;
+  val_rows: number;
+  grid_cells_used: number;
+  features: string[];
+  provenance: {
+    real_inputs: string[];
+    target_label_note: string;
+  };
+  models: ModelMetric[];
+  feature_importance: FeatureImportanceItem[];
+}

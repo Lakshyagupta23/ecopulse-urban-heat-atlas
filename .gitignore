@@ -1,0 +1,19 @@
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# Frontend dependencies & build
+frontend/node_modules/
+frontend/dist/
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS files
+.DS_Store
+Thumbs.db
