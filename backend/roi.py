@@ -74,8 +74,8 @@ def compute_5yr_roi(counts: Mapping[str, int], spent_inr: int) -> Dict[str, obje
 
     payback_years = round(spent_inr / (cum_inr / 5.0), 1) if cum_inr > 0 and spent_inr > 0 else 0.0
     note = (
-        "Engineering estimate using Delhi commercial tariff (INR 8/kWh), "
-        "India CEA grid factor (0.71 kg CO2/kWh), and 5-year vegetation maturity ramp."
+        "Conservative single-unit commercial estimate (not full 150m block total): Delhi tariff INR 8/kWh, "
+        "India CEA grid factor 0.71 kg CO2/kWh, and 5-year canopy maturity ramp."
         if cum_kwh > 0
         else (
             "These interventions target drainage, heat-health safety, or green cover directly "

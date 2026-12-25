@@ -91,7 +91,7 @@ INTERVENTION_CATALOG: Dict[str, Dict[str, object]] = {
         "description": "High-albedo reflective roof coating (SRI >= 90) cutting rooftop solar gain.",
         "primary_metric": "temp_drop_c",
         "color_key": "cool_roof",
-        "ac_kwh_yr": 2150.0,
+        "ac_kwh_yr": 1050.0,
         "co2_bio_kg_yr": 0.0,
     },
     "pocket_park": {
@@ -107,7 +107,7 @@ INTERVENTION_CATALOG: Dict[str, Dict[str, object]] = {
         "description": "De-paved shaded mini-plaza replacing heat-trapping concrete with soil and canopy.",
         "primary_metric": "temp_drop_c",
         "color_key": "pocket_park",
-        "ac_kwh_yr": 2800.0,
+        "ac_kwh_yr": 1600.0,
         "co2_bio_kg_yr": 165.0,
     },
     # --- Flood (Monsoon Waterlogging) ---
@@ -173,7 +173,7 @@ INTERVENTION_CATALOG: Dict[str, Dict[str, object]] = {
         "description": "Sunken vegetated plaza cooling pedestrians while detaining monsoon runoff.",
         "primary_metric": "combined_drop_pts",
         "color_key": "rain_garden",
-        "ac_kwh_yr": 2400.0,
+        "ac_kwh_yr": 1400.0,
         "co2_bio_kg_yr": 150.0,
     },
     "tree_bioswale": {
@@ -205,7 +205,7 @@ INTERVENTION_CATALOG: Dict[str, Dict[str, object]] = {
         "description": "Vegetated detention roof cutting rooftop heat and slowing rainwater discharge.",
         "primary_metric": "combined_drop_pts",
         "color_key": "green_roof",
-        "ac_kwh_yr": 1850.0,
+        "ac_kwh_yr": 950.0,
         "co2_bio_kg_yr": 42.0,
     },
     # --- Health (Direct Human Heat-Stress Relief) ---

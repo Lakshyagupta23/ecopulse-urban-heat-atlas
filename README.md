@@ -10,17 +10,20 @@ A dual-theme (`Midnight Climate Radar` / `Daylight Porcelain`) civic climate-int
   - **Health (`health`):** `Shade Canopy`, `Water & Mist Kiosk`, `Cool Rest Shelter` (pedestrian Heat Index relief)
   - **NDVI (`ndvi`):** `Native Canopy Trees`, `Pocket Meadow`, `Shrub Verge Buffer`
   - **Plan (`plan`):** Dynamically displays only the interventions placed on the map with matching legend pins.
-- **4 Real Cities Pre-Cached Offline + Global Online Search:**
+- **7 Real Cities Pre-Cached Offline + Global Online Search:**
   - `Connaught Place, Delhi` (`2,623` buildings, `2,155` roads, `94` green areas)
   - `Indirapuram, Ghaziabad` (`3,406` buildings, `1,522` roads, `76` green areas)
   - `Hauz Khas & Deer Park, Delhi` (`3,707` buildings, `1,360` roads, `171` green areas)
-  - `MG Road & Cubbon Park, Bengaluru` (`10,138` buildings, `2,304` roads, `291` green areas)
-  - Plus **Globe icon** global city search via free **OpenStreetMap Nominatim** (`GET /api/geocode`) with Overpass fallback.
+  - `MG Road & Cubbon Park, Bengaluru` (`10,138` buildings, `2,304` roads, `291` green areas, `890-943 m` DEM)
+  - `Pune, Maharashtra` (`6,604` buildings, `1,478` roads, `59` green areas, `535-573 m` DEM, Archive peak `41.5°C`)
+  - `Hyderabad, Telangana` (`4,461` buildings, `1,627` roads, `20` green areas, `488-523 m` DEM, Archive peak `38.7°C`)
+  - `Shillong, Meghalaya` (`667` buildings, `659` roads, `86` green areas, `1,393-1,547 m` DEM, Archive peak `27.9°C`)
+  - Plus **Globe icon** global city search via free **OpenStreetMap Nominatim** with strict real Overpass landmark extraction, single-call `10x10` DEM interpolation, `timezone=auto`, and Open-Meteo Archive summer peaks (no silent fake fallbacks).
 - **2D + Theme-Matched 3D Explorer:**
   - `2D` Leaflet (`CARTO` + free `Esri World Imagery` satellite via compact basemap selector) with **Before / Wipe / After Split Curtain** and **24-Hour Time-Lapse Scrubber**.
   - `3D` **`MapLibre GL` + `OpenFreeMap`** (`dark` style in dark mode, `liberty` in light mode) with real extruded OpenStreetMap buildings (`12m` default where height tag is absent) and draped hazard/route layers.
 - **4-Model ML Benchmark (`9,360` samples):** `PyTorch MLP` (`R²=0.9122`, `RMSE=0.1438°C`), `HistGradientBoosting` (`R²=0.9048`, served live), `Random Forest` (`0.8906`), `Ridge` (`0.8135`). Trained on the Connaught Place seasonal dataset and applied zero-shot to other cities.
-- **Real Landsat-9 Satellite Calibration (119 Scenes Cached):** Google Earth Engine (`LANDSAT/LC09/C02/T1_L2`) 30m thermal LST bias correction across all 4 cities (`RMSE 8.08°C -> 1.58°C` on CP, `8.13°C -> 0.98°C` on Ghaziabad).
+- **Real Landsat-9 Satellite Calibration (184 Scenes Across All 7 Cities):** Google Earth Engine (`LANDSAT/LC09/C02/T1_L2`) 30m thermal LST bias correction cached offline for all 7 cities (`RMSE 1.05°C - 1.92°C`, spatial Pearson `r_LST = +0.11` to `+0.55`).
 - **Actionable Planning Suite:** Greedy budget optimizer with realistic engineering cost floors, **Compare** (Cost-Optimal vs. Balanced Mix), **Mode-Aware Pareto Frontier**, **Action Guide** playbook, **Heat-Health Advisory**, **`Cool-Walk` Dijkstra Route Finder** with **Open in Google Maps**, **CSV export**, and printable 1-page **Action Brief**. *(Optional hardware ingestion API remains live at `POST /api/sensors/ingest` for future ESP32 + DHT22 sensors.)*
 
 ## Team

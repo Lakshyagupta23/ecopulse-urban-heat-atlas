@@ -321,6 +321,9 @@ export default function LabView({
             </div>
           </div>
           {geeMeta && <div className="flood-line">{geeMeta}</div>}
+          <div className="subtle-meta">
+            All 7 cached cities load real Landsat-9 data automatically with no project ID needed; enter a GCP Project ID only to force a fresh live GEE fetch for a new city.
+          </div>
           <div className="two-col-grid">
             <div>
               <label className="route-label">
