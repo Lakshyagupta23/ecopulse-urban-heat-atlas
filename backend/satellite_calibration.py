@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Mapping, Sequence
 
+from storage import resolve_read_path, write_text_safe
+
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
@@ -44,7 +46,8 @@ def fetch_live_landsat9_calibration(
     force: bool = False,
 ) -> Dict[str, object]:
     """Fetch real Landsat-9 (with Landsat-8 fallback) 30m LST & NDVI via GEE."""
-    cache_path = DATA_DIR / f"gee_{city_id}_lst.json"
+    cache_file = f"gee_{city_id}_lst.json"
+    cache_path = resolve_read_path(cache_file)
     if cache_path.exists() and not force:
         cached = json.loads(cache_path.read_text(encoding="utf-8"))
         cal = calibrate_from_csv(str(cached["csv_text"]), cells, preds_by_id)
@@ -117,8 +120,8 @@ def fetch_live_landsat9_calibration(
 
     csv_text = "\n".join(csv_lines)
     fetched_at = datetime.now(timezone.utc).isoformat()
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    cache_path.write_text(
+    write_text_safe(
+        cache_file,
         json.dumps(
             {
                 "city_id": city_id,
@@ -130,7 +133,6 @@ def fetch_live_landsat9_calibration(
             },
             indent=2,
         ),
-        encoding="utf-8",
     )
 
     cal = calibrate_from_csv(csv_text, cells, preds_by_id)

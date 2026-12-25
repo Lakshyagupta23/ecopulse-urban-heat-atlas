@@ -2,6 +2,8 @@
 
 A dual-theme (`Midnight Climate Radar` / `Daylight Porcelain`) civic climate-intelligence platform predicting `150 m x 150 m` urban heat, monsoon flood, heat-health, and canopy metrics, optimizing budgets across **5 problem-matched intervention modes**, routing shaded `Cool-Walk` paths, and calibrating against **real 30m Landsat-9 satellite thermal data** from Google Earth Engine.
 
+**Live Production Demo:** https://ecopulse-urban-heat-atlas.vercel.app *(hosted on Vercel: static Vite frontend + pure-Python FastAPI serverless API serving all 7 pre-cached cities, street-snapped OSM routing, dual ML benchmarks, and Landsat-9 caches)*
+
 ## Key Features
 - **5 Problem-Matched Intervention Modes (No Forced Cool Roofs in Flood Mode):**
   - **Heat (`temp`):** `Street Trees`, `Cool Roof`, `Pocket Park` (AC energy + CO2 ROI enabled)

@@ -14,6 +14,8 @@ import math
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
+from storage import resolve_read_path
+
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 _ROAD_CACHE: Dict[str, Dict] = {}
 
@@ -32,7 +34,7 @@ def _load_road_graph(city_id: Optional[str]) -> Optional[Dict]:
         return None
     if city_id in _ROAD_CACHE:
         return _ROAD_CACHE[city_id]
-    path = DATA_DIR / f"roads_{city_id}.json"
+    path = resolve_read_path(f"roads_{city_id}.json")
     if not path.exists():
         return None
     try:

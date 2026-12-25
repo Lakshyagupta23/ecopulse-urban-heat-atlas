@@ -8,8 +8,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Mapping, Sequence
 
+from storage import read_text_if_exists, write_text_safe
+
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-SENSORS_PATH = DATA_DIR / "sensor_readings.json"
+SENSORS_FILE = "sensor_readings.json"
+SENSORS_PATH = DATA_DIR / SENSORS_FILE
 
 ESP32_FIRMWARE_SNIPPET = """// EcoPulse ESP32 + DHT22 Live Telemetry Node
 #include <WiFi.h>
@@ -50,18 +53,18 @@ void loop() {
 
 
 def _load_all() -> List[Dict]:
-    if not SENSORS_PATH.exists():
+    raw_text = read_text_if_exists(SENSORS_FILE)
+    if raw_text is None:
         return []
     try:
-        raw = json.loads(SENSORS_PATH.read_text(encoding="utf-8"))
+        raw = json.loads(raw_text)
         return raw if isinstance(raw, list) else []
     except Exception:
         return []
 
 
 def _save_all(items: List[Dict]) -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    SENSORS_PATH.write_text(json.dumps(items, indent=2), encoding="utf-8")
+    write_text_safe(SENSORS_FILE, json.dumps(items, indent=2))
 
 
 def ingest_reading(reading: Dict) -> Dict:

@@ -99,27 +99,27 @@ CITY_PRESETS: Dict[str, Dict[str, object]] = {
 
 
 import json
-from pathlib import Path
 
+from storage import read_text_if_exists, resolve_read_path, write_text_safe
 
-CUSTOM_REGISTRY_PATH = Path(__file__).resolve().parent.parent / "data" / "custom_cities.json"
+CUSTOM_REGISTRY_FILE = "custom_cities.json"
 
 
 def _load_custom_cities() -> Dict[str, Dict[str, object]]:
-    if not CUSTOM_REGISTRY_PATH.exists():
+    raw_text = read_text_if_exists(CUSTOM_REGISTRY_FILE)
+    if raw_text is None:
         return {}
     try:
-        raw = json.loads(CUSTOM_REGISTRY_PATH.read_text(encoding="utf-8"))
+        raw = json.loads(raw_text)
         return raw if isinstance(raw, dict) else {}
     except Exception:
         return {}
 
 
 def register_custom_city(spec: Dict[str, object]) -> None:
-    CUSTOM_REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
     current = _load_custom_cities()
     current[str(spec["id"])] = spec
-    CUSTOM_REGISTRY_PATH.write_text(json.dumps(current, indent=2), encoding="utf-8")
+    write_text_safe(CUSTOM_REGISTRY_FILE, json.dumps(current, indent=2))
 
 
 def get_city_spec(city_id: str) -> Dict[str, object] | None:
@@ -129,11 +129,10 @@ def get_city_spec(city_id: str) -> Dict[str, object] | None:
 
 
 def list_city_summaries() -> List[Dict[str, object]]:
-    data_dir = Path(__file__).resolve().parent.parent / "data"
     merged = {**CITY_PRESETS, **_load_custom_cities()}
     out = []
     for cid, spec in merged.items():
-        cached = (data_dir / str(spec["grid_file"])).exists()
+        cached = resolve_read_path(str(spec["grid_file"])).exists()
         out.append(
             {
                 "id": cid,

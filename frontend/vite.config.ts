@@ -1,8 +1,28 @@
-import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+function emitMaplibreWorker(): Plugin {
+  return {
+    name: 'emit-maplibre-worker',
+    apply: 'build',
+    generateBundle() {
+      const workerSrc = path.resolve(__dirname, 'node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs');
+      this.emitFile({
+        type: 'asset',
+        fileName: 'assets/maplibre-gl-worker.mjs',
+        source: fs.readFileSync(workerSrc),
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), emitMaplibreWorker()],
   optimizeDeps: {
     exclude: ['maplibre-gl'],
   },
