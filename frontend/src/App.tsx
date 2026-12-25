@@ -96,6 +96,7 @@ export default function App() {
   const [compareMode, setCompareMode] = useState<'after' | 'before' | 'split'>('after');
 
   const [budgetInr, setBudgetInr] = useState<number>(480000);
+  const [rainfallMmHr, setRainfallMmHr] = useState<number>(50);
   const [balancedMix, setBalancedMix] = useState<boolean>(true);
   const [showCostEditor, setShowCostEditor] = useState<boolean>(false);
   const [costMap, setCostMap] = useState<Record<InterventionKind, number>>(() => getDefaultCostMap());
@@ -162,7 +163,7 @@ export default function App() {
     let active = true;
     if (!grid) setLoading(true);
     setError(null);
-    fetchGrid(scenario, cityId, hourOverride)
+    fetchGrid(scenario, cityId, hourOverride, rainfallMmHr)
       .then((data) => {
         if (!active) return;
         setGrid(data);
@@ -191,7 +192,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [scenario, cityId, hourOverride]);
+  }, [scenario, cityId, hourOverride, rainfallMmHr]);
 
   async function handleCityChange(nextCityId: string) {
     if (nextCityId === cityId) return;
@@ -420,7 +421,7 @@ export default function App() {
     setBusy(true);
     setError(null);
     try {
-      const res = await postOptimize(scenario, budgetInr, {}, balancedMix, cityId, hourOverride, costMap, useMode);
+      const res = await postOptimize(scenario, budgetInr, {}, balancedMix, cityId, hourOverride, costMap, useMode, rainfallMmHr);
       setOptResult(res);
       setPlacements(res.placements);
       setAfterStates(res.cells_after);
@@ -437,7 +438,7 @@ export default function App() {
     setBusy(true);
     setError(null);
     try {
-      const cmp = await postCompareStrategies(scenario, budgetInr, cityId, hourOverride, costMap, activeMode);
+      const cmp = await postCompareStrategies(scenario, budgetInr, cityId, hourOverride, costMap, activeMode, rainfallMmHr);
       setStrategyCompare(cmp);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Strategy comparison failed.');
@@ -475,7 +476,7 @@ export default function App() {
         setOptResult(null);
         setCompareMode('after');
       } else {
-        const res = await postPredict(scenario, nextPlacements, cityId, hourOverride, costMap);
+        const res = await postPredict(scenario, nextPlacements, cityId, hourOverride, costMap, rainfallMmHr);
         setPlacements(nextPlacements);
         setAfterStates(res.cells_after);
         setCompareMode('after');
@@ -492,7 +493,7 @@ export default function App() {
     setBusy(true);
     setError(null);
     try {
-      const res = await postPredict(scenario, nextPlacements, cityId, hourOverride, costMap);
+      const res = await postPredict(scenario, nextPlacements, cityId, hourOverride, costMap, rainfallMmHr);
       setPlacements(nextPlacements);
       setAfterStates(res.cells_after);
       setOptResult(null);
@@ -852,6 +853,31 @@ export default function App() {
                       <span>₹1.2L</span>
                       <span>₹15.0L</span>
                     </div>
+                    {(activeMode === 'flood' || activeMode === 'combined') && (
+                      <div className="rain-control">
+                        <div className="section-head-row">
+                          <span className="subtle-meta">Monsoon rain rate</span>
+                          <span className="mono-readout">{rainfallMmHr} mm/hr</span>
+                        </div>
+                        <input
+                          id="rainfall-slider"
+                          name="rainfall_mm_hr"
+                          type="range"
+                          className="budget-slider"
+                          aria-label="Monsoon rainfall intensity mm per hour"
+                          min={20}
+                          max={150}
+                          step={10}
+                          value={rainfallMmHr}
+                          onChange={(e) => setRainfallMmHr(Number(e.target.value))}
+                        />
+                        <div className="slider-bounds">
+                          <span>20 light</span>
+                          <span>50 heavy</span>
+                          <span>150 cloudburst</span>
+                        </div>
+                      </div>
+                    )}
                     <label className="toggle-line">
                       <input type="checkbox" checked={balancedMix} onChange={(e) => setBalancedMix(e.target.checked)} />
                       <span>{modeCfg.mixToggleLabel}</span>
@@ -1044,7 +1070,7 @@ export default function App() {
                 <section className="rail-section">
                   <div className="section-head-row">
                     <h2 className="section-title">Cool-Walk route finder</h2>
-                    <span className="subtle-meta">Dijkstra</span>
+                    <span className="subtle-meta">{routeResult?.route_mode === 'street_graph' ? 'OSM Street Graph' : 'Dijkstra'}</span>
                   </div>
                   <p className="hero-caption">
                     Compares the shortest walk against the coolest shaded path using real heat risk and any trees you place.
@@ -1123,7 +1149,11 @@ export default function App() {
                           >
                             <ExternalLink size={13} /> Open Cool-Walk in Google Maps
                           </a>
-                          <div className="subtle-meta">Grid-level ~150m corridor (snaps to walkable streets in Google Maps).</div>
+                          <div className="subtle-meta">
+                            {routeResult.route_mode === 'street_graph'
+                              ? 'Snapped to real walkable OSM streets & footpaths.'
+                              : 'Grid-level ~150m corridor (snaps to walkable streets in Google Maps).'}
+                          </div>
                         </>
                       )}
                     </div>
@@ -1192,6 +1222,7 @@ export default function App() {
             busy={busy}
             ambientTempC={grid.summary.ambient_temp_c}
             costMap={costMap}
+            ndviSource={grid.ndvi_source ?? 'OSM proxy'}
             hour={hour}
             isPlaying={isPlaying}
             onTogglePlay={() => setIsPlaying((p) => !p)}

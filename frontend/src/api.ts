@@ -63,8 +63,9 @@ export async function fetchGrid(
   scenario: ScenarioId,
   city = 'cp_delhi',
   hour: number | null = null,
+  rainfallMmHr = 50,
 ): Promise<GridResponse> {
-  const qs = new URLSearchParams({ scenario, city });
+  const qs = new URLSearchParams({ scenario, city, rainfall_mm_hr: String(rainfallMmHr) });
   if (hour !== null) qs.set('hour', String(hour));
   return parseJson<GridResponse>(await fetch(`/api/grid?${qs.toString()}`));
 }
@@ -82,6 +83,7 @@ export async function postOptimize(
   hour: number | null = null,
   costOverrides?: Partial<Record<InterventionKind, number>>,
   mode: PlanMode = 'temp',
+  rainfallMmHr = 50,
 ): Promise<OptimizeResponse> {
   return parseJson<OptimizeResponse>(
     await fetch('/api/optimize', {
@@ -92,6 +94,7 @@ export async function postOptimize(
         scenario,
         mode,
         hour,
+        rainfall_mm_hr: rainfallMmHr,
         budget_inr: budgetInr,
         existing_placements: existingPlacements,
         balanced_mix: balancedMix,
@@ -108,12 +111,21 @@ export async function postCompareStrategies(
   hour: number | null = null,
   costOverrides?: Partial<Record<InterventionKind, number>>,
   mode: PlanMode = 'temp',
+  rainfallMmHr = 50,
 ): Promise<CompareStrategiesResponse> {
   return parseJson<CompareStrategiesResponse>(
     await fetch('/api/compare_strategies', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ city, scenario, mode, hour, budget_inr: budgetInr, cost_overrides: costOverrides }),
+      body: JSON.stringify({
+        city,
+        scenario,
+        mode,
+        hour,
+        rainfall_mm_hr: rainfallMmHr,
+        budget_inr: budgetInr,
+        cost_overrides: costOverrides,
+      }),
     }),
   );
 }
@@ -124,12 +136,20 @@ export async function postPredict(
   city = 'cp_delhi',
   hour: number | null = null,
   costOverrides?: Partial<Record<InterventionKind, number>>,
+  rainfallMmHr = 50,
 ): Promise<PredictResponse> {
   return parseJson<PredictResponse>(
     await fetch('/api/predict', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ city, scenario, hour, placements, cost_overrides: costOverrides }),
+      body: JSON.stringify({
+        city,
+        scenario,
+        hour,
+        rainfall_mm_hr: rainfallMmHr,
+        placements,
+        cost_overrides: costOverrides,
+      }),
     }),
   );
 }

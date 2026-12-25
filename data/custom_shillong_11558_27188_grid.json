@@ -30,7 +30,9 @@
   "data_quality": {
     "osm_real": true,
     "elevation_real": true,
-    "landmarks_source": "osm_overpass"
+    "landmarks_source": "osm_overpass",
+    "ndvi_source": "Sentinel-2 10m (observed)",
+    "summer_lst_source": "LANDSAT/LC09/C02/T1_L2"
   },
   "landmarks": [
     [
@@ -99,7 +101,9 @@
       "elevation_m": 1536.0,
       "central_canyon_index": 0.0001,
       "exposure_weight": 0.4379,
-      "dist_from_cp_m": 1762.7
+      "dist_from_cp_m": 1762.7,
+      "s2_ndvi": 0.256,
+      "summer_lst_c": 22.57
     },
     {
       "id": "r00c01",
@@ -125,7 +129,9 @@
       "elevation_m": 1536.5,
       "central_canyon_index": 0.0178,
       "exposure_weight": 0.4492,
-      "dist_from_cp_m": 1672.5
+      "dist_from_cp_m": 1672.5,
+      "s2_ndvi": 0.241,
+      "summer_lst_c": 17.12
     },
     {
       "id": "r00c02",
@@ -151,7 +157,9 @@
       "elevation_m": 1536.9,
       "central_canyon_index": 0.0006,
       "exposure_weight": 0.4599,
-      "dist_from_cp_m": 1588.1
+      "dist_from_cp_m": 1588.1,
+      "s2_ndvi": 0.181,
+      "summer_lst_c": 13.39
     },
     {
       "id": "r00c03",
@@ -177,7 +185,9 @@
       "elevation_m": 1528.6,
       "central_canyon_index": 0.0014,
       "exposure_weight": 0.4593,
-      "dist_from_cp_m": 1510.3
+      "dist_from_cp_m": 1510.3,
+      "s2_ndvi": 0.181,
+      "summer_lst_c": 11.85
     },
     {
       "id": "r00c04",
@@ -203,7 +213,9 @@
       "elevation_m": 1519.1,
       "central_canyon_index": 0.0028,
       "exposure_weight": 0.4834,
-      "dist_from_cp_m": 1440.3
+      "dist_from_cp_m": 1440.3,
+      "s2_ndvi": 0.222,
+      "summer_lst_c": 13.46
     },
     {
       "id": "r00c05",
@@ -229,7 +241,9 @@
       "elevation_m": 1517.7,
       "central_canyon_index": 0.0117,
       "exposure_weight": 0.5025,
-      "dist_from_cp_m": 1379.2
+      "dist_from_cp_m": 1379.2,
+      "s2_ndvi": 0.181,
+      "summer_lst_c": 23.21
     },
     {
       "id": "r00c06",
@@ -255,7 +269,9 @@
       "elevation_m": 1518.7,
       "central_canyon_index": 0.0218,
       "exposure_weight": 0.4985,
-      "dist_from_cp_m": 1328.4
+      "dist_from_cp_m": 1328.4,
+      "s2_ndvi": 0.164,
+      "summer_lst_c": 29.82
     },
     {
       "id": "r00c07",
@@ -281,7 +297,9 @@
       "elevation_m": 1519.0,
       "central_canyon_index": 0.0164,
       "exposure_weight": 0.4888,
-      "dist_from_cp_m": 1288.9
+      "dist_from_cp_m": 1288.9,
+      "s2_ndvi": 0.286,
+      "summer_lst_c": 30.56
     },
     {
       "id": "r00c08",
@@ -307,7 +325,9 @@
       "elevation_m": 1519.0,
       "central_canyon_index": 0.0179,
       "exposure_weight": 0.4699,
-      "dist_from_cp_m": 1261.9
+      "dist_from_cp_m": 1261.9,
+      "s2_ndvi": 0.431,
+      "summer_lst_c": 28.83
     },
     {
       "id": "r00c09",
@@ -333,7 +353,9 @@
       "elevation_m": 1524.3,
       "central_canyon_index": 0.0687,
       "exposure_weight": 0.4913,
-      "dist_from_cp_m": 1248.2
+      "dist_from_cp_m": 1248.2,
+      "s2_ndvi": 0.463,
+      "summer_lst_c": 27.24
     },
     {
       "id": "r00c10",
@@ -359,7 +381,9 @@
       "elevation_m": 1533.7,
       "central_canyon_index": 0.0147,
       "exposure_weight": 0.4821,
-      "dist_from_cp_m": 1248.2
+      "dist_from_cp_m": 1248.2,
+      "s2_ndvi": 0.437,
+      "summer_lst_c": 27.59
     },
     {
       "id": "r00c11",
@@ -385,7 +409,9 @@
       "elevation_m": 1533.9,
       "central_canyon_index": 0.0764,
       "exposure_weight": 0.4967,
-      "dist_from_cp_m": 1261.9
+      "dist_from_cp_m": 1261.9,
+      "s2_ndvi": 0.38,
+      "summer_lst_c": 28.37
     },
     {
       "id": "r00c12",
@@ -411,7 +437,9 @@
       "elevation_m": 1522.6,
       "central_canyon_index": 0.0106,
       "exposure_weight": 0.4942,
-      "dist_from_cp_m": 1288.9
+      "dist_from_cp_m": 1288.9,
+      "s2_ndvi": 0.286,
+      "summer_lst_c": 27.68
     },
     {
       "id": "r00c13",
@@ -437,7 +465,9 @@
       "elevation_m": 1517.5,
       "central_canyon_index": 0.0077,
       "exposure_weight": 0.487,
-      "dist_from_cp_m": 1328.4
+      "dist_from_cp_m": 1328.4,
+      "s2_ndvi": 0.189,
+      "summer_lst_c": 25.81
     },
     {
       "id": "r00c14",
@@ -463,7 +493,9 @@
       "elevation_m": 1525.1,
       "central_canyon_index": 0.005,
       "exposure_weight": 0.4918,
-      "dist_from_cp_m": 1379.2
+      "dist_from_cp_m": 1379.2,
+      "s2_ndvi": 0.195,
+      "summer_lst_c": 26.62
     },
     {
       "id": "r00c15",
@@ -489,7 +521,9 @@
       "elevation_m": 1531.4,
       "central_canyon_index": 0.0028,
       "exposure_weight": 0.4894,
-      "dist_from_cp_m": 1440.3
+      "dist_from_cp_m": 1440.3,
+      "s2_ndvi": 0.172,
+      "summer_lst_c": 28.61
     },
     {
       "id": "r00c16",
@@ -515,7 +549,9 @@
       "elevation_m": 1533.3,
       "central_canyon_index": 0.0014,
       "exposure_weight": 0.4545,
-      "dist_from_cp_m": 1510.3
+      "dist_from_cp_m": 1510.3,
+      "s2_ndvi": 0.369,
+      "summer_lst_c": 28.46
     },
     {
       "id": "r00c17",
@@ -541,7 +577,9 @@
       "elevation_m": 1535.1,
       "central_canyon_index": 0.0006,
       "exposure_weight": 0.4465,
-      "dist_from_cp_m": 1588.1
+      "dist_from_cp_m": 1588.1,
+      "s2_ndvi": 0.213,
+      "summer_lst_c": 26.51
     },
     {
       "id": "r00c18",
@@ -567,7 +605,9 @@
       "elevation_m": 1536.1,
       "central_canyon_index": 0.0415,
       "exposure_weight": 0.4543,
-      "dist_from_cp_m": 1672.5
+      "dist_from_cp_m": 1672.5,
+      "s2_ndvi": 0.3,
+      "summer_lst_c": 24.06
     },
     {
       "id": "r00c19",
@@ -593,7 +633,9 @@
       "elevation_m": 1537.0,
       "central_canyon_index": 0.0001,
       "exposure_weight": 0.4371,
-      "dist_from_cp_m": 1762.7
+      "dist_from_cp_m": 1762.7,
+      "s2_ndvi": 0.525,
+      "summer_lst_c": 19.3
     },
     {
       "id": "r01c00",
@@ -619,7 +661,9 @@
       "elevation_m": 1518.5,
       "central_canyon_index": 0.0394,
       "exposure_weight": 0.4509,
-      "dist_from_cp_m": 1672.5
+      "dist_from_cp_m": 1672.5,
+      "s2_ndvi": 0.314,
+      "summer_lst_c": 22.88
     },
     {
       "id": "r01c01",
@@ -645,7 +689,9 @@
       "elevation_m": 1521.9,
       "central_canyon_index": 0.0007,
       "exposure_weight": 0.4406,
-      "dist_from_cp_m": 1577.2
+      "dist_from_cp_m": 1577.2,
+      "s2_ndvi": 0.418,
+      "summer_lst_c": 16.81
     },
     {
       "id": "r01c02",
@@ -671,7 +717,9 @@
       "elevation_m": 1525.3,
       "central_canyon_index": 0.0018,
       "exposure_weight": 0.4609,
-      "dist_from_cp_m": 1487.3
+      "dist_from_cp_m": 1487.3,
+      "s2_ndvi": 0.216,
+      "summer_lst_c": 13.58
     },
     {
       "id": "r01c03",
@@ -697,7 +745,9 @@
       "elevation_m": 1521.4,
       "central_canyon_index": 0.004,
       "exposure_weight": 0.4618,
-      "dist_from_cp_m": 1404.0
+      "dist_from_cp_m": 1404.0,
+      "s2_ndvi": 0.263,
+      "summer_lst_c": 13.01
     },
     {
       "id": "r01c04",
@@ -723,7 +773,9 @@
       "elevation_m": 1516.6,
       "central_canyon_index": 0.0077,
       "exposure_weight": 0.4827,
-      "dist_from_cp_m": 1328.4
+      "dist_from_cp_m": 1328.4,
+      "s2_ndvi": 0.179,
+      "summer_lst_c": 12.77
     },
     {
       "id": "r01c05",
@@ -749,7 +801,9 @@
       "elevation_m": 1513.3,
       "central_canyon_index": 0.0132,
       "exposure_weight": 0.5016,
-      "dist_from_cp_m": 1261.9
+      "dist_from_cp_m": 1261.9,
+      "s2_ndvi": 0.198,
+      "summer_lst_c": 19.31
     },
     {
       "id": "r01c06",
@@ -775,7 +829,9 @@
       "elevation_m": 1510.5,
       "central_canyon_index": 0.0201,
       "exposure_weight": 0.5164,
-      "dist_from_cp_m": 1206.1
+      "dist_from_cp_m": 1206.1,
+      "s2_ndvi": 0.149,
+      "summer_lst_c": 26.63
     },
     {
       "id": "r01c07",
@@ -801,7 +857,9 @@
       "elevation_m": 1511.2,
       "central_canyon_index": 0.0265,
       "exposure_weight": 0.4936,
-      "dist_from_cp_m": 1162.5
+      "dist_from_cp_m": 1162.5,
+      "s2_ndvi": 0.397,
+      "summer_lst_c": 29.62
     },
     {
       "id": "r01c08",
@@ -827,7 +885,9 @@
       "elevation_m": 1513.6,
       "central_canyon_index": 0.0683,
       "exposure_weight": 0.4866,
-      "dist_from_cp_m": 1132.5
+      "dist_from_cp_m": 1132.5,
+      "s2_ndvi": 0.441,
+      "summer_lst_c": 29.59
     },
     {
       "id": "r01c09",
@@ -853,7 +913,9 @@
       "elevation_m": 1516.4,
       "central_canyon_index": 0.0331,
       "exposure_weight": 0.501,
-      "dist_from_cp_m": 1117.2
+      "dist_from_cp_m": 1117.2,
+      "s2_ndvi": 0.589,
+      "summer_lst_c": 27.17
     },
     {
       "id": "r01c10",
@@ -879,7 +941,9 @@
       "elevation_m": 1519.4,
       "central_canyon_index": 0.0564,
       "exposure_weight": 0.5215,
-      "dist_from_cp_m": 1117.2
+      "dist_from_cp_m": 1117.2,
+      "s2_ndvi": 0.445,
+      "summer_lst_c": 27.34
     },
     {
       "id": "r01c11",
@@ -905,7 +969,9 @@
       "elevation_m": 1520.4,
       "central_canyon_index": 0.0771,
       "exposure_weight": 0.5271,
-      "dist_from_cp_m": 1132.5
+      "dist_from_cp_m": 1132.5,
+      "s2_ndvi": 0.456,
+      "summer_lst_c": 29.24
     },
     {
       "id": "r01c12",
@@ -931,7 +997,9 @@
       "elevation_m": 1519.2,
       "central_canyon_index": 0.0574,
       "exposure_weight": 0.5269,
-      "dist_from_cp_m": 1162.5
+      "dist_from_cp_m": 1162.5,
+      "s2_ndvi": 0.275,
+      "summer_lst_c": 29.37
     },
     {
       "id": "r01c13",
@@ -957,7 +1025,9 @@
       "elevation_m": 1520.1,
       "central_canyon_index": 0.0662,
       "exposure_weight": 0.5259,
-      "dist_from_cp_m": 1206.1
+      "dist_from_cp_m": 1206.1,
+      "s2_ndvi": 0.197,
+      "summer_lst_c": 28.03
     },
     {
       "id": "r01c14",
@@ -983,7 +1053,9 @@
       "elevation_m": 1525.4,
       "central_canyon_index": 0.0938,
       "exposure_weight": 0.5179,
-      "dist_from_cp_m": 1261.9
+      "dist_from_cp_m": 1261.9,
+      "s2_ndvi": 0.175,
+      "summer_lst_c": 27.63
     },
     {
       "id": "r01c15",
@@ -1009,7 +1081,9 @@
       "elevation_m": 1530.2,
       "central_canyon_index": 0.0691,
       "exposure_weight": 0.4878,
-      "dist_from_cp_m": 1328.4
+      "dist_from_cp_m": 1328.4,
+      "s2_ndvi": 0.122,
+      "summer_lst_c": 28.77
     },
     {
       "id": "r01c16",
@@ -1035,7 +1109,9 @@
       "elevation_m": 1533.0,
       "central_canyon_index": 0.0571,
       "exposure_weight": 0.4847,
-      "dist_from_cp_m": 1404.0
+      "dist_from_cp_m": 1404.0,
+      "s2_ndvi": 0.332,
+      "summer_lst_c": 28.58
     },
     {
       "id": "r01c17",
@@ -1061,7 +1137,9 @@
       "elevation_m": 1535.8,
       "central_canyon_index": 0.0219,
       "exposure_weight": 0.4761,
-      "dist_from_cp_m": 1487.3
+      "dist_from_cp_m": 1487.3,
+      "s2_ndvi": 0.347,
+      "summer_lst_c": 26.71
     },
     {
       "id": "r01c18",
@@ -1087,7 +1165,9 @@
       "elevation_m": 1539.0,
       "central_canyon_index": 0.0275,
       "exposure_weight": 0.4764,
-      "dist_from_cp_m": 1577.2
+      "dist_from_cp_m": 1577.2,
+      "s2_ndvi": 0.453,
+      "summer_lst_c": 24.66
     },
     {
       "id": "r01c19",
@@ -1113,7 +1193,9 @@
       "elevation_m": 1542.2,
       "central_canyon_index": 0.0002,
       "exposure_weight": 0.4578,
-      "dist_from_cp_m": 1672.5
+      "dist_from_cp_m": 1672.5,
+      "s2_ndvi": 0.526,
+      "summer_lst_c": 22.93
     },
     {
       "id": "r02c00",
@@ -1139,7 +1221,9 @@
       "elevation_m": 1500.9,
       "central_canyon_index": 0.0006,
       "exposure_weight": 0.4375,
-      "dist_from_cp_m": 1588.0
+      "dist_from_cp_m": 1588.0,
+      "s2_ndvi": 0.58,
+      "summer_lst_c": 19.78
     },
     {
       "id": "r02c01",
@@ -1165,7 +1249,9 @@
       "elevation_m": 1507.3,
       "central_canyon_index": 0.0018,
       "exposure_weight": 0.4456,
-      "dist_from_cp_m": 1487.3
+      "dist_from_cp_m": 1487.3,
+      "s2_ndvi": 0.43,
+      "summer_lst_c": 14.48
     },
     {
       "id": "r02c02",
@@ -1191,7 +1277,9 @@
       "elevation_m": 1513.6,
       "central_canyon_index": 0.0044,
       "exposure_weight": 0.4714,
-      "dist_from_cp_m": 1391.6
+      "dist_from_cp_m": 1391.6,
+      "s2_ndvi": 0.27,
+      "summer_lst_c": 14.22
     },
     {
       "id": "r02c03",
@@ -1217,7 +1305,9 @@
       "elevation_m": 1514.2,
       "central_canyon_index": 0.0095,
       "exposure_weight": 0.4724,
-      "dist_from_cp_m": 1302.2
+      "dist_from_cp_m": 1302.2,
+      "s2_ndvi": 0.437,
+      "summer_lst_c": 12.23
     },
     {
       "id": "r02c04",
@@ -1243,7 +1333,9 @@
       "elevation_m": 1514.2,
       "central_canyon_index": 0.0181,
       "exposure_weight": 0.4947,
-      "dist_from_cp_m": 1220.3
+      "dist_from_cp_m": 1220.3,
+      "s2_ndvi": 0.354,
+      "summer_lst_c": 11.31
     },
     {
       "id": "r02c05",
@@ -1269,7 +1361,9 @@
       "elevation_m": 1509.0,
       "central_canyon_index": 0.0305,
       "exposure_weight": 0.4882,
-      "dist_from_cp_m": 1147.6
+      "dist_from_cp_m": 1147.6,
+      "s2_ndvi": 0.547,
+      "summer_lst_c": 12.03
     },
     {
       "id": "r02c06",
@@ -1295,7 +1389,9 @@
       "elevation_m": 1502.3,
       "central_canyon_index": 0.0484,
       "exposure_weight": 0.5042,
-      "dist_from_cp_m": 1085.9
+      "dist_from_cp_m": 1085.9,
+      "s2_ndvi": 0.461,
+      "summer_lst_c": 17.9
     },
     {
       "id": "r02c07",
@@ -1321,7 +1417,9 @@
       "elevation_m": 1503.3,
       "central_canyon_index": 0.0629,
       "exposure_weight": 0.5228,
-      "dist_from_cp_m": 1037.3
+      "dist_from_cp_m": 1037.3,
+      "s2_ndvi": 0.489,
+      "summer_lst_c": 25.17
     },
     {
       "id": "r02c08",
@@ -1347,7 +1445,9 @@
       "elevation_m": 1508.3,
       "central_canyon_index": 0.0786,
       "exposure_weight": 0.5065,
-      "dist_from_cp_m": 1003.6
+      "dist_from_cp_m": 1003.6,
+      "s2_ndvi": 0.482,
+      "summer_lst_c": 28.36
     },
     {
       "id": "r02c09",
@@ -1373,7 +1473,9 @@
       "elevation_m": 1508.5,
       "central_canyon_index": 0.1197,
       "exposure_weight": 0.5441,
-      "dist_from_cp_m": 986.3
+      "dist_from_cp_m": 986.3,
+      "s2_ndvi": 0.328,
+      "summer_lst_c": 27.41
     },
     {
       "id": "r02c10",
@@ -1399,7 +1501,9 @@
       "elevation_m": 1505.0,
       "central_canyon_index": 0.0854,
       "exposure_weight": 0.5852,
-      "dist_from_cp_m": 986.3
+      "dist_from_cp_m": 986.3,
+      "s2_ndvi": 0.225,
+      "summer_lst_c": 29.08
     },
     {
       "id": "r02c11",
@@ -1425,7 +1529,9 @@
       "elevation_m": 1506.9,
       "central_canyon_index": 0.0854,
       "exposure_weight": 0.5281,
-      "dist_from_cp_m": 1003.6
+      "dist_from_cp_m": 1003.6,
+      "s2_ndvi": 0.24,
+      "summer_lst_c": 31.26
     },
     {
       "id": "r02c12",
@@ -1451,7 +1557,9 @@
       "elevation_m": 1515.7,
       "central_canyon_index": 0.0615,
       "exposure_weight": 0.5225,
-      "dist_from_cp_m": 1037.3
+      "dist_from_cp_m": 1037.3,
+      "s2_ndvi": 0.229,
+      "summer_lst_c": 30.21
     },
     {
       "id": "r02c13",
@@ -1477,7 +1585,9 @@
       "elevation_m": 1522.7,
       "central_canyon_index": 0.0457,
       "exposure_weight": 0.532,
-      "dist_from_cp_m": 1085.9
+      "dist_from_cp_m": 1085.9,
+      "s2_ndvi": 0.319,
+      "summer_lst_c": 28.08
     },
     {
       "id": "r02c14",
@@ -1503,7 +1613,9 @@
       "elevation_m": 1525.8,
       "central_canyon_index": 0.056,
       "exposure_weight": 0.5121,
-      "dist_from_cp_m": 1147.6
+      "dist_from_cp_m": 1147.6,
+      "s2_ndvi": 0.237,
+      "summer_lst_c": 26.98
     },
     {
       "id": "r02c15",
@@ -1529,7 +1641,9 @@
       "elevation_m": 1529.0,
       "central_canyon_index": 0.1539,
       "exposure_weight": 0.5189,
-      "dist_from_cp_m": 1220.3
+      "dist_from_cp_m": 1220.3,
+      "s2_ndvi": 0.176,
+      "summer_lst_c": 27.67
     },
     {
       "id": "r02c16",
@@ -1555,7 +1669,9 @@
       "elevation_m": 1532.7,
       "central_canyon_index": 0.0211,
       "exposure_weight": 0.5014,
-      "dist_from_cp_m": 1302.2
+      "dist_from_cp_m": 1302.2,
+      "s2_ndvi": 0.377,
+      "summer_lst_c": 26.6
     },
     {
       "id": "r02c17",
@@ -1581,7 +1697,9 @@
       "elevation_m": 1536.6,
       "central_canyon_index": 0.0813,
       "exposure_weight": 0.4657,
-      "dist_from_cp_m": 1391.6
+      "dist_from_cp_m": 1391.6,
+      "s2_ndvi": 0.462,
+      "summer_lst_c": 25.46
     },
     {
       "id": "r02c18",
@@ -1607,7 +1725,9 @@
       "elevation_m": 1542.0,
       "central_canyon_index": 0.0179,
       "exposure_weight": 0.444,
-      "dist_from_cp_m": 1487.3
+      "dist_from_cp_m": 1487.3,
+      "s2_ndvi": 0.451,
+      "summer_lst_c": 25.44
     },
     {
       "id": "r02c19",
@@ -1633,7 +1753,9 @@
       "elevation_m": 1547.4,
       "central_canyon_index": 0.0363,
       "exposure_weight": 0.4513,
-      "dist_from_cp_m": 1588.0
+      "dist_from_cp_m": 1588.0,
+      "s2_ndvi": 0.33,
+      "summer_lst_c": 24.88
     },
     {
       "id": "r03c00",
@@ -1659,7 +1781,9 @@
       "elevation_m": 1493.1,
       "central_canyon_index": 0.0014,
       "exposure_weight": 0.4584,
-      "dist_from_cp_m": 1510.2
+      "dist_from_cp_m": 1510.2,
+      "s2_ndvi": 0.349,
+      "summer_lst_c": 18.18
     },
     {
       "id": "r03c01",
@@ -1685,7 +1809,9 @@
       "elevation_m": 1497.3,
       "central_canyon_index": 0.0197,
       "exposure_weight": 0.4619,
-      "dist_from_cp_m": 1403.9
+      "dist_from_cp_m": 1403.9,
+      "s2_ndvi": 0.242,
+      "summer_lst_c": 14.29
     },
     {
       "id": "r03c02",
@@ -1711,7 +1837,9 @@
       "elevation_m": 1501.6,
       "central_canyon_index": 0.0342,
       "exposure_weight": 0.4693,
-      "dist_from_cp_m": 1302.1
+      "dist_from_cp_m": 1302.1,
+      "s2_ndvi": 0.55,
+      "summer_lst_c": 13.84
     },
     {
       "id": "r03c03",
@@ -1737,7 +1865,9 @@
       "elevation_m": 1504.1,
       "central_canyon_index": 0.0201,
       "exposure_weight": 0.4808,
-      "dist_from_cp_m": 1206.1
+      "dist_from_cp_m": 1206.1,
+      "s2_ndvi": 0.586,
+      "summer_lst_c": 12.04
     },
     {
       "id": "r03c04",
@@ -1763,7 +1893,9 @@
       "elevation_m": 1506.3,
       "central_canyon_index": 0.0374,
       "exposure_weight": 0.4908,
-      "dist_from_cp_m": 1117.2
+      "dist_from_cp_m": 1117.2,
+      "s2_ndvi": 0.592,
+      "summer_lst_c": 10.25
     },
     {
       "id": "r03c05",
@@ -1789,7 +1921,8 @@
       "elevation_m": 1505.7,
       "central_canyon_index": 0.0615,
       "exposure_weight": 0.5192,
-      "dist_from_cp_m": 1037.3
+      "dist_from_cp_m": 1037.3,
+      "s2_ndvi": 0.58
     },
     {
       "id": "r03c06",
@@ -1815,7 +1948,9 @@
       "elevation_m": 1504.1,
       "central_canyon_index": 0.0433,
       "exposure_weight": 0.5123,
-      "dist_from_cp_m": 968.6
+      "dist_from_cp_m": 968.6,
+      "s2_ndvi": 0.608,
+      "summer_lst_c": 10.44
     },
     {
       "id": "r03c07",
@@ -1841,7 +1976,9 @@
       "elevation_m": 1505.9,
       "central_canyon_index": 0.1148,
       "exposure_weight": 0.5338,
-      "dist_from_cp_m": 913.8
+      "dist_from_cp_m": 913.8,
+      "s2_ndvi": 0.535,
+      "summer_lst_c": 18.51
     },
     {
       "id": "r03c08",
@@ -1867,7 +2004,9 @@
       "elevation_m": 1509.3,
       "central_canyon_index": 0.1759,
       "exposure_weight": 0.5763,
-      "dist_from_cp_m": 875.3
+      "dist_from_cp_m": 875.3,
+      "s2_ndvi": 0.409,
+      "summer_lst_c": 26.83
     },
     {
       "id": "r03c09",
@@ -1893,7 +2032,9 @@
       "elevation_m": 1508.7,
       "central_canyon_index": 0.1709,
       "exposure_weight": 0.5925,
-      "dist_from_cp_m": 855.4
+      "dist_from_cp_m": 855.4,
+      "s2_ndvi": 0.297,
+      "summer_lst_c": 27.76
     },
     {
       "id": "r03c10",
@@ -1919,7 +2060,9 @@
       "elevation_m": 1504.8,
       "central_canyon_index": 0.1675,
       "exposure_weight": 0.606,
-      "dist_from_cp_m": 855.4
+      "dist_from_cp_m": 855.4,
+      "s2_ndvi": 0.334,
+      "summer_lst_c": 29.85
     },
     {
       "id": "r03c11",
@@ -1945,7 +2088,9 @@
       "elevation_m": 1503.7,
       "central_canyon_index": 0.1901,
       "exposure_weight": 0.5623,
-      "dist_from_cp_m": 875.3
+      "dist_from_cp_m": 875.3,
+      "s2_ndvi": 0.266,
+      "summer_lst_c": 30.3
     },
     {
       "id": "r03c12",
@@ -1971,7 +2116,9 @@
       "elevation_m": 1506.1,
       "central_canyon_index": 0.2014,
       "exposure_weight": 0.5358,
-      "dist_from_cp_m": 913.8
+      "dist_from_cp_m": 913.8,
+      "s2_ndvi": 0.226,
+      "summer_lst_c": 28.43
     },
     {
       "id": "r03c13",
@@ -1997,7 +2144,9 @@
       "elevation_m": 1508.6,
       "central_canyon_index": 0.1106,
       "exposure_weight": 0.5183,
-      "dist_from_cp_m": 968.6
+      "dist_from_cp_m": 968.6,
+      "s2_ndvi": 0.327,
+      "summer_lst_c": 23.46
     },
     {
       "id": "r03c14",
@@ -2023,7 +2172,9 @@
       "elevation_m": 1511.2,
       "central_canyon_index": 0.0637,
       "exposure_weight": 0.5312,
-      "dist_from_cp_m": 1037.3
+      "dist_from_cp_m": 1037.3,
+      "s2_ndvi": 0.298,
+      "summer_lst_c": 21.42
     },
     {
       "id": "r03c15",
@@ -2049,7 +2200,9 @@
       "elevation_m": 1515.0,
       "central_canyon_index": 0.0696,
       "exposure_weight": 0.4979,
-      "dist_from_cp_m": 1117.2
+      "dist_from_cp_m": 1117.2,
+      "s2_ndvi": 0.396,
+      "summer_lst_c": 21.59
     },
     {
       "id": "r03c16",
@@ -2075,7 +2228,9 @@
       "elevation_m": 1523.0,
       "central_canyon_index": 0.0718,
       "exposure_weight": 0.4804,
-      "dist_from_cp_m": 1206.1
+      "dist_from_cp_m": 1206.1,
+      "s2_ndvi": 0.249,
+      "summer_lst_c": 21.4
     },
     {
       "id": "r03c17",
@@ -2101,7 +2256,9 @@
       "elevation_m": 1530.6,
       "central_canyon_index": 0.0597,
       "exposure_weight": 0.4764,
-      "dist_from_cp_m": 1302.1
+      "dist_from_cp_m": 1302.1,
+      "s2_ndvi": 0.291,
+      "summer_lst_c": 23.85
     },
     {
       "id": "r03c18",
@@ -2127,7 +2284,9 @@
       "elevation_m": 1535.1,
       "central_canyon_index": 0.0686,
       "exposure_weight": 0.4527,
-      "dist_from_cp_m": 1403.9
+      "dist_from_cp_m": 1403.9,
+      "s2_ndvi": 0.439,
+      "summer_lst_c": 25.53
     },
     {
       "id": "r03c19",
@@ -2153,7 +2312,9 @@
       "elevation_m": 1539.6,
       "central_canyon_index": 0.0592,
       "exposure_weight": 0.4506,
-      "dist_from_cp_m": 1510.2
+      "dist_from_cp_m": 1510.2,
+      "s2_ndvi": 0.487,
+      "summer_lst_c": 23.79
     },
     {
       "id": "r04c00",
@@ -2179,7 +2340,9 @@
       "elevation_m": 1486.5,
       "central_canyon_index": 0.0028,
       "exposure_weight": 0.467,
-      "dist_from_cp_m": 1440.2
+      "dist_from_cp_m": 1440.2,
+      "s2_ndvi": 0.394,
+      "summer_lst_c": 17.0
     },
     {
       "id": "r04c01",
@@ -2205,7 +2368,9 @@
       "elevation_m": 1488.0,
       "central_canyon_index": 0.0217,
       "exposure_weight": 0.4831,
-      "dist_from_cp_m": 1328.3
+      "dist_from_cp_m": 1328.3,
+      "s2_ndvi": 0.298,
+      "summer_lst_c": 13.92
     },
     {
       "id": "r04c02",
@@ -2231,7 +2396,9 @@
       "elevation_m": 1489.6,
       "central_canyon_index": 0.0181,
       "exposure_weight": 0.4746,
-      "dist_from_cp_m": 1220.2
+      "dist_from_cp_m": 1220.2,
+      "s2_ndvi": 0.438,
+      "summer_lst_c": 11.86
     },
     {
       "id": "r04c03",
@@ -2257,7 +2424,9 @@
       "elevation_m": 1493.5,
       "central_canyon_index": 0.0374,
       "exposure_weight": 0.4944,
-      "dist_from_cp_m": 1117.1
+      "dist_from_cp_m": 1117.1,
+      "s2_ndvi": 0.571,
+      "summer_lst_c": 10.38
     },
     {
       "id": "r04c04",
@@ -2283,7 +2452,8 @@
       "elevation_m": 1497.8,
       "central_canyon_index": 0.0677,
       "exposure_weight": 0.5134,
-      "dist_from_cp_m": 1020.5
+      "dist_from_cp_m": 1020.5,
+      "s2_ndvi": 0.63
     },
     {
       "id": "r04c05",
@@ -2309,7 +2479,8 @@
       "elevation_m": 1502.5,
       "central_canyon_index": 0.1086,
       "exposure_weight": 0.5322,
-      "dist_from_cp_m": 932.4
+      "dist_from_cp_m": 932.4,
+      "s2_ndvi": 0.631
     },
     {
       "id": "r04c06",
@@ -2335,7 +2506,8 @@
       "elevation_m": 1507.3,
       "central_canyon_index": 0.1509,
       "exposure_weight": 0.5889,
-      "dist_from_cp_m": 855.4
+      "dist_from_cp_m": 855.4,
+      "s2_ndvi": 0.462
     },
     {
       "id": "r04c07",
@@ -2361,7 +2533,9 @@
       "elevation_m": 1509.8,
       "central_canyon_index": 0.1997,
       "exposure_weight": 0.5709,
-      "dist_from_cp_m": 792.7
+      "dist_from_cp_m": 792.7,
+      "s2_ndvi": 0.515,
+      "summer_lst_c": 12.52
     },
     {
       "id": "r04c08",
@@ -2387,7 +2561,9 @@
       "elevation_m": 1511.2,
       "central_canyon_index": 0.2341,
       "exposure_weight": 0.568,
-      "dist_from_cp_m": 748.0
+      "dist_from_cp_m": 748.0,
+      "s2_ndvi": 0.64,
+      "summer_lst_c": 19.92
     },
     {
       "id": "r04c09",
@@ -2413,7 +2589,9 @@
       "elevation_m": 1509.9,
       "central_canyon_index": 0.2527,
       "exposure_weight": 0.5651,
-      "dist_from_cp_m": 724.6
+      "dist_from_cp_m": 724.6,
+      "s2_ndvi": 0.549,
+      "summer_lst_c": 24.63
     },
     {
       "id": "r04c10",
@@ -2439,7 +2617,9 @@
       "elevation_m": 1506.5,
       "central_canyon_index": 0.3306,
       "exposure_weight": 0.6018,
-      "dist_from_cp_m": 724.6
+      "dist_from_cp_m": 724.6,
+      "s2_ndvi": 0.223,
+      "summer_lst_c": 27.12
     },
     {
       "id": "r04c11",
@@ -2465,7 +2645,9 @@
       "elevation_m": 1501.8,
       "central_canyon_index": 0.2424,
       "exposure_weight": 0.6021,
-      "dist_from_cp_m": 748.0
+      "dist_from_cp_m": 748.0,
+      "s2_ndvi": 0.372,
+      "summer_lst_c": 23.88
     },
     {
       "id": "r04c12",
@@ -2491,7 +2673,9 @@
       "elevation_m": 1495.7,
       "central_canyon_index": 0.284,
       "exposure_weight": 0.5641,
-      "dist_from_cp_m": 792.7
+      "dist_from_cp_m": 792.7,
+      "s2_ndvi": 0.298,
+      "summer_lst_c": 21.54
     },
     {
       "id": "r04c13",
@@ -2517,7 +2701,9 @@
       "elevation_m": 1492.4,
       "central_canyon_index": 0.2471,
       "exposure_weight": 0.5621,
-      "dist_from_cp_m": 855.4
+      "dist_from_cp_m": 855.4,
+      "s2_ndvi": 0.239,
+      "summer_lst_c": 18.72
     },
     {
       "id": "r04c14",
@@ -2543,7 +2729,9 @@
       "elevation_m": 1494.8,
       "central_canyon_index": 0.1207,
       "exposure_weight": 0.5539,
-      "dist_from_cp_m": 932.4
+      "dist_from_cp_m": 932.4,
+      "s2_ndvi": 0.41,
+      "summer_lst_c": 17.21
     },
     {
       "id": "r04c15",
@@ -2569,7 +2757,9 @@
       "elevation_m": 1499.5,
       "central_canyon_index": 0.0677,
       "exposure_weight": 0.5207,
-      "dist_from_cp_m": 1020.5
+      "dist_from_cp_m": 1020.5,
+      "s2_ndvi": 0.546,
+      "summer_lst_c": 16.63
     },
     {
       "id": "r04c16",
@@ -2595,7 +2785,9 @@
       "elevation_m": 1512.2,
       "central_canyon_index": 0.0374,
       "exposure_weight": 0.5038,
-      "dist_from_cp_m": 1117.1
+      "dist_from_cp_m": 1117.1,
+      "s2_ndvi": 0.438,
+      "summer_lst_c": 21.0
     },
     {
       "id": "r04c17",
@@ -2621,7 +2813,9 @@
       "elevation_m": 1523.8,
       "central_canyon_index": 0.1834,
       "exposure_weight": 0.4939,
-      "dist_from_cp_m": 1220.2
+      "dist_from_cp_m": 1220.2,
+      "s2_ndvi": 0.2,
+      "summer_lst_c": 26.2
     },
     {
       "id": "r04c18",
@@ -2647,7 +2841,9 @@
       "elevation_m": 1527.0,
       "central_canyon_index": 0.1387,
       "exposure_weight": 0.4799,
-      "dist_from_cp_m": 1328.3
+      "dist_from_cp_m": 1328.3,
+      "s2_ndvi": 0.204,
+      "summer_lst_c": 26.2
     },
     {
       "id": "r04c19",
@@ -2673,7 +2869,9 @@
       "elevation_m": 1530.1,
       "central_canyon_index": 0.0359,
       "exposure_weight": 0.4695,
-      "dist_from_cp_m": 1440.2
+      "dist_from_cp_m": 1440.2,
+      "s2_ndvi": 0.371,
+      "summer_lst_c": 23.41
     },
     {
       "id": "r05c00",
@@ -2699,7 +2897,9 @@
       "elevation_m": 1487.9,
       "central_canyon_index": 0.005,
       "exposure_weight": 0.4746,
-      "dist_from_cp_m": 1379.1
+      "dist_from_cp_m": 1379.1,
+      "s2_ndvi": 0.429,
+      "summer_lst_c": 16.97
     },
     {
       "id": "r05c01",
@@ -2725,7 +2925,9 @@
       "elevation_m": 1487.5,
       "central_canyon_index": 0.0132,
       "exposure_weight": 0.4804,
-      "dist_from_cp_m": 1261.8
+      "dist_from_cp_m": 1261.8,
+      "s2_ndvi": 0.485,
+      "summer_lst_c": 13.83
     },
     {
       "id": "r05c02",
@@ -2751,7 +2953,9 @@
       "elevation_m": 1487.0,
       "central_canyon_index": 0.0305,
       "exposure_weight": 0.4982,
-      "dist_from_cp_m": 1147.5
+      "dist_from_cp_m": 1147.5,
+      "s2_ndvi": 0.551,
+      "summer_lst_c": 12.19
     },
     {
       "id": "r05c03",
@@ -2777,7 +2981,9 @@
       "elevation_m": 1492.3,
       "central_canyon_index": 0.0615,
       "exposure_weight": 0.5389,
-      "dist_from_cp_m": 1037.2
+      "dist_from_cp_m": 1037.2,
+      "s2_ndvi": 0.517,
+      "summer_lst_c": 10.13
     },
     {
       "id": "r05c04",
@@ -2803,7 +3009,8 @@
       "elevation_m": 1498.3,
       "central_canyon_index": 0.1086,
       "exposure_weight": 0.5467,
-      "dist_from_cp_m": 932.4
+      "dist_from_cp_m": 932.4,
+      "s2_ndvi": 0.627
     },
     {
       "id": "r05c05",
@@ -2829,7 +3036,8 @@
       "elevation_m": 1501.0,
       "central_canyon_index": 0.169,
       "exposure_weight": 0.5383,
-      "dist_from_cp_m": 835.0
+      "dist_from_cp_m": 835.0,
+      "s2_ndvi": 0.658
     },
     {
       "id": "r05c06",
@@ -2855,7 +3063,8 @@
       "elevation_m": 1502.8,
       "central_canyon_index": 0.2341,
       "exposure_weight": 0.5894,
-      "dist_from_cp_m": 748.0
+      "dist_from_cp_m": 748.0,
+      "s2_ndvi": 0.587
     },
     {
       "id": "r05c07",
@@ -2881,7 +3090,9 @@
       "elevation_m": 1504.9,
       "central_canyon_index": 0.2922,
       "exposure_weight": 0.5898,
-      "dist_from_cp_m": 675.4
+      "dist_from_cp_m": 675.4,
+      "s2_ndvi": 0.561,
+      "summer_lst_c": 10.46
     },
     {
       "id": "r05c08",
@@ -2907,7 +3118,9 @@
       "elevation_m": 1507.3,
       "central_canyon_index": 0.3338,
       "exposure_weight": 0.6109,
-      "dist_from_cp_m": 622.4
+      "dist_from_cp_m": 622.4,
+      "s2_ndvi": 0.575,
+      "summer_lst_c": 15.5
     },
     {
       "id": "r05c09",
@@ -2933,7 +3146,9 @@
       "elevation_m": 1506.9,
       "central_canyon_index": 0.3548,
       "exposure_weight": 0.5989,
-      "dist_from_cp_m": 594.1
+      "dist_from_cp_m": 594.1,
+      "s2_ndvi": 0.707,
+      "summer_lst_c": 21.72
     },
     {
       "id": "r05c10",
@@ -2959,7 +3174,9 @@
       "elevation_m": 1504.2,
       "central_canyon_index": 0.3571,
       "exposure_weight": 0.6374,
-      "dist_from_cp_m": 594.1
+      "dist_from_cp_m": 594.1,
+      "s2_ndvi": 0.253,
+      "summer_lst_c": 22.51
     },
     {
       "id": "r05c11",
@@ -2985,7 +3202,9 @@
       "elevation_m": 1500.6,
       "central_canyon_index": 0.5713,
       "exposure_weight": 0.6208,
-      "dist_from_cp_m": 622.4
+      "dist_from_cp_m": 622.4,
+      "s2_ndvi": 0.226,
+      "summer_lst_c": 18.54
     },
     {
       "id": "r05c12",
@@ -3011,7 +3230,9 @@
       "elevation_m": 1495.7,
       "central_canyon_index": 0.3646,
       "exposure_weight": 0.6117,
-      "dist_from_cp_m": 675.4
+      "dist_from_cp_m": 675.4,
+      "s2_ndvi": 0.241,
+      "summer_lst_c": 17.91
     },
     {
       "id": "r05c13",
@@ -3037,7 +3258,9 @@
       "elevation_m": 1492.9,
       "central_canyon_index": 0.3722,
       "exposure_weight": 0.586,
-      "dist_from_cp_m": 748.0
+      "dist_from_cp_m": 748.0,
+      "s2_ndvi": 0.314,
+      "summer_lst_c": 17.99
     },
     {
       "id": "r05c14",
@@ -3063,7 +3286,9 @@
       "elevation_m": 1494.2,
       "central_canyon_index": 0.3137,
       "exposure_weight": 0.5493,
-      "dist_from_cp_m": 835.0
+      "dist_from_cp_m": 835.0,
+      "s2_ndvi": 0.259,
+      "summer_lst_c": 15.63
     },
     {
       "id": "r05c15",
@@ -3089,7 +3314,9 @@
       "elevation_m": 1497.4,
       "central_canyon_index": 0.2305,
       "exposure_weight": 0.5232,
-      "dist_from_cp_m": 932.4
+      "dist_from_cp_m": 932.4,
+      "s2_ndvi": 0.25,
+      "summer_lst_c": 15.9
     },
     {
       "id": "r05c16",
@@ -3115,7 +3342,9 @@
       "elevation_m": 1507.3,
       "central_canyon_index": 0.0954,
       "exposure_weight": 0.5133,
-      "dist_from_cp_m": 1037.2
+      "dist_from_cp_m": 1037.2,
+      "s2_ndvi": 0.273,
+      "summer_lst_c": 23.12
     },
     {
       "id": "r05c17",
@@ -3141,7 +3370,9 @@
       "elevation_m": 1516.8,
       "central_canyon_index": 0.153,
       "exposure_weight": 0.5109,
-      "dist_from_cp_m": 1147.5
+      "dist_from_cp_m": 1147.5,
+      "s2_ndvi": 0.275,
+      "summer_lst_c": 27.0
     },
     {
       "id": "r05c18",
@@ -3167,7 +3398,9 @@
       "elevation_m": 1522.9,
       "central_canyon_index": 0.1022,
       "exposure_weight": 0.4931,
-      "dist_from_cp_m": 1261.8
+      "dist_from_cp_m": 1261.8,
+      "s2_ndvi": 0.222,
+      "summer_lst_c": 25.58
     },
     {
       "id": "r05c19",
@@ -3193,7 +3426,9 @@
       "elevation_m": 1529.1,
       "central_canyon_index": 0.0324,
       "exposure_weight": 0.4891,
-      "dist_from_cp_m": 1379.1
+      "dist_from_cp_m": 1379.1,
+      "s2_ndvi": 0.151,
+      "summer_lst_c": 22.59
     },
     {
       "id": "r06c00",
@@ -3219,7 +3454,9 @@
       "elevation_m": 1491.7,
       "central_canyon_index": 0.0077,
       "exposure_weight": 0.502,
-      "dist_from_cp_m": 1328.3
+      "dist_from_cp_m": 1328.3,
+      "s2_ndvi": 0.302,
+      "summer_lst_c": 18.43
     },
     {
       "id": "r06c01",
@@ -3245,7 +3482,9 @@
       "elevation_m": 1489.5,
       "central_canyon_index": 0.0242,
       "exposure_weight": 0.537,
-      "dist_from_cp_m": 1206.0
+      "dist_from_cp_m": 1206.0,
+      "s2_ndvi": 0.379,
+      "summer_lst_c": 15.96
     },
     {
       "id": "r06c02",
@@ -3271,7 +3510,9 @@
       "elevation_m": 1487.2,
       "central_canyon_index": 0.0457,
       "exposure_weight": 0.5213,
-      "dist_from_cp_m": 1085.8
+      "dist_from_cp_m": 1085.8,
+      "s2_ndvi": 0.552,
+      "summer_lst_c": 14.72
     },
     {
       "id": "r06c03",
@@ -3297,7 +3538,9 @@
       "elevation_m": 1493.7,
       "central_canyon_index": 0.0902,
       "exposure_weight": 0.5198,
-      "dist_from_cp_m": 968.6
+      "dist_from_cp_m": 968.6,
+      "s2_ndvi": 0.459,
+      "summer_lst_c": 12.44
     },
     {
       "id": "r06c04",
@@ -3323,7 +3566,9 @@
       "elevation_m": 1501.2,
       "central_canyon_index": 0.1552,
       "exposure_weight": 0.554,
-      "dist_from_cp_m": 855.3
+      "dist_from_cp_m": 855.3,
+      "s2_ndvi": 0.468,
+      "summer_lst_c": 10.79
     },
     {
       "id": "r06c05",
@@ -3349,7 +3594,9 @@
       "elevation_m": 1499.9,
       "central_canyon_index": 0.2953,
       "exposure_weight": 0.6044,
-      "dist_from_cp_m": 748.0
+      "dist_from_cp_m": 748.0,
+      "s2_ndvi": 0.483,
+      "summer_lst_c": 10.3
     },
     {
       "id": "r06c06",
@@ -3375,7 +3622,9 @@
       "elevation_m": 1496.1,
       "central_canyon_index": 0.3128,
       "exposure_weight": 0.5932,
-      "dist_from_cp_m": 649.4
+      "dist_from_cp_m": 649.4,
+      "s2_ndvi": 0.645,
+      "summer_lst_c": 10.57
     },
     {
       "id": "r06c07",
@@ -3401,7 +3650,9 @@
       "elevation_m": 1497.6,
       "central_canyon_index": 0.3754,
       "exposure_weight": 0.5984,
-      "dist_from_cp_m": 564.3
+      "dist_from_cp_m": 564.3,
+      "s2_ndvi": 0.717,
+      "summer_lst_c": 10.8
     },
     {
       "id": "r06c08",
@@ -3427,7 +3678,9 @@
       "elevation_m": 1501.7,
       "central_canyon_index": 0.4135,
       "exposure_weight": 0.6265,
-      "dist_from_cp_m": 499.6
+      "dist_from_cp_m": 499.6,
+      "s2_ndvi": 0.671,
+      "summer_lst_c": 10.47
     },
     {
       "id": "r06c09",
@@ -3453,7 +3706,9 @@
       "elevation_m": 1502.6,
       "central_canyon_index": 0.4294,
       "exposure_weight": 0.639,
-      "dist_from_cp_m": 463.9
+      "dist_from_cp_m": 463.9,
+      "s2_ndvi": 0.717,
+      "summer_lst_c": 16.62
     },
     {
       "id": "r06c10",
@@ -3479,7 +3734,9 @@
       "elevation_m": 1500.9,
       "central_canyon_index": 0.4615,
       "exposure_weight": 0.6583,
-      "dist_from_cp_m": 463.9
+      "dist_from_cp_m": 463.9,
+      "s2_ndvi": 0.316,
+      "summer_lst_c": 20.59
     },
     {
       "id": "r06c11",
@@ -3505,7 +3762,9 @@
       "elevation_m": 1499.6,
       "central_canyon_index": 0.584,
       "exposure_weight": 0.6387,
-      "dist_from_cp_m": 499.6
+      "dist_from_cp_m": 499.6,
+      "s2_ndvi": 0.191,
+      "summer_lst_c": 19.15
     },
     {
       "id": "r06c12",
@@ -3531,7 +3790,9 @@
       "elevation_m": 1498.7,
       "central_canyon_index": 0.5037,
       "exposure_weight": 0.6143,
-      "dist_from_cp_m": 564.3
+      "dist_from_cp_m": 564.3,
+      "s2_ndvi": 0.199,
+      "summer_lst_c": 17.49
     },
     {
       "id": "r06c13",
@@ -3557,7 +3818,9 @@
       "elevation_m": 1498.1,
       "central_canyon_index": 0.3992,
       "exposure_weight": 0.6316,
-      "dist_from_cp_m": 649.4
+      "dist_from_cp_m": 649.4,
+      "s2_ndvi": 0.405,
+      "summer_lst_c": 17.19
     },
     {
       "id": "r06c14",
@@ -3583,7 +3846,9 @@
       "elevation_m": 1498.1,
       "central_canyon_index": 0.1872,
       "exposure_weight": 0.5769,
-      "dist_from_cp_m": 748.0
+      "dist_from_cp_m": 748.0,
+      "s2_ndvi": 0.56,
+      "summer_lst_c": 16.44
     },
     {
       "id": "r06c15",
@@ -3609,7 +3874,9 @@
       "elevation_m": 1499.2,
       "central_canyon_index": 0.1552,
       "exposure_weight": 0.5652,
-      "dist_from_cp_m": 855.3
+      "dist_from_cp_m": 855.3,
+      "s2_ndvi": 0.373,
+      "summer_lst_c": 17.26
     },
     {
       "id": "r06c16",
@@ -3635,7 +3902,9 @@
       "elevation_m": 1504.1,
       "central_canyon_index": 0.1036,
       "exposure_weight": 0.5191,
-      "dist_from_cp_m": 968.6
+      "dist_from_cp_m": 968.6,
+      "s2_ndvi": 0.593,
+      "summer_lst_c": 22.31
     },
     {
       "id": "r06c17",
@@ -3661,7 +3930,9 @@
       "elevation_m": 1509.7,
       "central_canyon_index": 0.1199,
       "exposure_weight": 0.5258,
-      "dist_from_cp_m": 1085.8
+      "dist_from_cp_m": 1085.8,
+      "s2_ndvi": 0.399,
+      "summer_lst_c": 25.08
     },
     {
       "id": "r06c18",
@@ -3687,7 +3958,9 @@
       "elevation_m": 1520.1,
       "central_canyon_index": 0.0636,
       "exposure_weight": 0.4856,
-      "dist_from_cp_m": 1206.0
+      "dist_from_cp_m": 1206.0,
+      "s2_ndvi": 0.271,
+      "summer_lst_c": 23.07
     },
     {
       "id": "r06c19",
@@ -3713,7 +3986,9 @@
       "elevation_m": 1530.5,
       "central_canyon_index": 0.0075,
       "exposure_weight": 0.5087,
-      "dist_from_cp_m": 1328.3
+      "dist_from_cp_m": 1328.3,
+      "s2_ndvi": 0.209,
+      "summer_lst_c": 20.13
     },
     {
       "id": "r07c00",
@@ -3739,7 +4014,9 @@
       "elevation_m": 1492.7,
       "central_canyon_index": 0.0106,
       "exposure_weight": 0.4902,
-      "dist_from_cp_m": 1288.8
+      "dist_from_cp_m": 1288.8,
+      "s2_ndvi": 0.223,
+      "summer_lst_c": 19.6
     },
     {
       "id": "r07c01",
@@ -3765,7 +4042,9 @@
       "elevation_m": 1492.8,
       "central_canyon_index": 0.0275,
       "exposure_weight": 0.5294,
-      "dist_from_cp_m": 1162.4
+      "dist_from_cp_m": 1162.4,
+      "s2_ndvi": 0.554,
+      "summer_lst_c": 16.75
     },
     {
       "id": "r07c02",
@@ -3791,7 +4070,9 @@
       "elevation_m": 1493.0,
       "central_canyon_index": 0.0615,
       "exposure_weight": 0.5076,
-      "dist_from_cp_m": 1037.2
+      "dist_from_cp_m": 1037.2,
+      "s2_ndvi": 0.558,
+      "summer_lst_c": 15.08
     },
     {
       "id": "r07c03",
@@ -3817,7 +4098,9 @@
       "elevation_m": 1495.6,
       "central_canyon_index": 0.119,
       "exposure_weight": 0.5273,
-      "dist_from_cp_m": 913.7
+      "dist_from_cp_m": 913.7,
+      "s2_ndvi": 0.58,
+      "summer_lst_c": 13.69
     },
     {
       "id": "r07c04",
@@ -3843,7 +4126,9 @@
       "elevation_m": 1498.6,
       "central_canyon_index": 0.1997,
       "exposure_weight": 0.5454,
-      "dist_from_cp_m": 792.6
+      "dist_from_cp_m": 792.6,
+      "s2_ndvi": 0.527,
+      "summer_lst_c": 12.89
     },
     {
       "id": "r07c05",
@@ -3869,7 +4154,9 @@
       "elevation_m": 1496.0,
       "central_canyon_index": 0.2922,
       "exposure_weight": 0.5934,
-      "dist_from_cp_m": 675.4
+      "dist_from_cp_m": 675.4,
+      "s2_ndvi": 0.601,
+      "summer_lst_c": 12.65
     },
     {
       "id": "r07c06",
@@ -3895,7 +4182,9 @@
       "elevation_m": 1491.8,
       "central_canyon_index": 0.3754,
       "exposure_weight": 0.6106,
-      "dist_from_cp_m": 564.3
+      "dist_from_cp_m": 564.3,
+      "s2_ndvi": 0.674,
+      "summer_lst_c": 12.26
     },
     {
       "id": "r07c07",
@@ -3921,7 +4210,9 @@
       "elevation_m": 1491.9,
       "central_canyon_index": 0.4294,
       "exposure_weight": 0.6384,
-      "dist_from_cp_m": 463.9
+      "dist_from_cp_m": 463.9,
+      "s2_ndvi": 0.689,
+      "summer_lst_c": 11.51
     },
     {
       "id": "r07c08",
@@ -3947,7 +4238,9 @@
       "elevation_m": 1494.1,
       "central_canyon_index": 0.449,
       "exposure_weight": 0.6686,
-      "dist_from_cp_m": 382.5
+      "dist_from_cp_m": 382.5,
+      "s2_ndvi": 0.465,
+      "summer_lst_c": 10.03
     },
     {
       "id": "r07c09",
@@ -3973,7 +4266,9 @@
       "elevation_m": 1494.9,
       "central_canyon_index": 0.4487,
       "exposure_weight": 0.6688,
-      "dist_from_cp_m": 334.5
+      "dist_from_cp_m": 334.5,
+      "s2_ndvi": 0.615,
+      "summer_lst_c": 11.27
     },
     {
       "id": "r07c10",
@@ -3999,7 +4294,9 @@
       "elevation_m": 1494.7,
       "central_canyon_index": 0.4767,
       "exposure_weight": 0.689,
-      "dist_from_cp_m": 334.5
+      "dist_from_cp_m": 334.5,
+      "s2_ndvi": 0.315,
+      "summer_lst_c": 15.93
     },
     {
       "id": "r07c11",
@@ -4025,7 +4322,9 @@
       "elevation_m": 1494.4,
       "central_canyon_index": 0.4384,
       "exposure_weight": 0.6988,
-      "dist_from_cp_m": 382.5
+      "dist_from_cp_m": 382.5,
+      "s2_ndvi": 0.257,
+      "summer_lst_c": 17.48
     },
     {
       "id": "r07c12",
@@ -4051,7 +4350,9 @@
       "elevation_m": 1494.0,
       "central_canyon_index": 0.458,
       "exposure_weight": 0.6525,
-      "dist_from_cp_m": 463.9
+      "dist_from_cp_m": 463.9,
+      "s2_ndvi": 0.503,
+      "summer_lst_c": 15.15
     },
     {
       "id": "r07c13",
@@ -4077,7 +4378,9 @@
       "elevation_m": 1494.6,
       "central_canyon_index": 0.1436,
       "exposure_weight": 0.6519,
-      "dist_from_cp_m": 564.3
+      "dist_from_cp_m": 564.3,
+      "s2_ndvi": 0.661,
+      "summer_lst_c": 14.42
     },
     {
       "id": "r07c14",
@@ -4103,7 +4406,9 @@
       "elevation_m": 1497.2,
       "central_canyon_index": 0.1588,
       "exposure_weight": 0.5793,
-      "dist_from_cp_m": 675.4
+      "dist_from_cp_m": 675.4,
+      "s2_ndvi": 0.674,
+      "summer_lst_c": 13.97
     },
     {
       "id": "r07c15",
@@ -4129,7 +4434,9 @@
       "elevation_m": 1498.7,
       "central_canyon_index": 0.2433,
       "exposure_weight": 0.5738,
-      "dist_from_cp_m": 792.6
+      "dist_from_cp_m": 792.6,
+      "s2_ndvi": 0.506,
+      "summer_lst_c": 14.13
     },
     {
       "id": "r07c16",
@@ -4155,7 +4462,9 @@
       "elevation_m": 1495.7,
       "central_canyon_index": 0.119,
       "exposure_weight": 0.522,
-      "dist_from_cp_m": 913.7
+      "dist_from_cp_m": 913.7,
+      "s2_ndvi": 0.609,
+      "summer_lst_c": 18.99
     },
     {
       "id": "r07c17",
@@ -4181,7 +4490,9 @@
       "elevation_m": 1494.7,
       "central_canyon_index": 0.0615,
       "exposure_weight": 0.5218,
-      "dist_from_cp_m": 1037.2
+      "dist_from_cp_m": 1037.2,
+      "s2_ndvi": 0.331,
+      "summer_lst_c": 22.7
     },
     {
       "id": "r07c18",
@@ -4207,7 +4518,9 @@
       "elevation_m": 1509.2,
       "central_canyon_index": 0.0884,
       "exposure_weight": 0.4925,
-      "dist_from_cp_m": 1162.4
+      "dist_from_cp_m": 1162.4,
+      "s2_ndvi": 0.499,
+      "summer_lst_c": 19.96
     },
     {
       "id": "r07c19",
@@ -4233,7 +4546,9 @@
       "elevation_m": 1523.7,
       "central_canyon_index": 0.1253,
       "exposure_weight": 0.4895,
-      "dist_from_cp_m": 1288.8
+      "dist_from_cp_m": 1288.8,
+      "s2_ndvi": 0.293,
+      "summer_lst_c": 17.53
     },
     {
       "id": "r08c00",
@@ -4259,7 +4574,9 @@
       "elevation_m": 1492.2,
       "central_canyon_index": 0.0132,
       "exposure_weight": 0.4899,
-      "dist_from_cp_m": 1261.8
+      "dist_from_cp_m": 1261.8,
+      "s2_ndvi": 0.22,
+      "summer_lst_c": 16.47
     },
     {
       "id": "r08c01",
@@ -4285,7 +4602,9 @@
       "elevation_m": 1496.8,
       "central_canyon_index": 0.0338,
       "exposure_weight": 0.5234,
-      "dist_from_cp_m": 1132.4
+      "dist_from_cp_m": 1132.4,
+      "s2_ndvi": 0.567,
+      "summer_lst_c": 15.52
     },
     {
       "id": "r08c02",
@@ -4311,7 +4630,9 @@
       "elevation_m": 1501.5,
       "central_canyon_index": 0.0746,
       "exposure_weight": 0.5225,
-      "dist_from_cp_m": 1003.4
+      "dist_from_cp_m": 1003.4,
+      "s2_ndvi": 0.649,
+      "summer_lst_c": 14.86
     },
     {
       "id": "r08c03",
@@ -4337,7 +4658,9 @@
       "elevation_m": 1497.9,
       "central_canyon_index": 0.1422,
       "exposure_weight": 0.5291,
-      "dist_from_cp_m": 875.2
+      "dist_from_cp_m": 875.2,
+      "s2_ndvi": 0.54,
+      "summer_lst_c": 14.12
     },
     {
       "id": "r08c04",
@@ -4363,7 +4686,9 @@
       "elevation_m": 1493.2,
       "central_canyon_index": 0.2342,
       "exposure_weight": 0.556,
-      "dist_from_cp_m": 747.9
+      "dist_from_cp_m": 747.9,
+      "s2_ndvi": 0.625,
+      "summer_lst_c": 14.11
     },
     {
       "id": "r08c05",
@@ -4389,7 +4714,9 @@
       "elevation_m": 1490.6,
       "central_canyon_index": 0.3678,
       "exposure_weight": 0.6067,
-      "dist_from_cp_m": 622.3
+      "dist_from_cp_m": 622.3,
+      "s2_ndvi": 0.321,
+      "summer_lst_c": 15.94
     },
     {
       "id": "r08c06",
@@ -4415,7 +4742,9 @@
       "elevation_m": 1488.7,
       "central_canyon_index": 0.4135,
       "exposure_weight": 0.6238,
-      "dist_from_cp_m": 499.6
+      "dist_from_cp_m": 499.6,
+      "s2_ndvi": 0.72,
+      "summer_lst_c": 14.63
     },
     {
       "id": "r08c07",
@@ -4441,7 +4770,9 @@
       "elevation_m": 1487.0,
       "central_canyon_index": 0.449,
       "exposure_weight": 0.6698,
-      "dist_from_cp_m": 382.5
+      "dist_from_cp_m": 382.5,
+      "s2_ndvi": 0.708,
+      "summer_lst_c": 12.71
     },
     {
       "id": "r08c08",
@@ -4467,7 +4798,9 @@
       "elevation_m": 1485.4,
       "central_canyon_index": 0.4372,
       "exposure_weight": 0.6907,
-      "dist_from_cp_m": 278.3
+      "dist_from_cp_m": 278.3,
+      "s2_ndvi": 0.572,
+      "summer_lst_c": 10.53
     },
     {
       "id": "r08c09",
@@ -4493,7 +4826,8 @@
       "elevation_m": 1485.5,
       "central_canyon_index": 0.4068,
       "exposure_weight": 0.7183,
-      "dist_from_cp_m": 207.5
+      "dist_from_cp_m": 207.5,
+      "s2_ndvi": 0.618
     },
     {
       "id": "r08c10",
@@ -4519,7 +4853,8 @@
       "elevation_m": 1487.1,
       "central_canyon_index": 0.4813,
       "exposure_weight": 0.7265,
-      "dist_from_cp_m": 207.5
+      "dist_from_cp_m": 207.5,
+      "s2_ndvi": 0.204
     },
     {
       "id": "r08c11",
@@ -4545,7 +4880,9 @@
       "elevation_m": 1487.2,
       "central_canyon_index": 0.5482,
       "exposure_weight": 0.7167,
-      "dist_from_cp_m": 278.3
+      "dist_from_cp_m": 278.3,
+      "s2_ndvi": 0.274,
+      "summer_lst_c": 12.42
     },
     {
       "id": "r08c12",
@@ -4571,7 +4908,9 @@
       "elevation_m": 1485.4,
       "central_canyon_index": 0.3877,
       "exposure_weight": 0.6598,
-      "dist_from_cp_m": 382.5
+      "dist_from_cp_m": 382.5,
+      "s2_ndvi": 0.432,
+      "summer_lst_c": 11.57
     },
     {
       "id": "r08c13",
@@ -4597,7 +4936,9 @@
       "elevation_m": 1486.7,
       "central_canyon_index": 0.3407,
       "exposure_weight": 0.62,
-      "dist_from_cp_m": 499.6
+      "dist_from_cp_m": 499.6,
+      "s2_ndvi": 0.476,
+      "summer_lst_c": 10.41
     },
     {
       "id": "r08c14",
@@ -4623,7 +4964,9 @@
       "elevation_m": 1494.0,
       "central_canyon_index": 0.2541,
       "exposure_weight": 0.6256,
-      "dist_from_cp_m": 622.3
+      "dist_from_cp_m": 622.3,
+      "s2_ndvi": 0.662,
+      "summer_lst_c": 10.56
     },
     {
       "id": "r08c15",
@@ -4649,7 +4992,9 @@
       "elevation_m": 1497.0,
       "central_canyon_index": 0.2216,
       "exposure_weight": 0.5962,
-      "dist_from_cp_m": 747.9
+      "dist_from_cp_m": 747.9,
+      "s2_ndvi": 0.526,
+      "summer_lst_c": 12.47
     },
     {
       "id": "r08c16",
@@ -4675,7 +5020,9 @@
       "elevation_m": 1484.6,
       "central_canyon_index": 0.1495,
       "exposure_weight": 0.538,
-      "dist_from_cp_m": 875.2
+      "dist_from_cp_m": 875.2,
+      "s2_ndvi": 0.445,
+      "summer_lst_c": 16.69
     },
     {
       "id": "r08c17",
@@ -4701,7 +5048,9 @@
       "elevation_m": 1475.7,
       "central_canyon_index": 0.0746,
       "exposure_weight": 0.5082,
-      "dist_from_cp_m": 1003.4
+      "dist_from_cp_m": 1003.4,
+      "s2_ndvi": 0.556,
+      "summer_lst_c": 19.28
     },
     {
       "id": "r08c18",
@@ -4727,7 +5076,9 @@
       "elevation_m": 1494.3,
       "central_canyon_index": 0.0702,
       "exposure_weight": 0.5001,
-      "dist_from_cp_m": 1132.4
+      "dist_from_cp_m": 1132.4,
+      "s2_ndvi": 0.682,
+      "summer_lst_c": 16.25
     },
     {
       "id": "r08c19",
@@ -4753,7 +5104,9 @@
       "elevation_m": 1512.8,
       "central_canyon_index": 0.0456,
       "exposure_weight": 0.4813,
-      "dist_from_cp_m": 1261.8
+      "dist_from_cp_m": 1261.8,
+      "s2_ndvi": 0.527,
+      "summer_lst_c": 14.84
     },
     {
       "id": "r09c00",
@@ -4779,7 +5132,9 @@
       "elevation_m": 1492.0,
       "central_canyon_index": 0.0147,
       "exposure_weight": 0.4902,
-      "dist_from_cp_m": 1248.0
+      "dist_from_cp_m": 1248.0,
+      "s2_ndvi": 0.218,
+      "summer_lst_c": 13.71
     },
     {
       "id": "r09c01",
@@ -4805,7 +5160,9 @@
       "elevation_m": 1493.6,
       "central_canyon_index": 0.0452,
       "exposure_weight": 0.541,
-      "dist_from_cp_m": 1117.1
+      "dist_from_cp_m": 1117.1,
+      "s2_ndvi": 0.374,
+      "summer_lst_c": 13.95
     },
     {
       "id": "r09c02",
@@ -4831,7 +5188,9 @@
       "elevation_m": 1495.3,
       "central_canyon_index": 0.0821,
       "exposure_weight": 0.5094,
-      "dist_from_cp_m": 986.1
+      "dist_from_cp_m": 986.1,
+      "s2_ndvi": 0.548,
+      "summer_lst_c": 15.21
     },
     {
       "id": "r09c03",
@@ -4857,7 +5216,9 @@
       "elevation_m": 1492.2,
       "central_canyon_index": 0.1552,
       "exposure_weight": 0.5503,
-      "dist_from_cp_m": 855.3
+      "dist_from_cp_m": 855.3,
+      "s2_ndvi": 0.535,
+      "summer_lst_c": 15.26
     },
     {
       "id": "r09c04",
@@ -4883,7 +5244,9 @@
       "elevation_m": 1488.5,
       "central_canyon_index": 0.2528,
       "exposure_weight": 0.57,
-      "dist_from_cp_m": 724.5
+      "dist_from_cp_m": 724.5,
+      "s2_ndvi": 0.441,
+      "summer_lst_c": 15.12
     },
     {
       "id": "r09c05",
@@ -4909,7 +5272,9 @@
       "elevation_m": 1486.8,
       "central_canyon_index": 0.3963,
       "exposure_weight": 0.6115,
-      "dist_from_cp_m": 594.0
+      "dist_from_cp_m": 594.0,
+      "s2_ndvi": 0.272,
+      "summer_lst_c": 16.62
     },
     {
       "id": "r09c06",
@@ -4935,7 +5300,9 @@
       "elevation_m": 1485.6,
       "central_canyon_index": 0.4294,
       "exposure_weight": 0.6421,
-      "dist_from_cp_m": 463.8
+      "dist_from_cp_m": 463.8,
+      "s2_ndvi": 0.6,
+      "summer_lst_c": 15.16
     },
     {
       "id": "r09c07",
@@ -4961,7 +5328,9 @@
       "elevation_m": 1482.1,
       "central_canyon_index": 0.4487,
       "exposure_weight": 0.682,
-      "dist_from_cp_m": 334.5
+      "dist_from_cp_m": 334.5,
+      "s2_ndvi": 0.617,
+      "summer_lst_c": 12.43
     },
     {
       "id": "r09c08",
@@ -4987,7 +5356,9 @@
       "elevation_m": 1477.6,
       "central_canyon_index": 0.4068,
       "exposure_weight": 0.7214,
-      "dist_from_cp_m": 207.4
+      "dist_from_cp_m": 207.4,
+      "s2_ndvi": 0.4,
+      "summer_lst_c": 10.43
     },
     {
       "id": "r09c09",
@@ -5013,7 +5384,8 @@
       "elevation_m": 1476.6,
       "central_canyon_index": 0.3853,
       "exposure_weight": 0.8108,
-      "dist_from_cp_m": 92.8
+      "dist_from_cp_m": 92.8,
+      "s2_ndvi": 0.198
     },
     {
       "id": "r09c10",
@@ -5039,7 +5411,8 @@
       "elevation_m": 1478.6,
       "central_canyon_index": 0.3295,
       "exposure_weight": 0.8121,
-      "dist_from_cp_m": 92.8
+      "dist_from_cp_m": 92.8,
+      "s2_ndvi": 0.172
     },
     {
       "id": "r09c11",
@@ -5065,7 +5438,8 @@
       "elevation_m": 1478.5,
       "central_canyon_index": 0.3333,
       "exposure_weight": 0.7384,
-      "dist_from_cp_m": 207.4
+      "dist_from_cp_m": 207.4,
+      "s2_ndvi": 0.342
     },
     {
       "id": "r09c12",
@@ -5091,7 +5465,8 @@
       "elevation_m": 1475.6,
       "central_canyon_index": 0.3114,
       "exposure_weight": 0.6665,
-      "dist_from_cp_m": 334.5
+      "dist_from_cp_m": 334.5,
+      "s2_ndvi": 0.383
     },
     {
       "id": "r09c13",
@@ -5117,7 +5492,8 @@
       "elevation_m": 1475.9,
       "central_canyon_index": 0.3519,
       "exposure_weight": 0.6429,
-      "dist_from_cp_m": 463.8
+      "dist_from_cp_m": 463.8,
+      "s2_ndvi": 0.38
     },
     {
       "id": "r09c14",
@@ -5143,7 +5519,8 @@
       "elevation_m": 1482.5,
       "central_canyon_index": 0.3548,
       "exposure_weight": 0.603,
-      "dist_from_cp_m": 594.0
+      "dist_from_cp_m": 594.0,
+      "s2_ndvi": 0.591
     },
     {
       "id": "r09c15",
@@ -5169,7 +5546,9 @@
       "elevation_m": 1484.5,
       "central_canyon_index": 0.4076,
       "exposure_weight": 0.5797,
-      "dist_from_cp_m": 724.5
+      "dist_from_cp_m": 724.5,
+      "s2_ndvi": 0.427,
+      "summer_lst_c": 10.72
     },
     {
       "id": "r09c16",
@@ -5195,7 +5574,9 @@
       "elevation_m": 1470.4,
       "central_canyon_index": 0.1234,
       "exposure_weight": 0.5767,
-      "dist_from_cp_m": 855.3
+      "dist_from_cp_m": 855.3,
+      "s2_ndvi": 0.674,
+      "summer_lst_c": 14.27
     },
     {
       "id": "r09c17",
@@ -5221,7 +5602,9 @@
       "elevation_m": 1459.5,
       "central_canyon_index": 0.0695,
       "exposure_weight": 0.5337,
-      "dist_from_cp_m": 986.1
+      "dist_from_cp_m": 986.1,
+      "s2_ndvi": 0.483,
+      "summer_lst_c": 16.93
     },
     {
       "id": "r09c18",
@@ -5247,7 +5630,9 @@
       "elevation_m": 1473.5,
       "central_canyon_index": 0.0374,
       "exposure_weight": 0.5024,
-      "dist_from_cp_m": 1117.1
+      "dist_from_cp_m": 1117.1,
+      "s2_ndvi": 0.705,
+      "summer_lst_c": 14.86
     },
     {
       "id": "r09c19",
@@ -5273,7 +5658,9 @@
       "elevation_m": 1487.5,
       "central_canyon_index": 0.0147,
       "exposure_weight": 0.4821,
-      "dist_from_cp_m": 1248.0
+      "dist_from_cp_m": 1248.0,
+      "s2_ndvi": 0.644,
+      "summer_lst_c": 13.43
     },
     {
       "id": "r10c00",
@@ -5299,7 +5686,9 @@
       "elevation_m": 1492.0,
       "central_canyon_index": 0.0202,
       "exposure_weight": 0.5099,
-      "dist_from_cp_m": 1248.0
+      "dist_from_cp_m": 1248.0,
+      "s2_ndvi": 0.247,
+      "summer_lst_c": 15.24
     },
     {
       "id": "r10c01",
@@ -5325,7 +5714,9 @@
       "elevation_m": 1484.7,
       "central_canyon_index": 0.0374,
       "exposure_weight": 0.5312,
-      "dist_from_cp_m": 1117.1
+      "dist_from_cp_m": 1117.1,
+      "s2_ndvi": 0.344,
+      "summer_lst_c": 14.91
     },
     {
       "id": "r10c02",
@@ -5351,7 +5742,9 @@
       "elevation_m": 1477.3,
       "central_canyon_index": 0.0821,
       "exposure_weight": 0.5254,
-      "dist_from_cp_m": 986.1
+      "dist_from_cp_m": 986.1,
+      "s2_ndvi": 0.412,
+      "summer_lst_c": 16.6
     },
     {
       "id": "r10c03",
@@ -5377,7 +5770,9 @@
       "elevation_m": 1480.2,
       "central_canyon_index": 0.1552,
       "exposure_weight": 0.5462,
-      "dist_from_cp_m": 855.3
+      "dist_from_cp_m": 855.3,
+      "s2_ndvi": 0.232,
+      "summer_lst_c": 17.11
     },
     {
       "id": "r10c04",
@@ -5403,7 +5798,9 @@
       "elevation_m": 1484.4,
       "central_canyon_index": 0.2528,
       "exposure_weight": 0.5724,
-      "dist_from_cp_m": 724.5
+      "dist_from_cp_m": 724.5,
+      "s2_ndvi": 0.146,
+      "summer_lst_c": 16.67
     },
     {
       "id": "r10c05",
@@ -5429,7 +5826,9 @@
       "elevation_m": 1484.0,
       "central_canyon_index": 0.3548,
       "exposure_weight": 0.6127,
-      "dist_from_cp_m": 594.0
+      "dist_from_cp_m": 594.0,
+      "s2_ndvi": 0.165,
+      "summer_lst_c": 16.88
     },
     {
       "id": "r10c06",
@@ -5455,7 +5854,9 @@
       "elevation_m": 1482.4,
       "central_canyon_index": 0.4294,
       "exposure_weight": 0.6273,
-      "dist_from_cp_m": 463.8
+      "dist_from_cp_m": 463.8,
+      "s2_ndvi": 0.417,
+      "summer_lst_c": 15.81
     },
     {
       "id": "r10c07",
@@ -5481,7 +5882,9 @@
       "elevation_m": 1477.3,
       "central_canyon_index": 0.4687,
       "exposure_weight": 0.6941,
-      "dist_from_cp_m": 334.5
+      "dist_from_cp_m": 334.5,
+      "s2_ndvi": 0.313,
+      "summer_lst_c": 13.21
     },
     {
       "id": "r10c08",
@@ -5507,7 +5910,9 @@
       "elevation_m": 1470.5,
       "central_canyon_index": 0.4361,
       "exposure_weight": 0.7334,
-      "dist_from_cp_m": 207.4
+      "dist_from_cp_m": 207.4,
+      "s2_ndvi": 0.124,
+      "summer_lst_c": 10.99
     },
     {
       "id": "r10c09",
@@ -5533,7 +5938,8 @@
       "elevation_m": 1468.2,
       "central_canyon_index": 0.52,
       "exposure_weight": 0.7843,
-      "dist_from_cp_m": 92.8
+      "dist_from_cp_m": 92.8,
+      "s2_ndvi": 0.16
     },
     {
       "id": "r10c10",
@@ -5559,7 +5965,8 @@
       "elevation_m": 1469.5,
       "central_canyon_index": 0.5192,
       "exposure_weight": 0.7897,
-      "dist_from_cp_m": 92.8
+      "dist_from_cp_m": 92.8,
+      "s2_ndvi": 0.163
     },
     {
       "id": "r10c11",
@@ -5585,7 +5992,8 @@
       "elevation_m": 1468.6,
       "central_canyon_index": 0.4906,
       "exposure_weight": 0.7368,
-      "dist_from_cp_m": 207.4
+      "dist_from_cp_m": 207.4,
+      "s2_ndvi": 0.293
     },
     {
       "id": "r10c12",
@@ -5611,7 +6019,8 @@
       "elevation_m": 1464.8,
       "central_canyon_index": 0.2144,
       "exposure_weight": 0.6934,
-      "dist_from_cp_m": 334.5
+      "dist_from_cp_m": 334.5,
+      "s2_ndvi": 0.513
     },
     {
       "id": "r10c13",
@@ -5637,7 +6046,8 @@
       "elevation_m": 1462.8,
       "central_canyon_index": 0.3302,
       "exposure_weight": 0.6435,
-      "dist_from_cp_m": 463.8
+      "dist_from_cp_m": 463.8,
+      "s2_ndvi": 0.534
     },
     {
       "id": "r10c14",
@@ -5663,7 +6073,8 @@
       "elevation_m": 1464.2,
       "central_canyon_index": 0.3719,
       "exposure_weight": 0.6045,
-      "dist_from_cp_m": 594.0
+      "dist_from_cp_m": 594.0,
+      "s2_ndvi": 0.566
     },
     {
       "id": "r10c15",
@@ -5689,7 +6100,8 @@
       "elevation_m": 1463.2,
       "central_canyon_index": 0.2528,
       "exposure_weight": 0.5674,
-      "dist_from_cp_m": 724.5
+      "dist_from_cp_m": 724.5,
+      "s2_ndvi": 0.517
     },
     {
       "id": "r10c16",
@@ -5715,7 +6127,9 @@
       "elevation_m": 1453.6,
       "central_canyon_index": 0.1118,
       "exposure_weight": 0.5387,
-      "dist_from_cp_m": 855.3
+      "dist_from_cp_m": 855.3,
+      "s2_ndvi": 0.745,
+      "summer_lst_c": 11.04
     },
     {
       "id": "r10c17",
@@ -5741,7 +6155,9 @@
       "elevation_m": 1445.4,
       "central_canyon_index": 0.0591,
       "exposure_weight": 0.5174,
-      "dist_from_cp_m": 986.1
+      "dist_from_cp_m": 986.1,
+      "s2_ndvi": 0.529,
+      "summer_lst_c": 13.25
     },
     {
       "id": "r10c18",
@@ -5767,7 +6183,9 @@
       "elevation_m": 1448.0,
       "central_canyon_index": 0.0374,
       "exposure_weight": 0.519,
-      "dist_from_cp_m": 1117.1
+      "dist_from_cp_m": 1117.1,
+      "s2_ndvi": 0.571,
+      "summer_lst_c": 13.59
     },
     {
       "id": "r10c19",
@@ -5793,7 +6211,9 @@
       "elevation_m": 1450.5,
       "central_canyon_index": 0.0147,
       "exposure_weight": 0.493,
-      "dist_from_cp_m": 1248.0
+      "dist_from_cp_m": 1248.0,
+      "s2_ndvi": 0.701,
+      "summer_lst_c": 13.01
     },
     {
       "id": "r11c00",
@@ -5819,7 +6239,9 @@
       "elevation_m": 1482.7,
       "central_canyon_index": 0.0132,
       "exposure_weight": 0.4988,
-      "dist_from_cp_m": 1261.8
+      "dist_from_cp_m": 1261.8,
+      "s2_ndvi": 0.172,
+      "summer_lst_c": 15.07
     },
     {
       "id": "r11c01",
@@ -5845,7 +6267,9 @@
       "elevation_m": 1474.0,
       "central_canyon_index": 0.0338,
       "exposure_weight": 0.5147,
-      "dist_from_cp_m": 1132.4
+      "dist_from_cp_m": 1132.4,
+      "s2_ndvi": 0.266,
+      "summer_lst_c": 14.13
     },
     {
       "id": "r11c02",
@@ -5871,7 +6295,9 @@
       "elevation_m": 1465.3,
       "central_canyon_index": 0.0746,
       "exposure_weight": 0.546,
-      "dist_from_cp_m": 1003.4
+      "dist_from_cp_m": 1003.4,
+      "s2_ndvi": 0.224,
+      "summer_lst_c": 15.48
     },
     {
       "id": "r11c03",
@@ -5897,7 +6323,9 @@
       "elevation_m": 1470.8,
       "central_canyon_index": 0.1422,
       "exposure_weight": 0.5615,
-      "dist_from_cp_m": 875.2
+      "dist_from_cp_m": 875.2,
+      "s2_ndvi": 0.122,
+      "summer_lst_c": 18.19
     },
     {
       "id": "r11c04",
@@ -5923,7 +6351,9 @@
       "elevation_m": 1478.2,
       "central_canyon_index": 0.2342,
       "exposure_weight": 0.5832,
-      "dist_from_cp_m": 747.9
+      "dist_from_cp_m": 747.9,
+      "s2_ndvi": 0.122,
+      "summer_lst_c": 17.52
     },
     {
       "id": "r11c05",
@@ -5949,7 +6379,9 @@
       "elevation_m": 1478.9,
       "central_canyon_index": 0.3348,
       "exposure_weight": 0.6302,
-      "dist_from_cp_m": 622.3
+      "dist_from_cp_m": 622.3,
+      "s2_ndvi": 0.113,
+      "summer_lst_c": 17.39
     },
     {
       "id": "r11c06",
@@ -5975,7 +6407,9 @@
       "elevation_m": 1477.7,
       "central_canyon_index": 0.4135,
       "exposure_weight": 0.6392,
-      "dist_from_cp_m": 499.6
+      "dist_from_cp_m": 499.6,
+      "s2_ndvi": 0.144,
+      "summer_lst_c": 17.47
     },
     {
       "id": "r11c07",
@@ -6001,7 +6435,9 @@
       "elevation_m": 1471.6,
       "central_canyon_index": 0.4609,
       "exposure_weight": 0.6858,
-      "dist_from_cp_m": 382.5
+      "dist_from_cp_m": 382.5,
+      "s2_ndvi": 0.157,
+      "summer_lst_c": 14.45
     },
     {
       "id": "r11c08",
@@ -6027,7 +6463,9 @@
       "elevation_m": 1463.0,
       "central_canyon_index": 0.5062,
       "exposure_weight": 0.6872,
-      "dist_from_cp_m": 278.3
+      "dist_from_cp_m": 278.3,
+      "s2_ndvi": 0.159,
+      "summer_lst_c": 10.27
     },
     {
       "id": "r11c09",
@@ -6053,7 +6491,8 @@
       "elevation_m": 1459.7,
       "central_canyon_index": 0.4395,
       "exposure_weight": 0.7329,
-      "dist_from_cp_m": 207.5
+      "dist_from_cp_m": 207.5,
+      "s2_ndvi": 0.135
     },
     {
       "id": "r11c10",
@@ -6079,7 +6518,8 @@
       "elevation_m": 1460.5,
       "central_canyon_index": 0.5311,
       "exposure_weight": 0.748,
-      "dist_from_cp_m": 207.5
+      "dist_from_cp_m": 207.5,
+      "s2_ndvi": 0.16
     },
     {
       "id": "r11c11",
@@ -6105,7 +6545,9 @@
       "elevation_m": 1459.1,
       "central_canyon_index": 0.4372,
       "exposure_weight": 0.7046,
-      "dist_from_cp_m": 278.3
+      "dist_from_cp_m": 278.3,
+      "s2_ndvi": 0.299,
+      "summer_lst_c": 10.05
     },
     {
       "id": "r11c12",
@@ -6131,7 +6573,8 @@
       "elevation_m": 1454.8,
       "central_canyon_index": 0.449,
       "exposure_weight": 0.6813,
-      "dist_from_cp_m": 382.5
+      "dist_from_cp_m": 382.5,
+      "s2_ndvi": 0.376
     },
     {
       "id": "r11c13",
@@ -6157,7 +6600,8 @@
       "elevation_m": 1451.5,
       "central_canyon_index": 0.4168,
       "exposure_weight": 0.6431,
-      "dist_from_cp_m": 499.6
+      "dist_from_cp_m": 499.6,
+      "s2_ndvi": 0.32
     },
     {
       "id": "r11c14",
@@ -6183,7 +6627,8 @@
       "elevation_m": 1449.8,
       "central_canyon_index": 0.3377,
       "exposure_weight": 0.6039,
-      "dist_from_cp_m": 622.3
+      "dist_from_cp_m": 622.3,
+      "s2_ndvi": 0.391
     },
     {
       "id": "r11c15",
@@ -6209,7 +6654,8 @@
       "elevation_m": 1447.1,
       "central_canyon_index": 0.1687,
       "exposure_weight": 0.5683,
-      "dist_from_cp_m": 747.9
+      "dist_from_cp_m": 747.9,
+      "s2_ndvi": 0.476
     },
     {
       "id": "r11c16",
@@ -6235,7 +6681,8 @@
       "elevation_m": 1440.5,
       "central_canyon_index": 0.1422,
       "exposure_weight": 0.5436,
-      "dist_from_cp_m": 875.2
+      "dist_from_cp_m": 875.2,
+      "s2_ndvi": 0.67
     },
     {
       "id": "r11c17",
@@ -6261,7 +6708,9 @@
       "elevation_m": 1434.3,
       "central_canyon_index": 0.0329,
       "exposure_weight": 0.5366,
-      "dist_from_cp_m": 1003.4
+      "dist_from_cp_m": 1003.4,
+      "s2_ndvi": 0.407,
+      "summer_lst_c": 10.97
     },
     {
       "id": "r11c18",
@@ -6287,7 +6736,9 @@
       "elevation_m": 1431.5,
       "central_canyon_index": 0.0338,
       "exposure_weight": 0.5179,
-      "dist_from_cp_m": 1132.4
+      "dist_from_cp_m": 1132.4,
+      "s2_ndvi": 0.361,
+      "summer_lst_c": 12.5
     },
     {
       "id": "r11c19",
@@ -6313,7 +6764,9 @@
       "elevation_m": 1428.7,
       "central_canyon_index": 0.0132,
       "exposure_weight": 0.5147,
-      "dist_from_cp_m": 1261.8
+      "dist_from_cp_m": 1261.8,
+      "s2_ndvi": 0.386,
+      "summer_lst_c": 14.09
     },
     {
       "id": "r12c00",
@@ -6339,7 +6792,9 @@
       "elevation_m": 1461.9,
       "central_canyon_index": 0.0106,
       "exposure_weight": 0.4866,
-      "dist_from_cp_m": 1288.7
+      "dist_from_cp_m": 1288.7,
+      "s2_ndvi": 0.197,
+      "summer_lst_c": 15.04
     },
     {
       "id": "r12c01",
@@ -6365,7 +6820,9 @@
       "elevation_m": 1461.2,
       "central_canyon_index": 0.0275,
       "exposure_weight": 0.5086,
-      "dist_from_cp_m": 1162.4
+      "dist_from_cp_m": 1162.4,
+      "s2_ndvi": 0.197,
+      "summer_lst_c": 14.61
     },
     {
       "id": "r12c02",
@@ -6391,7 +6848,9 @@
       "elevation_m": 1460.6,
       "central_canyon_index": 0.1524,
       "exposure_weight": 0.5465,
-      "dist_from_cp_m": 1037.2
+      "dist_from_cp_m": 1037.2,
+      "s2_ndvi": 0.138,
+      "summer_lst_c": 14.3
     },
     {
       "id": "r12c03",
@@ -6417,7 +6876,9 @@
       "elevation_m": 1464.6,
       "central_canyon_index": 0.119,
       "exposure_weight": 0.5588,
-      "dist_from_cp_m": 913.7
+      "dist_from_cp_m": 913.7,
+      "s2_ndvi": 0.104,
+      "summer_lst_c": 16.89
     },
     {
       "id": "r12c04",
@@ -6443,7 +6904,9 @@
       "elevation_m": 1469.3,
       "central_canyon_index": 0.1997,
       "exposure_weight": 0.5693,
-      "dist_from_cp_m": 792.6
+      "dist_from_cp_m": 792.6,
+      "s2_ndvi": 0.252,
+      "summer_lst_c": 18.26
     },
     {
       "id": "r12c05",
@@ -6469,7 +6932,9 @@
       "elevation_m": 1470.6,
       "central_canyon_index": 0.336,
       "exposure_weight": 0.6066,
-      "dist_from_cp_m": 675.4
+      "dist_from_cp_m": 675.4,
+      "s2_ndvi": 0.204,
+      "summer_lst_c": 17.47
     },
     {
       "id": "r12c06",
@@ -6495,7 +6960,9 @@
       "elevation_m": 1471.0,
       "central_canyon_index": 0.4432,
       "exposure_weight": 0.6487,
-      "dist_from_cp_m": 564.3
+      "dist_from_cp_m": 564.3,
+      "s2_ndvi": 0.111,
+      "summer_lst_c": 16.77
     },
     {
       "id": "r12c07",
@@ -6521,7 +6988,9 @@
       "elevation_m": 1464.7,
       "central_canyon_index": 0.4807,
       "exposure_weight": 0.656,
-      "dist_from_cp_m": 463.9
+      "dist_from_cp_m": 463.9,
+      "s2_ndvi": 0.211,
+      "summer_lst_c": 15.3
     },
     {
       "id": "r12c08",
@@ -6547,7 +7016,9 @@
       "elevation_m": 1455.0,
       "central_canyon_index": 0.4641,
       "exposure_weight": 0.6806,
-      "dist_from_cp_m": 382.5
+      "dist_from_cp_m": 382.5,
+      "s2_ndvi": 0.349,
+      "summer_lst_c": 11.13
     },
     {
       "id": "r12c09",
@@ -6573,7 +7044,8 @@
       "elevation_m": 1451.0,
       "central_canyon_index": 0.4885,
       "exposure_weight": 0.7017,
-      "dist_from_cp_m": 334.5
+      "dist_from_cp_m": 334.5,
+      "s2_ndvi": 0.243
     },
     {
       "id": "r12c10",
@@ -6599,7 +7071,8 @@
       "elevation_m": 1451.7,
       "central_canyon_index": 0.4544,
       "exposure_weight": 0.6977,
-      "dist_from_cp_m": 334.5
+      "dist_from_cp_m": 334.5,
+      "s2_ndvi": 0.186
     },
     {
       "id": "r12c11",
@@ -6625,7 +7098,8 @@
       "elevation_m": 1450.1,
       "central_canyon_index": 0.449,
       "exposure_weight": 0.6847,
-      "dist_from_cp_m": 382.5
+      "dist_from_cp_m": 382.5,
+      "s2_ndvi": 0.259
     },
     {
       "id": "r12c12",
@@ -6651,7 +7125,8 @@
       "elevation_m": 1445.8,
       "central_canyon_index": 0.4294,
       "exposure_weight": 0.6467,
-      "dist_from_cp_m": 463.9
+      "dist_from_cp_m": 463.9,
+      "s2_ndvi": 0.397
     },
     {
       "id": "r12c13",
@@ -6677,7 +7152,8 @@
       "elevation_m": 1442.3,
       "central_canyon_index": 0.3754,
       "exposure_weight": 0.6404,
-      "dist_from_cp_m": 564.3
+      "dist_from_cp_m": 564.3,
+      "s2_ndvi": 0.241
     },
     {
       "id": "r12c14",
@@ -6703,7 +7179,8 @@
       "elevation_m": 1440.2,
       "central_canyon_index": 0.3295,
       "exposure_weight": 0.6089,
-      "dist_from_cp_m": 675.4
+      "dist_from_cp_m": 675.4,
+      "s2_ndvi": 0.315
     },
     {
       "id": "r12c15",
@@ -6729,7 +7206,8 @@
       "elevation_m": 1437.4,
       "central_canyon_index": 0.1997,
       "exposure_weight": 0.5831,
-      "dist_from_cp_m": 792.6
+      "dist_from_cp_m": 792.6,
+      "s2_ndvi": 0.339
     },
     {
       "id": "r12c16",
@@ -6755,7 +7233,8 @@
       "elevation_m": 1431.9,
       "central_canyon_index": 0.1554,
       "exposure_weight": 0.5412,
-      "dist_from_cp_m": 913.7
+      "dist_from_cp_m": 913.7,
+      "s2_ndvi": 0.488
     },
     {
       "id": "r12c17",
@@ -6781,7 +7260,9 @@
       "elevation_m": 1427.0,
       "central_canyon_index": 0.0271,
       "exposure_weight": 0.5223,
-      "dist_from_cp_m": 1037.2
+      "dist_from_cp_m": 1037.2,
+      "s2_ndvi": 0.462,
+      "summer_lst_c": 10.42
     },
     {
       "id": "r12c18",
@@ -6807,7 +7288,9 @@
       "elevation_m": 1426.4,
       "central_canyon_index": 0.0442,
       "exposure_weight": 0.5146,
-      "dist_from_cp_m": 1162.4
+      "dist_from_cp_m": 1162.4,
+      "s2_ndvi": 0.206,
+      "summer_lst_c": 11.57
     },
     {
       "id": "r12c19",
@@ -6833,7 +7316,9 @@
       "elevation_m": 1425.9,
       "central_canyon_index": 0.0092,
       "exposure_weight": 0.4795,
-      "dist_from_cp_m": 1288.7
+      "dist_from_cp_m": 1288.7,
+      "s2_ndvi": 0.193,
+      "summer_lst_c": 11.32
     },
     {
       "id": "r13c00",
@@ -6859,7 +7344,9 @@
       "elevation_m": 1448.6,
       "central_canyon_index": 0.0077,
       "exposure_weight": 0.483,
-      "dist_from_cp_m": 1328.2
+      "dist_from_cp_m": 1328.2,
+      "s2_ndvi": 0.174,
+      "summer_lst_c": 15.69
     },
     {
       "id": "r13c01",
@@ -6885,7 +7372,9 @@
       "elevation_m": 1452.8,
       "central_canyon_index": 0.0201,
       "exposure_weight": 0.5105,
-      "dist_from_cp_m": 1206.0
+      "dist_from_cp_m": 1206.0,
+      "s2_ndvi": 0.201,
+      "summer_lst_c": 15.64
     },
     {
       "id": "r13c02",
@@ -6911,7 +7400,9 @@
       "elevation_m": 1457.1,
       "central_canyon_index": 0.0457,
       "exposure_weight": 0.5427,
-      "dist_from_cp_m": 1085.8
+      "dist_from_cp_m": 1085.8,
+      "s2_ndvi": 0.151,
+      "summer_lst_c": 14.84
     },
     {
       "id": "r13c03",
@@ -6937,7 +7428,9 @@
       "elevation_m": 1459.9,
       "central_canyon_index": 0.0902,
       "exposure_weight": 0.5221,
-      "dist_from_cp_m": 968.5
+      "dist_from_cp_m": 968.5,
+      "s2_ndvi": 0.16,
+      "summer_lst_c": 16.15
     },
     {
       "id": "r13c04",
@@ -6963,7 +7456,9 @@
       "elevation_m": 1462.6,
       "central_canyon_index": 0.1552,
       "exposure_weight": 0.5604,
-      "dist_from_cp_m": 855.3
+      "dist_from_cp_m": 855.3,
+      "s2_ndvi": 0.397,
+      "summer_lst_c": 18.2
     },
     {
       "id": "r13c05",
@@ -6989,7 +7484,9 @@
       "elevation_m": 1464.5,
       "central_canyon_index": 0.2342,
       "exposure_weight": 0.5839,
-      "dist_from_cp_m": 747.9
+      "dist_from_cp_m": 747.9,
+      "s2_ndvi": 0.272,
+      "summer_lst_c": 17.67
     },
     {
       "id": "r13c06",
@@ -7015,7 +7512,9 @@
       "elevation_m": 1466.1,
       "central_canyon_index": 0.363,
       "exposure_weight": 0.6181,
-      "dist_from_cp_m": 649.4
+      "dist_from_cp_m": 649.4,
+      "s2_ndvi": 0.147,
+      "summer_lst_c": 16.84
     },
     {
       "id": "r13c07",
@@ -7041,7 +7540,9 @@
       "elevation_m": 1460.0,
       "central_canyon_index": 0.3915,
       "exposure_weight": 0.6316,
-      "dist_from_cp_m": 564.3
+      "dist_from_cp_m": 564.3,
+      "s2_ndvi": 0.227,
+      "summer_lst_c": 15.76
     },
     {
       "id": "r13c08",
@@ -7067,7 +7568,9 @@
       "elevation_m": 1449.9,
       "central_canyon_index": 0.4135,
       "exposure_weight": 0.6492,
-      "dist_from_cp_m": 499.6
+      "dist_from_cp_m": 499.6,
+      "s2_ndvi": 0.379,
+      "summer_lst_c": 11.73
     },
     {
       "id": "r13c09",
@@ -7093,7 +7596,8 @@
       "elevation_m": 1445.2,
       "central_canyon_index": 0.4294,
       "exposure_weight": 0.6454,
-      "dist_from_cp_m": 463.9
+      "dist_from_cp_m": 463.9,
+      "s2_ndvi": 0.359
     },
     {
       "id": "r13c10",
@@ -7119,7 +7623,8 @@
       "elevation_m": 1444.7,
       "central_canyon_index": 0.4519,
       "exposure_weight": 0.651,
-      "dist_from_cp_m": 463.9
+      "dist_from_cp_m": 463.9,
+      "s2_ndvi": 0.251
     },
     {
       "id": "r13c11",
@@ -7145,7 +7650,8 @@
       "elevation_m": 1442.4,
       "central_canyon_index": 0.4135,
       "exposure_weight": 0.6205,
-      "dist_from_cp_m": 499.6
+      "dist_from_cp_m": 499.6,
+      "s2_ndvi": 0.29
     },
     {
       "id": "r13c12",
@@ -7171,7 +7677,8 @@
       "elevation_m": 1437.7,
       "central_canyon_index": 0.3754,
       "exposure_weight": 0.6374,
-      "dist_from_cp_m": 564.3
+      "dist_from_cp_m": 564.3,
+      "s2_ndvi": 0.248
     },
     {
       "id": "r13c13",
@@ -7197,7 +7704,8 @@
       "elevation_m": 1434.0,
       "central_canyon_index": 0.3326,
       "exposure_weight": 0.6052,
-      "dist_from_cp_m": 649.4
+      "dist_from_cp_m": 649.4,
+      "s2_ndvi": 0.384
     },
     {
       "id": "r13c14",
@@ -7223,7 +7731,8 @@
       "elevation_m": 1432.0,
       "central_canyon_index": 0.1876,
       "exposure_weight": 0.5804,
-      "dist_from_cp_m": 747.9
+      "dist_from_cp_m": 747.9,
+      "s2_ndvi": 0.36
     },
     {
       "id": "r13c15",
@@ -7249,7 +7758,8 @@
       "elevation_m": 1429.7,
       "central_canyon_index": 0.1118,
       "exposure_weight": 0.5575,
-      "dist_from_cp_m": 855.3
+      "dist_from_cp_m": 855.3,
+      "s2_ndvi": 0.4
     },
     {
       "id": "r13c16",
@@ -7275,7 +7785,8 @@
       "elevation_m": 1426.6,
       "central_canyon_index": 0.0848,
       "exposure_weight": 0.5299,
-      "dist_from_cp_m": 968.5
+      "dist_from_cp_m": 968.5,
+      "s2_ndvi": 0.281
     },
     {
       "id": "r13c17",
@@ -7301,7 +7812,8 @@
       "elevation_m": 1423.9,
       "central_canyon_index": 0.0339,
       "exposure_weight": 0.4977,
-      "dist_from_cp_m": 1085.8
+      "dist_from_cp_m": 1085.8,
+      "s2_ndvi": 0.416
     },
     {
       "id": "r13c18",
@@ -7327,7 +7839,9 @@
       "elevation_m": 1425.1,
       "central_canyon_index": 0.0149,
       "exposure_weight": 0.4804,
-      "dist_from_cp_m": 1206.0
+      "dist_from_cp_m": 1206.0,
+      "s2_ndvi": 0.468,
+      "summer_lst_c": 11.9
     },
     {
       "id": "r13c19",
@@ -7353,7 +7867,8 @@
       "elevation_m": 1426.4,
       "central_canyon_index": 0.0379,
       "exposure_weight": 0.4753,
-      "dist_from_cp_m": 1328.2
+      "dist_from_cp_m": 1328.2,
+      "s2_ndvi": 0.161
     },
     {
       "id": "r14c00",
@@ -7379,7 +7894,9 @@
       "elevation_m": 1450.5,
       "central_canyon_index": 0.005,
       "exposure_weight": 0.4757,
-      "dist_from_cp_m": 1379.1
+      "dist_from_cp_m": 1379.1,
+      "s2_ndvi": 0.171,
+      "summer_lst_c": 16.49
     },
     {
       "id": "r14c01",
@@ -7405,7 +7922,9 @@
       "elevation_m": 1453.2,
       "central_canyon_index": 0.0132,
       "exposure_weight": 0.498,
-      "dist_from_cp_m": 1261.8
+      "dist_from_cp_m": 1261.8,
+      "s2_ndvi": 0.159,
+      "summer_lst_c": 16.22
     },
     {
       "id": "r14c02",
@@ -7431,7 +7950,9 @@
       "elevation_m": 1455.8,
       "central_canyon_index": 0.0305,
       "exposure_weight": 0.5067,
-      "dist_from_cp_m": 1147.5
+      "dist_from_cp_m": 1147.5,
+      "s2_ndvi": 0.196,
+      "summer_lst_c": 15.67
     },
     {
       "id": "r14c03",
@@ -7457,7 +7978,9 @@
       "elevation_m": 1458.1,
       "central_canyon_index": 0.0615,
       "exposure_weight": 0.5197,
-      "dist_from_cp_m": 1037.2
+      "dist_from_cp_m": 1037.2,
+      "s2_ndvi": 0.243,
+      "summer_lst_c": 16.78
     },
     {
       "id": "r14c04",
@@ -7483,7 +8006,9 @@
       "elevation_m": 1460.3,
       "central_canyon_index": 0.1761,
       "exposure_weight": 0.5391,
-      "dist_from_cp_m": 932.3
+      "dist_from_cp_m": 932.3,
+      "s2_ndvi": 0.305,
+      "summer_lst_c": 17.45
     },
     {
       "id": "r14c05",
@@ -7509,7 +8034,9 @@
       "elevation_m": 1462.6,
       "central_canyon_index": 0.2253,
       "exposure_weight": 0.5604,
-      "dist_from_cp_m": 834.9
+      "dist_from_cp_m": 834.9,
+      "s2_ndvi": 0.272,
+      "summer_lst_c": 16.25
     },
     {
       "id": "r14c06",
@@ -7535,7 +8062,9 @@
       "elevation_m": 1465.0,
       "central_canyon_index": 0.2661,
       "exposure_weight": 0.5814,
-      "dist_from_cp_m": 748.0
+      "dist_from_cp_m": 748.0,
+      "s2_ndvi": 0.162,
+      "summer_lst_c": 14.35
     },
     {
       "id": "r14c07",
@@ -7561,7 +8090,9 @@
       "elevation_m": 1459.8,
       "central_canyon_index": 0.4065,
       "exposure_weight": 0.607,
-      "dist_from_cp_m": 675.4
+      "dist_from_cp_m": 675.4,
+      "s2_ndvi": 0.16,
+      "summer_lst_c": 12.97
     },
     {
       "id": "r14c08",
@@ -7587,7 +8118,8 @@
       "elevation_m": 1450.9,
       "central_canyon_index": 0.3588,
       "exposure_weight": 0.618,
-      "dist_from_cp_m": 622.4
+      "dist_from_cp_m": 622.4,
+      "s2_ndvi": 0.182
     },
     {
       "id": "r14c09",
@@ -7613,7 +8145,8 @@
       "elevation_m": 1445.0,
       "central_canyon_index": 0.3649,
       "exposure_weight": 0.6296,
-      "dist_from_cp_m": 594.1
+      "dist_from_cp_m": 594.1,
+      "s2_ndvi": 0.316
     },
     {
       "id": "r14c10",
@@ -7639,7 +8172,8 @@
       "elevation_m": 1441.6,
       "central_canyon_index": 0.3548,
       "exposure_weight": 0.6223,
-      "dist_from_cp_m": 594.1
+      "dist_from_cp_m": 594.1,
+      "s2_ndvi": 0.308
     },
     {
       "id": "r14c11",
@@ -7665,7 +8199,9 @@
       "elevation_m": 1437.1,
       "central_canyon_index": 0.3338,
       "exposure_weight": 0.607,
-      "dist_from_cp_m": 622.4
+      "dist_from_cp_m": 622.4,
+      "s2_ndvi": 0.298,
+      "summer_lst_c": 10.21
     },
     {
       "id": "r14c12",
@@ -7691,7 +8227,8 @@
       "elevation_m": 1431.4,
       "central_canyon_index": 0.3054,
       "exposure_weight": 0.5936,
-      "dist_from_cp_m": 675.4
+      "dist_from_cp_m": 675.4,
+      "s2_ndvi": 0.205
     },
     {
       "id": "r14c13",
@@ -7717,7 +8254,8 @@
       "elevation_m": 1427.2,
       "central_canyon_index": 0.3139,
       "exposure_weight": 0.5874,
-      "dist_from_cp_m": 748.0
+      "dist_from_cp_m": 748.0,
+      "s2_ndvi": 0.138
     },
     {
       "id": "r14c14",
@@ -7743,7 +8281,8 @@
       "elevation_m": 1426.4,
       "central_canyon_index": 0.1712,
       "exposure_weight": 0.5545,
-      "dist_from_cp_m": 834.9
+      "dist_from_cp_m": 834.9,
+      "s2_ndvi": 0.195
     },
     {
       "id": "r14c15",
@@ -7769,7 +8308,8 @@
       "elevation_m": 1426.0,
       "central_canyon_index": 0.0916,
       "exposure_weight": 0.5258,
-      "dist_from_cp_m": 932.3
+      "dist_from_cp_m": 932.3,
+      "s2_ndvi": 0.194
     },
     {
       "id": "r14c16",
@@ -7795,7 +8335,8 @@
       "elevation_m": 1427.6,
       "central_canyon_index": 0.0431,
       "exposure_weight": 0.501,
-      "dist_from_cp_m": 1037.2
+      "dist_from_cp_m": 1037.2,
+      "s2_ndvi": 0.255
     },
     {
       "id": "r14c17",
@@ -7821,7 +8362,8 @@
       "elevation_m": 1429.2,
       "central_canyon_index": 0.0209,
       "exposure_weight": 0.4971,
-      "dist_from_cp_m": 1147.5
+      "dist_from_cp_m": 1147.5,
+      "s2_ndvi": 0.313
     },
     {
       "id": "r14c18",
@@ -7847,7 +8389,8 @@
       "elevation_m": 1431.3,
       "central_canyon_index": 0.0128,
       "exposure_weight": 0.4893,
-      "dist_from_cp_m": 1261.8
+      "dist_from_cp_m": 1261.8,
+      "s2_ndvi": 0.177
     },
     {
       "id": "r14c19",
@@ -7873,7 +8416,8 @@
       "elevation_m": 1433.5,
       "central_canyon_index": 0.0255,
       "exposure_weight": 0.4745,
-      "dist_from_cp_m": 1379.1
+      "dist_from_cp_m": 1379.1,
+      "s2_ndvi": 0.287
     },
     {
       "id": "r15c00",
@@ -7899,7 +8443,9 @@
       "elevation_m": 1451.4,
       "central_canyon_index": 0.0028,
       "exposure_weight": 0.4796,
-      "dist_from_cp_m": 1440.1
+      "dist_from_cp_m": 1440.1,
+      "s2_ndvi": 0.184,
+      "summer_lst_c": 16.38
     },
     {
       "id": "r15c01",
@@ -7925,7 +8471,9 @@
       "elevation_m": 1452.0,
       "central_canyon_index": 0.1905,
       "exposure_weight": 0.5086,
-      "dist_from_cp_m": 1328.2
+      "dist_from_cp_m": 1328.2,
+      "s2_ndvi": 0.152,
+      "summer_lst_c": 16.36
     },
     {
       "id": "r15c02",
@@ -7951,7 +8499,9 @@
       "elevation_m": 1452.7,
       "central_canyon_index": 0.0181,
       "exposure_weight": 0.4998,
-      "dist_from_cp_m": 1220.2
+      "dist_from_cp_m": 1220.2,
+      "s2_ndvi": 0.147,
+      "summer_lst_c": 15.48
     },
     {
       "id": "r15c03",
@@ -7977,7 +8527,9 @@
       "elevation_m": 1455.5,
       "central_canyon_index": 0.0751,
       "exposure_weight": 0.5047,
-      "dist_from_cp_m": 1117.1
+      "dist_from_cp_m": 1117.1,
+      "s2_ndvi": 0.177,
+      "summer_lst_c": 14.67
     },
     {
       "id": "r15c04",
@@ -8003,7 +8555,9 @@
       "elevation_m": 1458.6,
       "central_canyon_index": 0.0978,
       "exposure_weight": 0.5262,
-      "dist_from_cp_m": 1020.5
+      "dist_from_cp_m": 1020.5,
+      "s2_ndvi": 0.258,
+      "summer_lst_c": 15.15
     },
     {
       "id": "r15c05",
@@ -8029,7 +8583,9 @@
       "elevation_m": 1460.5,
       "central_canyon_index": 0.1544,
       "exposure_weight": 0.5464,
-      "dist_from_cp_m": 932.4
+      "dist_from_cp_m": 932.4,
+      "s2_ndvi": 0.176,
+      "summer_lst_c": 14.98
     },
     {
       "id": "r15c06",
@@ -8055,7 +8611,9 @@
       "elevation_m": 1462.1,
       "central_canyon_index": 0.166,
       "exposure_weight": 0.5616,
-      "dist_from_cp_m": 855.3
+      "dist_from_cp_m": 855.3,
+      "s2_ndvi": 0.148,
+      "summer_lst_c": 13.33
     },
     {
       "id": "r15c07",
@@ -8081,7 +8639,9 @@
       "elevation_m": 1457.4,
       "central_canyon_index": 0.2293,
       "exposure_weight": 0.5649,
-      "dist_from_cp_m": 792.7
+      "dist_from_cp_m": 792.7,
+      "s2_ndvi": 0.166,
+      "summer_lst_c": 10.84
     },
     {
       "id": "r15c08",
@@ -8107,7 +8667,8 @@
       "elevation_m": 1449.6,
       "central_canyon_index": 0.301,
       "exposure_weight": 0.5786,
-      "dist_from_cp_m": 748.0
+      "dist_from_cp_m": 748.0,
+      "s2_ndvi": 0.17
     },
     {
       "id": "r15c09",
@@ -8133,7 +8694,8 @@
       "elevation_m": 1443.9,
       "central_canyon_index": 0.2527,
       "exposure_weight": 0.582,
-      "dist_from_cp_m": 724.6
+      "dist_from_cp_m": 724.6,
+      "s2_ndvi": 0.492
     },
     {
       "id": "r15c10",
@@ -8159,7 +8721,8 @@
       "elevation_m": 1440.0,
       "central_canyon_index": 0.257,
       "exposure_weight": 0.5797,
-      "dist_from_cp_m": 724.6
+      "dist_from_cp_m": 724.6,
+      "s2_ndvi": 0.421
     },
     {
       "id": "r15c11",
@@ -8185,7 +8748,9 @@
       "elevation_m": 1434.7,
       "central_canyon_index": 0.3146,
       "exposure_weight": 0.5793,
-      "dist_from_cp_m": 748.0
+      "dist_from_cp_m": 748.0,
+      "s2_ndvi": 0.385,
+      "summer_lst_c": 10.16
     },
     {
       "id": "r15c12",
@@ -8211,7 +8776,8 @@
       "elevation_m": 1427.8,
       "central_canyon_index": 0.2153,
       "exposure_weight": 0.5808,
-      "dist_from_cp_m": 792.7
+      "dist_from_cp_m": 792.7,
+      "s2_ndvi": 0.247
     },
     {
       "id": "r15c13",
@@ -8237,7 +8803,8 @@
       "elevation_m": 1423.1,
       "central_canyon_index": 0.2468,
       "exposure_weight": 0.5371,
-      "dist_from_cp_m": 855.3
+      "dist_from_cp_m": 855.3,
+      "s2_ndvi": 0.357
     },
     {
       "id": "r15c14",
@@ -8263,7 +8830,8 @@
       "elevation_m": 1423.1,
       "central_canyon_index": 0.1309,
       "exposure_weight": 0.5425,
-      "dist_from_cp_m": 932.4
+      "dist_from_cp_m": 932.4,
+      "s2_ndvi": 0.327
     },
     {
       "id": "r15c15",
@@ -8289,7 +8857,8 @@
       "elevation_m": 1424.1,
       "central_canyon_index": 0.1167,
       "exposure_weight": 0.53,
-      "dist_from_cp_m": 1020.5
+      "dist_from_cp_m": 1020.5,
+      "s2_ndvi": 0.232
     },
     {
       "id": "r15c16",
@@ -8315,7 +8884,8 @@
       "elevation_m": 1429.1,
       "central_canyon_index": 0.0315,
       "exposure_weight": 0.5115,
-      "dist_from_cp_m": 1117.1
+      "dist_from_cp_m": 1117.1,
+      "s2_ndvi": 0.479
     },
     {
       "id": "r15c17",
@@ -8341,7 +8911,8 @@
       "elevation_m": 1433.8,
       "central_canyon_index": 0.0262,
       "exposure_weight": 0.5009,
-      "dist_from_cp_m": 1220.2
+      "dist_from_cp_m": 1220.2,
+      "s2_ndvi": 0.402
     },
     {
       "id": "r15c18",
@@ -8367,7 +8938,8 @@
       "elevation_m": 1437.0,
       "central_canyon_index": 0.0149,
       "exposure_weight": 0.4875,
-      "dist_from_cp_m": 1328.2
+      "dist_from_cp_m": 1328.2,
+      "s2_ndvi": 0.259
     },
     {
       "id": "r15c19",
@@ -8393,7 +8965,8 @@
       "elevation_m": 1440.2,
       "central_canyon_index": 0.0028,
       "exposure_weight": 0.4782,
-      "dist_from_cp_m": 1440.1
+      "dist_from_cp_m": 1440.1,
+      "s2_ndvi": 0.22
     },
     {
       "id": "r16c00",
@@ -8419,7 +8992,9 @@
       "elevation_m": 1448.5,
       "central_canyon_index": 0.0014,
       "exposure_weight": 0.4739,
-      "dist_from_cp_m": 1510.2
+      "dist_from_cp_m": 1510.2,
+      "s2_ndvi": 0.257,
+      "summer_lst_c": 15.69
     },
     {
       "id": "r16c01",
@@ -8445,7 +9020,9 @@
       "elevation_m": 1445.8,
       "central_canyon_index": 0.004,
       "exposure_weight": 0.4933,
-      "dist_from_cp_m": 1403.9
+      "dist_from_cp_m": 1403.9,
+      "s2_ndvi": 0.349,
+      "summer_lst_c": 15.13
     },
     {
       "id": "r16c02",
@@ -8471,7 +9048,9 @@
       "elevation_m": 1443.1,
       "central_canyon_index": 0.0508,
       "exposure_weight": 0.5017,
-      "dist_from_cp_m": 1302.1
+      "dist_from_cp_m": 1302.1,
+      "s2_ndvi": 0.18,
+      "summer_lst_c": 14.09
     },
     {
       "id": "r16c03",
@@ -8497,7 +9076,9 @@
       "elevation_m": 1450.4,
       "central_canyon_index": 0.1065,
       "exposure_weight": 0.5046,
-      "dist_from_cp_m": 1206.0
+      "dist_from_cp_m": 1206.0,
+      "s2_ndvi": 0.152,
+      "summer_lst_c": 13.76
     },
     {
       "id": "r16c04",
@@ -8523,7 +9104,9 @@
       "elevation_m": 1458.9,
       "central_canyon_index": 0.1234,
       "exposure_weight": 0.5215,
-      "dist_from_cp_m": 1117.1
+      "dist_from_cp_m": 1117.1,
+      "s2_ndvi": 0.138,
+      "summer_lst_c": 14.26
     },
     {
       "id": "r16c05",
@@ -8549,7 +9132,9 @@
       "elevation_m": 1457.4,
       "central_canyon_index": 0.0795,
       "exposure_weight": 0.5167,
-      "dist_from_cp_m": 1037.2
+      "dist_from_cp_m": 1037.2,
+      "s2_ndvi": 0.166,
+      "summer_lst_c": 13.0
     },
     {
       "id": "r16c06",
@@ -8575,7 +9160,9 @@
       "elevation_m": 1453.1,
       "central_canyon_index": 0.0902,
       "exposure_weight": 0.5315,
-      "dist_from_cp_m": 968.6
+      "dist_from_cp_m": 968.6,
+      "s2_ndvi": 0.23,
+      "summer_lst_c": 11.55
     },
     {
       "id": "r16c07",
@@ -8601,7 +9188,8 @@
       "elevation_m": 1447.2,
       "central_canyon_index": 0.1462,
       "exposure_weight": 0.5424,
-      "dist_from_cp_m": 913.8
+      "dist_from_cp_m": 913.8,
+      "s2_ndvi": 0.273
     },
     {
       "id": "r16c08",
@@ -8627,7 +9215,8 @@
       "elevation_m": 1440.5,
       "central_canyon_index": 0.1521,
       "exposure_weight": 0.5661,
-      "dist_from_cp_m": 875.3
+      "dist_from_cp_m": 875.3,
+      "s2_ndvi": 0.313
     },
     {
       "id": "r16c09",
@@ -8653,7 +9242,8 @@
       "elevation_m": 1439.8,
       "central_canyon_index": 0.1598,
       "exposure_weight": 0.5605,
-      "dist_from_cp_m": 855.4
+      "dist_from_cp_m": 855.4,
+      "s2_ndvi": 0.415
     },
     {
       "id": "r16c10",
@@ -8679,7 +9269,9 @@
       "elevation_m": 1443.7,
       "central_canyon_index": 0.2013,
       "exposure_weight": 0.554,
-      "dist_from_cp_m": 855.4
+      "dist_from_cp_m": 855.4,
+      "s2_ndvi": 0.272,
+      "summer_lst_c": 12.41
     },
     {
       "id": "r16c11",
@@ -8705,7 +9297,9 @@
       "elevation_m": 1442.2,
       "central_canyon_index": 0.2279,
       "exposure_weight": 0.5433,
-      "dist_from_cp_m": 875.3
+      "dist_from_cp_m": 875.3,
+      "s2_ndvi": 0.391,
+      "summer_lst_c": 11.45
     },
     {
       "id": "r16c12",
@@ -8731,7 +9325,9 @@
       "elevation_m": 1433.9,
       "central_canyon_index": 0.1665,
       "exposure_weight": 0.5434,
-      "dist_from_cp_m": 913.8
+      "dist_from_cp_m": 913.8,
+      "s2_ndvi": 0.411,
+      "summer_lst_c": 10.74
     },
     {
       "id": "r16c13",
@@ -8757,7 +9353,9 @@
       "elevation_m": 1428.3,
       "central_canyon_index": 0.0902,
       "exposure_weight": 0.5405,
-      "dist_from_cp_m": 968.6
+      "dist_from_cp_m": 968.6,
+      "s2_ndvi": 0.311,
+      "summer_lst_c": 12.31
     },
     {
       "id": "r16c14",
@@ -8783,7 +9381,9 @@
       "elevation_m": 1428.0,
       "central_canyon_index": 0.0938,
       "exposure_weight": 0.5311,
-      "dist_from_cp_m": 1037.2
+      "dist_from_cp_m": 1037.2,
+      "s2_ndvi": 0.473,
+      "summer_lst_c": 10.45
     },
     {
       "id": "r16c15",
@@ -8809,7 +9409,8 @@
       "elevation_m": 1428.6,
       "central_canyon_index": 0.2254,
       "exposure_weight": 0.5134,
-      "dist_from_cp_m": 1117.1
+      "dist_from_cp_m": 1117.1,
+      "s2_ndvi": 0.229
     },
     {
       "id": "r16c16",
@@ -8835,7 +9436,8 @@
       "elevation_m": 1432.1,
       "central_canyon_index": 0.017,
       "exposure_weight": 0.4901,
-      "dist_from_cp_m": 1206.0
+      "dist_from_cp_m": 1206.0,
+      "s2_ndvi": 0.419
     },
     {
       "id": "r16c17",
@@ -8861,7 +9463,9 @@
       "elevation_m": 1435.8,
       "central_canyon_index": 0.0066,
       "exposure_weight": 0.4849,
-      "dist_from_cp_m": 1302.1
+      "dist_from_cp_m": 1302.1,
+      "s2_ndvi": 0.664,
+      "summer_lst_c": 11.0
     },
     {
       "id": "r16c18",
@@ -8887,7 +9491,9 @@
       "elevation_m": 1440.6,
       "central_canyon_index": 0.0033,
       "exposure_weight": 0.478,
-      "dist_from_cp_m": 1403.9
+      "dist_from_cp_m": 1403.9,
+      "s2_ndvi": 0.436,
+      "summer_lst_c": 11.43
     },
     {
       "id": "r16c19",
@@ -8913,7 +9519,8 @@
       "elevation_m": 1445.4,
       "central_canyon_index": 0.0014,
       "exposure_weight": 0.4694,
-      "dist_from_cp_m": 1510.2
+      "dist_from_cp_m": 1510.2,
+      "s2_ndvi": 0.256
     },
     {
       "id": "r17c00",
@@ -8939,7 +9546,9 @@
       "elevation_m": 1443.2,
       "central_canyon_index": 0.0006,
       "exposure_weight": 0.4612,
-      "dist_from_cp_m": 1588.0
+      "dist_from_cp_m": 1588.0,
+      "s2_ndvi": 0.226,
+      "summer_lst_c": 15.36
     },
     {
       "id": "r17c01",
@@ -8965,7 +9574,9 @@
       "elevation_m": 1438.4,
       "central_canyon_index": 0.0018,
       "exposure_weight": 0.472,
-      "dist_from_cp_m": 1487.2
+      "dist_from_cp_m": 1487.2,
+      "s2_ndvi": 0.382,
+      "summer_lst_c": 14.39
     },
     {
       "id": "r17c02",
@@ -8991,7 +9602,9 @@
       "elevation_m": 1433.6,
       "central_canyon_index": 0.0188,
       "exposure_weight": 0.4821,
-      "dist_from_cp_m": 1391.6
+      "dist_from_cp_m": 1391.6,
+      "s2_ndvi": 0.166,
+      "summer_lst_c": 13.77
     },
     {
       "id": "r17c03",
@@ -9017,7 +9630,9 @@
       "elevation_m": 1444.0,
       "central_canyon_index": 0.0771,
       "exposure_weight": 0.4772,
-      "dist_from_cp_m": 1302.1
+      "dist_from_cp_m": 1302.1,
+      "s2_ndvi": 0.259,
+      "summer_lst_c": 13.37
     },
     {
       "id": "r17c04",
@@ -9043,7 +9658,9 @@
       "elevation_m": 1456.4,
       "central_canyon_index": 0.161,
       "exposure_weight": 0.5114,
-      "dist_from_cp_m": 1220.2
+      "dist_from_cp_m": 1220.2,
+      "s2_ndvi": 0.138,
+      "summer_lst_c": 14.04
     },
     {
       "id": "r17c05",
@@ -9069,7 +9686,9 @@
       "elevation_m": 1453.0,
       "central_canyon_index": 0.0292,
       "exposure_weight": 0.5112,
-      "dist_from_cp_m": 1147.6
+      "dist_from_cp_m": 1147.6,
+      "s2_ndvi": 0.195,
+      "summer_lst_c": 10.33
     },
     {
       "id": "r17c06",
@@ -9095,7 +9714,8 @@
       "elevation_m": 1445.1,
       "central_canyon_index": 0.0481,
       "exposure_weight": 0.5195,
-      "dist_from_cp_m": 1085.9
+      "dist_from_cp_m": 1085.9,
+      "s2_ndvi": 0.205
     },
     {
       "id": "r17c07",
@@ -9121,7 +9741,8 @@
       "elevation_m": 1438.4,
       "central_canyon_index": 0.0615,
       "exposure_weight": 0.5256,
-      "dist_from_cp_m": 1037.3
+      "dist_from_cp_m": 1037.3,
+      "s2_ndvi": 0.249
     },
     {
       "id": "r17c08",
@@ -9147,7 +9768,8 @@
       "elevation_m": 1432.1,
       "central_canyon_index": 0.0746,
       "exposure_weight": 0.5238,
-      "dist_from_cp_m": 1003.6
+      "dist_from_cp_m": 1003.6,
+      "s2_ndvi": 0.671
     },
     {
       "id": "r17c09",
@@ -9173,7 +9795,9 @@
       "elevation_m": 1435.5,
       "central_canyon_index": 0.0818,
       "exposure_weight": 0.518,
-      "dist_from_cp_m": 986.3
+      "dist_from_cp_m": 986.3,
+      "s2_ndvi": 0.466,
+      "summer_lst_c": 10.73
     },
     {
       "id": "r17c10",
@@ -9199,7 +9823,9 @@
       "elevation_m": 1446.6,
       "central_canyon_index": 0.1066,
       "exposure_weight": 0.5279,
-      "dist_from_cp_m": 986.3
+      "dist_from_cp_m": 986.3,
+      "s2_ndvi": 0.441,
+      "summer_lst_c": 12.66
     },
     {
       "id": "r17c11",
@@ -9225,7 +9851,9 @@
       "elevation_m": 1448.8,
       "central_canyon_index": 0.2356,
       "exposure_weight": 0.5216,
-      "dist_from_cp_m": 1003.6
+      "dist_from_cp_m": 1003.6,
+      "s2_ndvi": 0.283,
+      "summer_lst_c": 10.72
     },
     {
       "id": "r17c12",
@@ -9251,7 +9879,8 @@
       "elevation_m": 1439.8,
       "central_canyon_index": 0.0615,
       "exposure_weight": 0.5189,
-      "dist_from_cp_m": 1037.3
+      "dist_from_cp_m": 1037.3,
+      "s2_ndvi": 0.467
     },
     {
       "id": "r17c13",
@@ -9277,7 +9906,9 @@
       "elevation_m": 1433.6,
       "central_canyon_index": 0.0457,
       "exposure_weight": 0.5197,
-      "dist_from_cp_m": 1085.9
+      "dist_from_cp_m": 1085.9,
+      "s2_ndvi": 0.352,
+      "summer_lst_c": 15.93
     },
     {
       "id": "r17c14",
@@ -9303,7 +9934,9 @@
       "elevation_m": 1432.7,
       "central_canyon_index": 0.0305,
       "exposure_weight": 0.5091,
-      "dist_from_cp_m": 1147.6
+      "dist_from_cp_m": 1147.6,
+      "s2_ndvi": 0.373,
+      "summer_lst_c": 15.02
     },
     {
       "id": "r17c15",
@@ -9329,7 +9962,9 @@
       "elevation_m": 1432.6,
       "central_canyon_index": 0.0849,
       "exposure_weight": 0.5052,
-      "dist_from_cp_m": 1220.2
+      "dist_from_cp_m": 1220.2,
+      "s2_ndvi": 0.268,
+      "summer_lst_c": 12.59
     },
     {
       "id": "r17c16",
@@ -9355,7 +9990,9 @@
       "elevation_m": 1434.8,
       "central_canyon_index": 0.0674,
       "exposure_weight": 0.4946,
-      "dist_from_cp_m": 1302.1
+      "dist_from_cp_m": 1302.1,
+      "s2_ndvi": 0.214,
+      "summer_lst_c": 12.84
     },
     {
       "id": "r17c17",
@@ -9381,7 +10018,9 @@
       "elevation_m": 1437.5,
       "central_canyon_index": 0.0089,
       "exposure_weight": 0.4769,
-      "dist_from_cp_m": 1391.6
+      "dist_from_cp_m": 1391.6,
+      "s2_ndvi": 0.299,
+      "summer_lst_c": 12.02
     },
     {
       "id": "r17c18",
@@ -9407,7 +10046,9 @@
       "elevation_m": 1443.4,
       "central_canyon_index": 0.0111,
       "exposure_weight": 0.4704,
-      "dist_from_cp_m": 1487.2
+      "dist_from_cp_m": 1487.2,
+      "s2_ndvi": 0.516,
+      "summer_lst_c": 11.4
     },
     {
       "id": "r17c19",
@@ -9433,7 +10074,9 @@
       "elevation_m": 1449.3,
       "central_canyon_index": 0.0166,
       "exposure_weight": 0.4477,
-      "dist_from_cp_m": 1588.0
+      "dist_from_cp_m": 1588.0,
+      "s2_ndvi": 0.484,
+      "summer_lst_c": 11.66
     },
     {
       "id": "r18c00",
@@ -9459,7 +10102,9 @@
       "elevation_m": 1418.1,
       "central_canyon_index": 0.0003,
       "exposure_weight": 0.4513,
-      "dist_from_cp_m": 1672.4
+      "dist_from_cp_m": 1672.4,
+      "s2_ndvi": 0.331,
+      "summer_lst_c": 14.27
     },
     {
       "id": "r18c01",
@@ -9485,7 +10130,9 @@
       "elevation_m": 1421.1,
       "central_canyon_index": 0.0007,
       "exposure_weight": 0.4588,
-      "dist_from_cp_m": 1577.1
+      "dist_from_cp_m": 1577.1,
+      "s2_ndvi": 0.256,
+      "summer_lst_c": 13.94
     },
     {
       "id": "r18c02",
@@ -9511,7 +10158,9 @@
       "elevation_m": 1424.2,
       "central_canyon_index": 0.0016,
       "exposure_weight": 0.4859,
-      "dist_from_cp_m": 1487.2
+      "dist_from_cp_m": 1487.2,
+      "s2_ndvi": 0.266,
+      "summer_lst_c": 13.23
     },
     {
       "id": "r18c03",
@@ -9537,7 +10186,9 @@
       "elevation_m": 1428.1,
       "central_canyon_index": 0.0309,
       "exposure_weight": 0.4686,
-      "dist_from_cp_m": 1403.9
+      "dist_from_cp_m": 1403.9,
+      "s2_ndvi": 0.639,
+      "summer_lst_c": 12.25
     },
     {
       "id": "r18c04",
@@ -9563,7 +10214,9 @@
       "elevation_m": 1432.2,
       "central_canyon_index": 0.0342,
       "exposure_weight": 0.477,
-      "dist_from_cp_m": 1328.3
+      "dist_from_cp_m": 1328.3,
+      "s2_ndvi": 0.339,
+      "summer_lst_c": 11.99
     },
     {
       "id": "r18c05",
@@ -9589,7 +10242,8 @@
       "elevation_m": 1438.3,
       "central_canyon_index": 0.0231,
       "exposure_weight": 0.508,
-      "dist_from_cp_m": 1261.9
+      "dist_from_cp_m": 1261.9,
+      "s2_ndvi": 0.256
     },
     {
       "id": "r18c06",
@@ -9615,7 +10269,8 @@
       "elevation_m": 1445.0,
       "central_canyon_index": 0.1132,
       "exposure_weight": 0.5024,
-      "dist_from_cp_m": 1206.1
+      "dist_from_cp_m": 1206.1,
+      "s2_ndvi": 0.246
     },
     {
       "id": "r18c07",
@@ -9641,7 +10296,8 @@
       "elevation_m": 1439.8,
       "central_canyon_index": 0.0602,
       "exposure_weight": 0.5166,
-      "dist_from_cp_m": 1162.5
+      "dist_from_cp_m": 1162.5,
+      "s2_ndvi": 0.291
     },
     {
       "id": "r18c08",
@@ -9667,7 +10323,8 @@
       "elevation_m": 1428.6,
       "central_canyon_index": 0.035,
       "exposure_weight": 0.5034,
-      "dist_from_cp_m": 1132.5
+      "dist_from_cp_m": 1132.5,
+      "s2_ndvi": 0.544
     },
     {
       "id": "r18c09",
@@ -9693,7 +10350,9 @@
       "elevation_m": 1430.7,
       "central_canyon_index": 0.0374,
       "exposure_weight": 0.4888,
-      "dist_from_cp_m": 1117.2
+      "dist_from_cp_m": 1117.2,
+      "s2_ndvi": 0.672,
+      "summer_lst_c": 10.01
     },
     {
       "id": "r18c10",
@@ -9719,7 +10378,8 @@
       "elevation_m": 1443.3,
       "central_canyon_index": 0.0185,
       "exposure_weight": 0.4888,
-      "dist_from_cp_m": 1117.2
+      "dist_from_cp_m": 1117.2,
+      "s2_ndvi": 0.663
     },
     {
       "id": "r18c11",
@@ -9745,7 +10405,8 @@
       "elevation_m": 1448.6,
       "central_canyon_index": 0.0639,
       "exposure_weight": 0.4896,
-      "dist_from_cp_m": 1132.5
+      "dist_from_cp_m": 1132.5,
+      "s2_ndvi": 0.575
     },
     {
       "id": "r18c12",
@@ -9771,7 +10432,9 @@
       "elevation_m": 1444.6,
       "central_canyon_index": 0.0886,
       "exposure_weight": 0.5021,
-      "dist_from_cp_m": 1162.5
+      "dist_from_cp_m": 1162.5,
+      "s2_ndvi": 0.442,
+      "summer_lst_c": 11.83
     },
     {
       "id": "r18c13",
@@ -9797,7 +10460,9 @@
       "elevation_m": 1440.5,
       "central_canyon_index": 0.0322,
       "exposure_weight": 0.4915,
-      "dist_from_cp_m": 1206.1
+      "dist_from_cp_m": 1206.1,
+      "s2_ndvi": 0.453,
+      "summer_lst_c": 17.58
     },
     {
       "id": "r18c14",
@@ -9823,7 +10488,9 @@
       "elevation_m": 1436.0,
       "central_canyon_index": 0.0363,
       "exposure_weight": 0.4878,
-      "dist_from_cp_m": 1261.9
+      "dist_from_cp_m": 1261.9,
+      "s2_ndvi": 0.406,
+      "summer_lst_c": 16.49
     },
     {
       "id": "r18c15",
@@ -9849,7 +10516,9 @@
       "elevation_m": 1432.8,
       "central_canyon_index": 0.0188,
       "exposure_weight": 0.4644,
-      "dist_from_cp_m": 1328.3
+      "dist_from_cp_m": 1328.3,
+      "s2_ndvi": 0.325,
+      "summer_lst_c": 14.7
     },
     {
       "id": "r18c16",
@@ -9875,7 +10544,9 @@
       "elevation_m": 1434.2,
       "central_canyon_index": 0.088,
       "exposure_weight": 0.4554,
-      "dist_from_cp_m": 1403.9
+      "dist_from_cp_m": 1403.9,
+      "s2_ndvi": 0.383,
+      "summer_lst_c": 14.26
     },
     {
       "id": "r18c17",
@@ -9901,7 +10572,9 @@
       "elevation_m": 1435.8,
       "central_canyon_index": 0.0018,
       "exposure_weight": 0.4568,
-      "dist_from_cp_m": 1487.2
+      "dist_from_cp_m": 1487.2,
+      "s2_ndvi": 0.258,
+      "summer_lst_c": 11.98
     },
     {
       "id": "r18c18",
@@ -9927,7 +10600,9 @@
       "elevation_m": 1439.2,
       "central_canyon_index": 0.0005,
       "exposure_weight": 0.4686,
-      "dist_from_cp_m": 1577.1
+      "dist_from_cp_m": 1577.1,
+      "s2_ndvi": 0.509,
+      "summer_lst_c": 11.53
     },
     {
       "id": "r18c19",
@@ -9953,7 +10628,9 @@
       "elevation_m": 1442.6,
       "central_canyon_index": 0.0002,
       "exposure_weight": 0.4374,
-      "dist_from_cp_m": 1672.4
+      "dist_from_cp_m": 1672.4,
+      "s2_ndvi": 0.724,
+      "summer_lst_c": 13.45
     },
     {
       "id": "r19c00",
@@ -9979,7 +10656,9 @@
       "elevation_m": 1393.0,
       "central_canyon_index": 0.0001,
       "exposure_weight": 0.4269,
-      "dist_from_cp_m": 1762.6
+      "dist_from_cp_m": 1762.6,
+      "s2_ndvi": 0.551,
+      "summer_lst_c": 12.19
     },
     {
       "id": "r19c01",
@@ -10005,7 +10684,9 @@
       "elevation_m": 1403.9,
       "central_canyon_index": 0.0003,
       "exposure_weight": 0.4316,
-      "dist_from_cp_m": 1672.5
+      "dist_from_cp_m": 1672.5,
+      "s2_ndvi": 0.645,
+      "summer_lst_c": 11.64
     },
     {
       "id": "r19c02",
@@ -10031,7 +10712,9 @@
       "elevation_m": 1414.8,
       "central_canyon_index": 0.0006,
       "exposure_weight": 0.478,
-      "dist_from_cp_m": 1588.0
+      "dist_from_cp_m": 1588.0,
+      "s2_ndvi": 0.369,
+      "summer_lst_c": 11.74
     },
     {
       "id": "r19c03",
@@ -10057,7 +10740,9 @@
       "elevation_m": 1412.2,
       "central_canyon_index": 0.0014,
       "exposure_weight": 0.4479,
-      "dist_from_cp_m": 1510.3
+      "dist_from_cp_m": 1510.3,
+      "s2_ndvi": 0.525,
+      "summer_lst_c": 11.14
     },
     {
       "id": "r19c04",
@@ -10083,7 +10768,9 @@
       "elevation_m": 1407.9,
       "central_canyon_index": 0.0028,
       "exposure_weight": 0.4488,
-      "dist_from_cp_m": 1440.3
+      "dist_from_cp_m": 1440.3,
+      "s2_ndvi": 0.61,
+      "summer_lst_c": 10.19
     },
     {
       "id": "r19c05",
@@ -10109,7 +10796,8 @@
       "elevation_m": 1423.6,
       "central_canyon_index": 0.029,
       "exposure_weight": 0.4877,
-      "dist_from_cp_m": 1379.2
+      "dist_from_cp_m": 1379.2,
+      "s2_ndvi": 0.202
     },
     {
       "id": "r19c06",
@@ -10135,7 +10823,8 @@
       "elevation_m": 1444.9,
       "central_canyon_index": 0.044,
       "exposure_weight": 0.4916,
-      "dist_from_cp_m": 1328.4
+      "dist_from_cp_m": 1328.4,
+      "s2_ndvi": 0.226
     },
     {
       "id": "r19c07",
@@ -10161,7 +10850,8 @@
       "elevation_m": 1441.3,
       "central_canyon_index": 0.0398,
       "exposure_weight": 0.4957,
-      "dist_from_cp_m": 1288.9
+      "dist_from_cp_m": 1288.9,
+      "s2_ndvi": 0.455
     },
     {
       "id": "r19c08",
@@ -10187,7 +10877,8 @@
       "elevation_m": 1425.2,
       "central_canyon_index": 0.0359,
       "exposure_weight": 0.4987,
-      "dist_from_cp_m": 1261.9
+      "dist_from_cp_m": 1261.9,
+      "s2_ndvi": 0.425
     },
     {
       "id": "r19c09",
@@ -10213,7 +10904,8 @@
       "elevation_m": 1425.9,
       "central_canyon_index": 0.0147,
       "exposure_weight": 0.4761,
-      "dist_from_cp_m": 1248.2
+      "dist_from_cp_m": 1248.2,
+      "s2_ndvi": 0.698
     },
     {
       "id": "r19c10",
@@ -10239,7 +10931,8 @@
       "elevation_m": 1440.1,
       "central_canyon_index": 0.0147,
       "exposure_weight": 0.4709,
-      "dist_from_cp_m": 1248.2
+      "dist_from_cp_m": 1248.2,
+      "s2_ndvi": 0.731
     },
     {
       "id": "r19c11",
@@ -10265,7 +10958,8 @@
       "elevation_m": 1448.4,
       "central_canyon_index": 0.0132,
       "exposure_weight": 0.4692,
-      "dist_from_cp_m": 1261.9
+      "dist_from_cp_m": 1261.9,
+      "s2_ndvi": 0.744
     },
     {
       "id": "r19c12",
@@ -10291,7 +10985,9 @@
       "elevation_m": 1449.4,
       "central_canyon_index": 0.0106,
       "exposure_weight": 0.4659,
-      "dist_from_cp_m": 1288.9
+      "dist_from_cp_m": 1288.9,
+      "s2_ndvi": 0.571,
+      "summer_lst_c": 14.59
     },
     {
       "id": "r19c13",
@@ -10317,7 +11013,9 @@
       "elevation_m": 1447.3,
       "central_canyon_index": 0.0063,
       "exposure_weight": 0.4863,
-      "dist_from_cp_m": 1328.4
+      "dist_from_cp_m": 1328.4,
+      "s2_ndvi": 0.68,
+      "summer_lst_c": 15.65
     },
     {
       "id": "r19c14",
@@ -10343,7 +11041,9 @@
       "elevation_m": 1439.3,
       "central_canyon_index": 0.005,
       "exposure_weight": 0.4745,
-      "dist_from_cp_m": 1379.2
+      "dist_from_cp_m": 1379.2,
+      "s2_ndvi": 0.445,
+      "summer_lst_c": 14.09
     },
     {
       "id": "r19c15",
@@ -10369,7 +11069,9 @@
       "elevation_m": 1433.1,
       "central_canyon_index": 0.0028,
       "exposure_weight": 0.4488,
-      "dist_from_cp_m": 1440.3
+      "dist_from_cp_m": 1440.3,
+      "s2_ndvi": 0.768,
+      "summer_lst_c": 13.57
     },
     {
       "id": "r19c16",
@@ -10395,7 +11097,9 @@
       "elevation_m": 1433.6,
       "central_canyon_index": 0.0014,
       "exposure_weight": 0.4418,
-      "dist_from_cp_m": 1510.3
+      "dist_from_cp_m": 1510.3,
+      "s2_ndvi": 0.762,
+      "summer_lst_c": 10.81
     },
     {
       "id": "r19c17",
@@ -10421,7 +11125,8 @@
       "elevation_m": 1434.1,
       "central_canyon_index": 0.0006,
       "exposure_weight": 0.4527,
-      "dist_from_cp_m": 1588.0
+      "dist_from_cp_m": 1588.0,
+      "s2_ndvi": 0.411
     },
     {
       "id": "r19c18",
@@ -10447,7 +11152,9 @@
       "elevation_m": 1435.1,
       "central_canyon_index": 0.0154,
       "exposure_weight": 0.4602,
-      "dist_from_cp_m": 1672.5
+      "dist_from_cp_m": 1672.5,
+      "s2_ndvi": 0.264,
+      "summer_lst_c": 10.18
     },
     {
       "id": "r19c19",
@@ -10473,7 +11180,18 @@
       "elevation_m": 1436.0,
       "central_canyon_index": 0.0001,
       "exposure_weight": 0.4392,
-      "dist_from_cp_m": 1762.6
+      "dist_from_cp_m": 1762.6,
+      "s2_ndvi": 0.489,
+      "summer_lst_c": 14.2
     }
-  ]
+  ],
+  "satellite_meta": {
+    "s2_collection": "COPERNICUS/S2_SR_HARMONIZED",
+    "s2_scenes": 43,
+    "s2_cells_covered": 400,
+    "l9_collection": "LANDSAT/LC09/C02/T1_L2",
+    "l9_scenes": 8,
+    "l9_cells_covered": 307,
+    "fetched_at_utc": "2026-12-25T18:07:04.108859+00:00"
+  }
 }
