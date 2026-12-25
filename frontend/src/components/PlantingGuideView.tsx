@@ -274,8 +274,8 @@ export default function PlantingGuideView({
                         {r.cell && (
                           <div className="mix-bar-row">
                             <svg className="mix-svg" viewBox="0 0 84 5" preserveAspectRatio="none">
-                              <rect x="0" y="0" width="84" height="5" rx="2.5" fill="#4f5866" />
-                              <rect x="0" y="0" width={greenW} height="5" rx="2.5" fill="#2a8c7d" />
+                              <rect x="0" y="0" width="84" height="5" rx="2.5" fill="var(--bar-track)" />
+                              <rect className="anim-bar-x" x="0" y="0" width={greenW} height="5" rx="2.5" fill="var(--accent)" />
                             </svg>
                             <span>{pavedPct}% Paved • {greenPct}% Green</span>
                           </div>
