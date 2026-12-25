@@ -23,6 +23,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Tuple
 
+from storage import remove_file_safe, resolve_read_path, write_text_safe
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 GRID_CACHE = DATA_DIR / "cp_grid.json"
@@ -345,9 +347,9 @@ def fetch_weather(
     allow_cache_fallback: bool = True,
 ) -> Dict:
     """Fetch real live + hourly forecast weather from Open-Meteo (timezone=auto)."""
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    if wx_path.exists() and not force:
-        return json.loads(wx_path.read_text(encoding="utf-8"))
+    resolved_wx = resolve_read_path(wx_path.name)
+    if resolved_wx.exists() and not force:
+        return json.loads(resolved_wx.read_text(encoding="utf-8"))
 
     url = (
         "https://api.open-meteo.com/v1/forecast"
@@ -433,11 +435,11 @@ def fetch_weather(
                 for i in range(idx, min(len(times), idx + 24))
             ],
         }
-        wx_path.write_text(json.dumps(weather_data, indent=2), encoding="utf-8")
+        write_text_safe(wx_path.name, json.dumps(weather_data, indent=2))
         return weather_data
     except Exception as exc:
-        if allow_cache_fallback and wx_path.exists():
-            cached = json.loads(wx_path.read_text(encoding="utf-8"))
+        if allow_cache_fallback and resolved_wx.exists():
+            cached = json.loads(resolved_wx.read_text(encoding="utf-8"))
             cached["mode"] = "cached"
             return cached
         raise RuntimeError(f"Could not fetch live weather for {city_name}: {exc}")
@@ -453,9 +455,9 @@ def build_grid(
     strict_real: bool = False,
 ) -> Dict:
     """Build 20x20 real OSM + DEM micro-grid JSON with extracted in-bbox landmarks."""
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    if grid_path.exists() and not force:
-        return json.loads(grid_path.read_text(encoding="utf-8"))
+    resolved_grid = resolve_read_path(grid_path.name)
+    if resolved_grid.exists() and not force:
+        return json.loads(resolved_grid.read_text(encoding="utf-8"))
 
     osm_data, used_mirror = _fetch_overpass_osm(bbox)
     elements = osm_data.get("elements", [])
@@ -613,7 +615,7 @@ def build_grid(
         "landmarks": landmarks,
         "cells": cells,
     }
-    grid_path.write_text(json.dumps(grid_payload, indent=2), encoding="utf-8")
+    write_text_safe(grid_path.name, json.dumps(grid_payload, indent=2))
     return grid_payload
 
 
@@ -624,8 +626,8 @@ def build_city_grid_and_weather(city_id: str, force: bool = False, strict_real: 
     spec = get_city_spec(city_id)
     if spec is None:
         raise ValueError(f"Unknown city preset: {city_id}")
-    grid_path = DATA_DIR / str(spec["grid_file"])
-    wx_path = DATA_DIR / str(spec["weather_file"])
+    grid_path = resolve_read_path(str(spec["grid_file"]))
+    wx_path = resolve_read_path(str(spec["weather_file"]))
 
     if grid_path.exists() and wx_path.exists() and not force:
         return (
@@ -688,8 +690,10 @@ def build_custom_online_city(name: str, lat: float, lon: float) -> Tuple[str, Di
         "west": round(lon - dlon, 5),
         "east": round(lon + dlon, 5),
     }
-    grid_path = DATA_DIR / f"{city_id}_grid.json"
-    wx_path = DATA_DIR / f"{city_id}_weather.json"
+    grid_file = f"{city_id}_grid.json"
+    wx_file = f"{city_id}_weather.json"
+    grid_path = resolve_read_path(grid_file)
+    wx_path = resolve_read_path(wx_file)
 
     if grid_path.exists() and wx_path.exists():
         grid = json.loads(grid_path.read_text(encoding="utf-8"))
@@ -703,7 +707,7 @@ def build_custom_online_city(name: str, lat: float, lon: float) -> Tuple[str, Di
         center_lat=lat,
         center_lon=lon,
         city_name=name,
-        grid_path=grid_path,
+        grid_path=DATA_DIR / grid_file,
         strict_real=True,
     )
     try:
@@ -712,14 +716,13 @@ def build_custom_online_city(name: str, lat: float, lon: float) -> Tuple[str, Di
             lat=lat,
             lon=lon,
             city_name=name,
-            wx_path=wx_path,
+            wx_path=DATA_DIR / wx_file,
             summer_override=None,
             allow_cache_fallback=False,
         )
     except Exception:
         # Clean up partial grid file so corrupt entries are never cached
-        if grid_path.exists():
-            grid_path.unlink()
+        remove_file_safe(resolve_read_path(grid_file))
         raise
 
     sum_sc = wx["scenarios"]["summer"]

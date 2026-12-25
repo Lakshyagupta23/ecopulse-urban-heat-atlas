@@ -1,7 +1,7 @@
 # Secrets & local environment
-.env
-.env.local
-.env.*.local
+.env*
+!.env.example
+.vercel/
 
 # Frontend dependencies & build
 frontend/node_modules/

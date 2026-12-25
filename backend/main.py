@@ -7,8 +7,6 @@ import math
 from pathlib import Path
 from typing import Dict, List, Literal, Optional
 
-import joblib
-import numpy as np
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -51,9 +49,12 @@ from satellite_calibration import (
     get_gee_status,
 )
 from sensors import clear_readings, ingest_reading, seed_demo_sensors, validate_against_predictions
+from storage import resolve_read_path
+from tree_predictor import PureTreeEnsemble
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
 METRICS_PATH = ARTIFACTS_DIR / "model_metrics.json"
+MODEL_TREES_PATH = ARTIFACTS_DIR / "best_model_trees.json"
 MODEL_PATH = ARTIFACTS_DIR / "best_model.joblib"
 
 app = FastAPI(
@@ -75,7 +76,7 @@ def _city_paths(city: str) -> tuple[Path, Path]:
     spec = get_city_spec(city)
     if spec is None:
         raise HTTPException(status_code=404, detail=f"Unknown city preset: {city}")
-    return DATA_DIR / str(spec["grid_file"]), DATA_DIR / str(spec["weather_file"])
+    return resolve_read_path(str(spec["grid_file"])), resolve_read_path(str(spec["weather_file"]))
 
 
 def _load_grid(city: str = "cp_delhi") -> Dict:
@@ -106,9 +107,13 @@ _MODEL_OBJ = None
 def _get_model():
     global _MODEL_OBJ
     if _MODEL_OBJ is None:
-        if not MODEL_PATH.exists():
+        if MODEL_TREES_PATH.exists():
+            _MODEL_OBJ = PureTreeEnsemble.from_json(MODEL_TREES_PATH)
+        elif MODEL_PATH.exists():
+            import joblib
+            _MODEL_OBJ = joblib.load(MODEL_PATH)
+        else:
             raise HTTPException(status_code=503, detail="Model artifact missing. Run train_models.py.")
-        _MODEL_OBJ = joblib.load(MODEL_PATH)
     return _MODEL_OBJ
 
 
@@ -182,8 +187,8 @@ def _predict_base_deltas(cells: List[Dict], wx: Dict) -> Dict[str, float]:
             hour_local=float(wx["hour_local"]),
             prev_solar_wm2=float(wx["prev_solar_wm2"]),
         )
-        rows.append([feat[col] for col in FEATURE_COLUMNS])
-    preds = model.predict(np.array(rows, dtype=np.float32))
+        rows.append([float(feat[col]) for col in FEATURE_COLUMNS])
+    preds = model.predict(rows)
     return {str(c["id"]): round(float(p), 3) for c, p in zip(cells, preds)}
 
 
@@ -271,9 +276,9 @@ def _attach_flood_and_ndvi(
 def health() -> Dict:
     return {
         "status": "ok",
-        "grid_cached": GRID_CACHE.exists(),
-        "weather_cached": WEATHER_CACHE.exists(),
-        "model_ready": MODEL_PATH.exists(),
+        "grid_cached": resolve_read_path(GRID_CACHE.name).exists(),
+        "weather_cached": resolve_read_path(WEATHER_CACHE.name).exists(),
+        "model_ready": MODEL_TREES_PATH.exists() or MODEL_PATH.exists(),
     }
 
 
