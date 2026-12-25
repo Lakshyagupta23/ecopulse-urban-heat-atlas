@@ -338,13 +338,13 @@ def fetch_weather(force: bool = False) -> Dict:
             cached = json.loads(WEATHER_CACHE.read_text(encoding="utf-8"))
             cached["mode"] = "cached"
             return cached
-        # Regional weather fallback if Open-Meteo returns transient 429 on a brand-new city
+        # Only reuse CP Delhi weather cache as emergency fallback for Delhi-area boxes
         cp_wx = DATA_DIR / "cp_weather.json"
-        if cp_wx.exists():
+        if cp_wx.exists() and abs(CENTER_LAT - 28.63) < 0.4 and abs(CENTER_LON - 77.22) < 0.4:
             fallback = json.loads(cp_wx.read_text(encoding="utf-8"))
             fallback["mode"] = "cached"
-            fallback["source"] = "Regional Open-Meteo Cache (live rate-limited)"
-            fallback["location"] = {"name": "Custom Location", "lat": CENTER_LAT, "lon": CENTER_LON}
+            fallback["source"] = "Regional Delhi Open-Meteo Cache (live rate-limited)"
+            fallback["location"] = {"name": "Delhi NCR Fallback", "lat": CENTER_LAT, "lon": CENTER_LON}
             WEATHER_CACHE.write_text(json.dumps(fallback, indent=2), encoding="utf-8")
             return fallback
         raise

@@ -7,6 +7,7 @@ import InterventionIcon from './InterventionIcon';
 import type {
   BasemapId,
   CellAfterState,
+  CityLandmark,
   GridCell,
   InterventionKind,
   LayerId,
@@ -17,6 +18,7 @@ interface ThermalMapProps {
   center: { lat: number; lon: number };
   bbox: { south: number; north: number; west: number; east: number };
   cityId: string;
+  landmarks: CityLandmark[];
   cells: GridCell[];
   afterStates: Record<string, CellAfterState> | null;
   placements: Record<string, InterventionKind>;
@@ -126,16 +128,6 @@ function getCellFill(
   };
 }
 
-const CP_LABELS: Array<{ label: string; lat: number; lon: number }> = [
-  { label: 'Central Park', lat: 28.6328, lon: 77.2197 },
-  { label: 'Rajiv Chowk', lat: 28.6305, lon: 77.2162 },
-  { label: 'Barakhamba Rd', lat: 28.6296, lon: 77.2255 },
-  { label: 'Janpath Market', lat: 28.6267, lon: 77.2188 },
-  { label: 'Jantar Mantar', lat: 28.6271, lon: 77.2145 },
-  { label: 'Minto Road', lat: 28.6395, lon: 77.222 },
-  { label: 'Paharganj', lat: 28.6408, lon: 77.2072 },
-];
-
 function riskClass(level: string): string {
   const k = level.toLowerCase();
   if (k === 'severe' || k === 'critical' || k === 'emergency') return 'is-extreme';
@@ -148,6 +140,7 @@ export default function ThermalMap({
   center,
   bbox,
   cityId,
+  landmarks,
   cells,
   afterStates,
   placements,
@@ -246,19 +239,17 @@ export default function ThermalMap({
     const lmGroup = landmarkGroupRef.current;
     if (lmGroup) {
       lmGroup.clearLayers();
-      if (cityId === 'cp_delhi') {
-        for (const lm of CP_LABELS) {
-          const icon = L.divIcon({
-            className: '',
-            html: `<span class="cp-landmark-tag">${lm.label}</span>`,
-            iconSize: [0, 0],
-            iconAnchor: [38, 10],
-          });
-          L.marker([lm.lat, lm.lon], { icon, interactive: false, zIndexOffset: 200 }).addTo(lmGroup);
-        }
+      for (const lm of landmarks) {
+        const icon = L.divIcon({
+          className: '',
+          html: `<span class="cp-landmark-tag" title="${lm.full_name}">${lm.label}</span>`,
+          iconSize: [0, 0],
+          iconAnchor: [38, 10],
+        });
+        L.marker([lm.lat, lm.lon], { icon, interactive: false, zIndexOffset: 200 }).addTo(lmGroup);
       }
     }
-  }, [cityId, bbox.east, bbox.north, bbox.south, bbox.west]);
+  }, [cityId, bbox.east, bbox.north, bbox.south, bbox.west, landmarks]);
 
   useEffect(() => {
     const group = tileGroupRef.current;
@@ -474,7 +465,7 @@ export default function ThermalMap({
     }
   }, [route]);
 
-  const temps = cells.map((c) => c.predicted_temp_c);
+  const temps = cells.map((c) => (compareMode !== 'before' && afterStates?.[c.id] ? afterStates[c.id].predicted_temp_c : c.predicted_temp_c));
   const minTemp = temps.length ? Math.min(...temps) : ambientTempC;
   const maxTemp = temps.length ? Math.max(...temps) : ambientTempC;
 

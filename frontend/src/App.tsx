@@ -300,10 +300,11 @@ export default function App() {
     if (!afterStates || compareMode === 'before') return grid.summary;
     const vals = Object.values(afterStates);
     const peak = Math.max(...vals.map((v) => v.predicted_temp_c));
+    const peakHi = Math.max(...vals.map((v) => v.heat_index_c ?? v.predicted_temp_c));
     const mean = vals.reduce((acc, v) => acc + v.predicted_temp_c, 0) / vals.length;
     const hr = vals.filter((v) => v.risk_level === 'High' || v.risk_level === 'Extreme').length;
     const floodHr = vals.filter((v) => (v.flood_risk_score ?? 0) >= 52).length;
-    return { ...grid.summary, peak_temp_c: peak, mean_temp_c: mean, high_risk_cells: hr, flood_risk_cells: floodHr };
+    return { ...grid.summary, peak_temp_c: peak, peak_heat_index_c: peakHi, mean_temp_c: mean, high_risk_cells: hr, flood_risk_cells: floodHr };
   }, [grid, afterStates, compareMode]);
 
   const sparkPath = useMemo(() => {
@@ -1132,6 +1133,7 @@ export default function App() {
             center={grid.center}
             bbox={grid.bbox}
             cityId={cityId}
+            landmarks={grid.landmarks ?? []}
             cells={grid.cells}
             afterStates={afterStates}
             placements={placements}

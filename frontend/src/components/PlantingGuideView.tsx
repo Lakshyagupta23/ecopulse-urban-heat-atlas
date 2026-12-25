@@ -124,9 +124,19 @@ export default function PlantingGuideView({
               <span className="kpi-strip-val is-teal">{optResult?.mode ? MODE_CONFIG[optResult.mode].label : modeCfg.label}</span>
             </div>
             <div className="kpi-strip-item">
-              <span className="kpi-strip-label">Avg Air Drop</span>
+              <span className="kpi-strip-label">{optResult?.mode ? MODE_CONFIG[optResult.mode].primaryStatLabel : 'Primary Impact'}</span>
               <span className="kpi-strip-val is-teal">
-                {optResult ? `-${optResult.impact.mean_temp_drop_c.toFixed(2)}°C` : '-'}
+                {optResult
+                  ? optResult.mode === 'flood'
+                    ? `-${(optResult.impact.flood_risk_drop_avg ?? 0).toFixed(1)} pts`
+                    : optResult.mode === 'combined'
+                      ? `-${(optResult.impact.combined_drop_avg ?? 0).toFixed(1)} pts`
+                      : optResult.mode === 'health'
+                        ? `-${(optResult.impact.mean_hi_drop_c ?? 0).toFixed(2)}°C HI`
+                        : optResult.mode === 'ndvi'
+                          ? `+${(optResult.impact.mean_ndvi_gain ?? 0).toFixed(3)}`
+                          : `-${optResult.impact.mean_temp_drop_c.toFixed(2)}°C`
+                  : '-'}
               </span>
             </div>
           </div>
