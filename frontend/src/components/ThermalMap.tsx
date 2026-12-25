@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import { Building2, Columns2, Eye, Leaf, Pause, Play, Trees, X } from 'lucide-react';
+import Canyon3DView from './Canyon3DView';
 import type {
   BasemapId,
   CellAfterState,
@@ -20,6 +21,8 @@ interface ThermalMapProps {
   onChangeLayer: (layer: LayerId) => void;
   basemap: BasemapId;
   onChangeBasemap: (basemap: BasemapId) => void;
+  viewMode: '2d' | '3d';
+  onChangeViewMode: (m: '2d' | '3d') => void;
   theme: 'dark' | 'light';
   compareMode: 'after' | 'before' | 'split';
   onChangeCompareMode: (mode: 'after' | 'before' | 'split') => void;
@@ -75,6 +78,19 @@ function getCellFill(
   const effectiveTemp = !forceBaseline && after ? after.predicted_temp_c : cell.predicted_temp_c;
   const span = Math.max(0.5, maxDelta - minDelta);
 
+  if (layer === 'flood') {
+    const f = Math.max(0, Math.min(1, cell.flood_risk_score / 100));
+    return {
+      color: f < 0.5 ? lerpColor('#10b981', '#38bdf8', f * 2) : lerpColor('#38bdf8', '#1d4ed8', (f - 0.5) * 2),
+      opacity: 0.56,
+    };
+  }
+  if (layer === 'combined') {
+    return {
+      color: thermalColor(Math.max(0, Math.min(1, cell.combined_hazard_score / 100))),
+      opacity: 0.56,
+    };
+  }
   if (layer === 'ndvi') {
     const n = Math.max(0, Math.min(1, (cell.ndvi_proxy + 0.1) / 0.9));
     return {
@@ -151,6 +167,8 @@ export default function ThermalMap({
   onChangeLayer,
   basemap,
   onChangeBasemap,
+  viewMode,
+  onChangeViewMode,
   theme,
   compareMode,
   onChangeCompareMode,
@@ -452,24 +470,41 @@ export default function ThermalMap({
   const selApplied = selectedCell ? placements[selectedCell.id] : undefined;
 
   const legendTitle =
-    layer === 'ndvi'
-      ? 'NDVI Proxy'
-      : layer === 'health'
-        ? 'Health Tier'
-        : layer === 'green'
-          ? 'Green Cover'
-          : layer === 'building'
-            ? 'Paved Surface'
-            : 'Surface Temp';
-  const rampClass = layer === 'green' || layer === 'ndvi' ? 'is-green' : layer === 'building' ? 'is-bldg' : 'is-thermal';
-  const lowLbl = layer === 'ndvi' ? '-0.1' : layer === 'green' || layer === 'building' ? '0%' : `${minTemp.toFixed(0)}°C`;
-  const highLbl = layer === 'ndvi' ? '+0.8' : layer === 'green' ? '95%' : layer === 'building' ? '98%' : `${maxTemp.toFixed(0)}°C`;
+    layer === 'flood'
+      ? 'Flood Risk'
+      : layer === 'combined'
+        ? 'Heat + Flood'
+        : layer === 'ndvi'
+          ? 'NDVI Proxy'
+          : layer === 'health'
+            ? 'Health Tier'
+            : layer === 'green'
+              ? 'Green Cover'
+              : layer === 'building'
+                ? 'Paved Surface'
+                : 'Surface Temp';
+  const rampClass = layer === 'green' || layer === 'ndvi' || layer === 'flood' ? 'is-green' : layer === 'building' ? 'is-bldg' : 'is-thermal';
+  const lowLbl = layer === 'flood' || layer === 'combined' ? 'Low' : layer === 'ndvi' ? '-0.1' : layer === 'green' || layer === 'building' ? '0%' : `${minTemp.toFixed(0)}°C`;
+  const highLbl = layer === 'flood' || layer === 'combined' ? 'Severe' : layer === 'ndvi' ? '+0.8' : layer === 'green' ? '95%' : layer === 'building' ? '98%' : `${maxTemp.toFixed(0)}°C`;
 
   return (
     <>
-      <div ref={containerRef} className="map-canvas" />
+      {viewMode === '3d' ? (
+        <Canyon3DView
+          cells={cells}
+          afterStates={afterStates}
+          placements={placements}
+          layer={layer}
+          hour={hour}
+          theme={theme}
+          selectedCellId={selectedCell?.id ?? null}
+          onSelectCell={onSelectCell}
+        />
+      ) : (
+        <div ref={containerRef} className="map-canvas" />
+      )}
 
-      {isSplit && (
+      {isSplit && viewMode === '2d' && (
         <>
           <span className="wipe-tag is-left">Baseline (Raw Heat)</span>
           <span className="wipe-tag is-right">After Cooling Plan</span>
@@ -522,10 +557,10 @@ export default function ThermalMap({
           {(
             [
               ['temp', 'Heat'],
+              ['flood', 'Flood'],
+              ['combined', 'Heat+Flood'],
               ['health', 'Health'],
               ['ndvi', 'NDVI'],
-              ['building', 'Concrete'],
-              ['green', 'Green'],
               ['plan', 'Plan'],
             ] as Array<[LayerId, string]>
           ).map(([id, label]) => (
@@ -538,6 +573,14 @@ export default function ThermalMap({
               {label}
             </button>
           ))}
+        </div>
+        <div className="float-bar" aria-label="2D or 3D view">
+          <button type="button" className={`float-pill ${viewMode === '2d' ? 'is-active' : ''}`} onClick={() => onChangeViewMode('2d')}>
+            2D
+          </button>
+          <button type="button" className={`float-pill ${viewMode === '3d' ? 'is-active' : ''}`} onClick={() => onChangeViewMode('3d')}>
+            3D
+          </button>
         </div>
         <div className="float-bar" aria-label="Basemap style">
           <button type="button" className={`float-pill ${basemap === 'atlas' ? 'is-active' : ''}`} onClick={() => onChangeBasemap('atlas')}>
@@ -585,6 +628,9 @@ export default function ThermalMap({
           </div>
 
           <p className="drawer-why">{selectedCell.why_hot}</p>
+          <div className="flood-line">
+            Monsoon flood risk: <strong>{selectedCell.flood_risk_level}</strong> ({selectedCell.flood_risk_score}/100) · Sink {selectedCell.sink_depth_m}m · Combined hazard {selectedCell.combined_hazard_score}/100
+          </div>
 
           <div className="drawer-metrics">
             <div>

@@ -4,6 +4,7 @@ import {
   BookOpen,
   Building2,
   Download,
+  FlaskConical,
   Footprints,
   Globe,
   HeartPulse,
@@ -35,6 +36,7 @@ import {
 } from './api';
 import AnimatedNumber from './components/AnimatedNumber';
 import BenchmarkView from './components/BenchmarkView';
+import LabView from './components/LabView';
 import PlantingGuideView from './components/PlantingGuideView';
 import ThermalMap from './components/ThermalMap';
 import type {
@@ -82,6 +84,7 @@ export default function App() {
 
   const [layer, setLayer] = useState<LayerId>('temp');
   const [basemap, setBasemap] = useState<BasemapId>('atlas');
+  const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
   const [compareMode, setCompareMode] = useState<'after' | 'before' | 'split'>('after');
 
   const [budgetInr, setBudgetInr] = useState<number>(480000);
@@ -426,6 +429,24 @@ export default function App() {
     }
   }
 
+  async function handleApplyParetoPlan(nextPlacements: Record<string, InterventionKind>) {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await postPredict(scenario, nextPlacements, cityId, hourOverride, costMap);
+      setPlacements(nextPlacements);
+      setAfterStates(res.cells_after);
+      setOptResult(null);
+      setCompareMode('after');
+      setLayer('plan');
+      setView('map');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not apply Pareto plan.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function handleReset() {
     setPlacements({});
     setAfterStates(null);
@@ -564,6 +585,9 @@ export default function App() {
           </button>
           <button type="button" className={`view-tab ${view === 'guide' ? 'is-active' : ''}`} onClick={() => setView('guide')}>
             <BookOpen size={14} /> Planting & ROI
+          </button>
+          <button type="button" className={`view-tab ${view === 'lab' ? 'is-active' : ''}`} onClick={() => setView('lab')}>
+            <FlaskConical size={14} /> Lab
           </button>
           <button type="button" className={`view-tab ${view === 'models' ? 'is-active' : ''}`} onClick={() => setView('models')}>
             <BarChart3 size={14} /> ML & Data
@@ -994,6 +1018,8 @@ export default function App() {
             onChangeLayer={setLayer}
             basemap={basemap}
             onChangeBasemap={setBasemap}
+            viewMode={viewMode}
+            onChangeViewMode={setViewMode}
             theme={theme}
             compareMode={compareMode}
             onChangeCompareMode={setCompareMode}
@@ -1031,6 +1057,18 @@ export default function App() {
             setView('map');
             void handleOptimize();
           }}
+        />
+      )}
+
+      {view === 'lab' && grid && (
+        <LabView
+          cityId={cityId}
+          cityName={grid.zone}
+          scenario={scenario}
+          hour={hourOverride}
+          budgetInr={budgetInr}
+          costMap={costMap}
+          onApplyParetoPlan={(p) => void handleApplyParetoPlan(p)}
         />
       )}
 

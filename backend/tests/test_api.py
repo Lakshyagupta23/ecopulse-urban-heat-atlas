@@ -117,3 +117,43 @@ def test_manual_predict_applies_cooling():
     assert body["spent_inr"] == 35000
     assert body["cells_after"][cid]["cooling_applied_c"] > 0.5
     assert body["roi_5yr"]["total_5yr_co2_tonnes"] > 0
+
+
+def test_flood_and_combined_hazard_scores():
+    res = client.get("/api/grid?scenario=summer&city=cp_delhi").json()
+    c = res["cells"][0]
+    assert "flood_risk_score" in c and "flood_risk_level" in c
+    assert "combined_hazard_score" in c and "combined_hazard_tier" in c
+    assert "flood_risk_cells" in res["summary"]
+
+
+def test_pareto_frontier_returns_optimal_points():
+    res = client.post("/api/pareto", json={"scenario": "summer", "budget_inr": 600000})
+    assert res.status_code == 200
+    body = res.json()
+    assert len(body["points"]) >= 8
+    assert body["optimal_count"] >= 1
+
+
+def test_sensor_demo_and_validation_cycle():
+    demo = client.post("/api/sensors/demo?city=cp_delhi&scenario=live")
+    assert demo.status_code == 200
+    val = client.get("/api/sensors?city=cp_delhi&scenario=live")
+    assert val.status_code == 200
+    body = val.json()
+    assert body["count"] >= 4
+    assert body["mae_c"] is not None
+    client.delete("/api/sensors")
+
+
+def test_satellite_csv_calibration():
+    grid_res = client.get("/api/grid?scenario=summer").json()
+    rows = ["lat,lon,observed_lst_c"]
+    for c in grid_res["cells"][:5]:
+        rows.append(f"{c['lat']},{c['lon']},{c['predicted_temp_c'] + 0.6:.2f}")
+    res = client.post("/api/satellite/calibrate", json={"scenario": "summer", "csv_text": "\n".join(rows)})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["matched_points"] == 5
+    assert body["rmse_after_c"] <= body["rmse_before_c"] + 0.01
+    assert "LANDSAT/LC09" in body["gee_script"]
