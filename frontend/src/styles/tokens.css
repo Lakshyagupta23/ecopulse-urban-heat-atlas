@@ -1,0 +1,118 @@
+:root {
+  /* Lutyens Heritage Botanical & Architectural Mist Palette */
+  --bg-canvas: #eef1ef;
+  --bg-surface: #ffffff;
+  --bg-surface-frost: rgba(255, 255, 255, 0.9);
+  --bg-subtle: #f4f6f5;
+  --bg-hover: #e7ece9;
+
+  --border-hairline: #d7ddd9;
+  --border-strong: #bac4be;
+
+  --ink-primary: #17201d;
+  --ink-secondary: #4a5752;
+  --ink-muted: #66756f;
+
+  /* Single primary brand accent (deep Connaught heritage botanical) */
+  --accent: #0f5246;
+  --accent-hover: #0a3c33;
+  --accent-soft: #e3f0ec;
+  --accent-border: #b3d4c9;
+
+  /* Semantic intervention markers */
+  --kind-tree: #156d57;
+  --kind-roof: #235c7c;
+  --kind-park: #0d4438;
+
+  /* Strictly thermal data scale */
+  --thermal-cool: #248070;
+  --thermal-mild: #72ab6b;
+  --thermal-warm: #ddb03b;
+  --thermal-high: #d76332;
+  --thermal-extreme: #9e2a2b;
+  --thermal-extreme-soft: #faeaea;
+
+  /* Consistent radius hierarchy */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+
+  /* Layered low-opacity tinted shadows */
+  --shadow-sm: 0 1px 2px rgba(23, 32, 29, 0.05), 0 1px 1px rgba(23, 32, 29, 0.03);
+  --shadow-float: 0 12px 32px -6px rgba(18, 30, 26, 0.14), 0 2px 6px rgba(18, 30, 26, 0.05);
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Emil Kowalski custom motion curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-sans);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+::selection {
+  background: rgba(15, 82, 70, 0.18);
+  color: var(--ink-primary);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c5cec8;
+  border-radius: var(--r-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a3b0a8;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
