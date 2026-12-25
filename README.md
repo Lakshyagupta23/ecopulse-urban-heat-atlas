@@ -12,7 +12,7 @@ A dual-theme (`Midnight Climate Radar` / `Daylight Porcelain`) civic climate-int
   - **Plan (`plan`):** Dynamically displays only the interventions placed on the map with matching legend pins.
 - **4 Real Cities Pre-Cached Offline + Global Online Search:**
   - `Connaught Place, Delhi` (`2,623` buildings, `2,155` roads, `94` green areas)
-  - `Indirapuram / IPEC, Ghaziabad` (`3,406` buildings, `1,522` roads, `76` green areas)
+  - `Indirapuram, Ghaziabad` (`3,406` buildings, `1,522` roads, `76` green areas)
   - `Hauz Khas & Deer Park, Delhi` (`3,707` buildings, `1,360` roads, `171` green areas)
   - `MG Road & Cubbon Park, Bengaluru` (`10,138` buildings, `2,304` roads, `291` green areas)
   - Plus **Globe icon** global city search via free **OpenStreetMap Nominatim** (`GET /api/geocode`) with Overpass fallback.
