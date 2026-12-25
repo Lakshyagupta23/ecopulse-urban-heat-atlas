@@ -1,0 +1,213 @@
+{
+  "source": "Open-Meteo Forecast API (Live)",
+  "mode": "live",
+  "fetched_at_utc": "2026-12-25T14:46:15.331807+00:00",
+  "location": {
+    "name": "Hauz Khas & Deer Park, Delhi",
+    "lat": 28.5494,
+    "lon": 77.2001
+  },
+  "elevation_m": 230.0,
+  "scenarios": {
+    "live": {
+      "label": "Live Now",
+      "time_label": "2026-12-25 20:00",
+      "temp_c": 19.3,
+      "rh_pct": 87.0,
+      "wind_kmh": 6.8,
+      "solar_wm2": 0.0,
+      "prev_solar_wm2": 0.0,
+      "hour_local": 20.0
+    },
+    "plus3h": {
+      "label": "+3h Nowcast",
+      "time_label": "2026-12-25 23:00",
+      "temp_c": 17.7,
+      "rh_pct": 89.0,
+      "wind_kmh": 9.7,
+      "solar_wm2": 0.0,
+      "prev_solar_wm2": 0.0,
+      "hour_local": 23.0
+    },
+    "summer": {
+      "label": "Summer Peak 43\u00b0C",
+      "time_label": "May Peak Stress Test (14:30 IST)",
+      "temp_c": 42.2,
+      "rh_pct": 30.0,
+      "wind_kmh": 5.5,
+      "solar_wm2": 910.0,
+      "prev_solar_wm2": 860.0,
+      "hour_local": 14.5
+    }
+  },
+  "hourly_preview": [
+    {
+      "time": "2026-12-25T20:00",
+      "temp_c": 19.0,
+      "rh_pct": 88.0,
+      "wind_kmh": 7.6,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-25T21:00",
+      "temp_c": 18.5,
+      "rh_pct": 89.0,
+      "wind_kmh": 9.0,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-25T22:00",
+      "temp_c": 18.1,
+      "rh_pct": 90.0,
+      "wind_kmh": 9.8,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-25T23:00",
+      "temp_c": 17.7,
+      "rh_pct": 89.0,
+      "wind_kmh": 9.7,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T00:00",
+      "temp_c": 17.2,
+      "rh_pct": 89.0,
+      "wind_kmh": 9.4,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T01:00",
+      "temp_c": 16.8,
+      "rh_pct": 89.0,
+      "wind_kmh": 10.4,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T02:00",
+      "temp_c": 16.4,
+      "rh_pct": 90.0,
+      "wind_kmh": 10.8,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T03:00",
+      "temp_c": 16.1,
+      "rh_pct": 91.0,
+      "wind_kmh": 11.3,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T04:00",
+      "temp_c": 15.9,
+      "rh_pct": 91.0,
+      "wind_kmh": 11.1,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T05:00",
+      "temp_c": 15.7,
+      "rh_pct": 91.0,
+      "wind_kmh": 11.9,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T06:00",
+      "temp_c": 15.6,
+      "rh_pct": 91.0,
+      "wind_kmh": 11.7,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T07:00",
+      "temp_c": 15.6,
+      "rh_pct": 91.0,
+      "wind_kmh": 11.7,
+      "solar_wm2": 2.0
+    },
+    {
+      "time": "2026-12-26T08:00",
+      "temp_c": 16.6,
+      "rh_pct": 87.0,
+      "wind_kmh": 12.4,
+      "solar_wm2": 77.0
+    },
+    {
+      "time": "2026-12-26T09:00",
+      "temp_c": 18.1,
+      "rh_pct": 84.0,
+      "wind_kmh": 10.9,
+      "solar_wm2": 222.0
+    },
+    {
+      "time": "2026-12-26T10:00",
+      "temp_c": 19.9,
+      "rh_pct": 77.0,
+      "wind_kmh": 11.7,
+      "solar_wm2": 367.0
+    },
+    {
+      "time": "2026-12-26T11:00",
+      "temp_c": 21.7,
+      "rh_pct": 71.0,
+      "wind_kmh": 11.1,
+      "solar_wm2": 480.0
+    },
+    {
+      "time": "2026-12-26T12:00",
+      "temp_c": 23.0,
+      "rh_pct": 68.0,
+      "wind_kmh": 10.2,
+      "solar_wm2": 539.0
+    },
+    {
+      "time": "2026-12-26T13:00",
+      "temp_c": 23.8,
+      "rh_pct": 65.0,
+      "wind_kmh": 9.8,
+      "solar_wm2": 514.0
+    },
+    {
+      "time": "2026-12-26T14:00",
+      "temp_c": 24.2,
+      "rh_pct": 63.0,
+      "wind_kmh": 8.7,
+      "solar_wm2": 441.0
+    },
+    {
+      "time": "2026-12-26T15:00",
+      "temp_c": 24.0,
+      "rh_pct": 65.0,
+      "wind_kmh": 8.5,
+      "solar_wm2": 324.0
+    },
+    {
+      "time": "2026-12-26T16:00",
+      "temp_c": 23.1,
+      "rh_pct": 70.0,
+      "wind_kmh": 8.3,
+      "solar_wm2": 160.0
+    },
+    {
+      "time": "2026-12-26T17:00",
+      "temp_c": 21.8,
+      "rh_pct": 76.0,
+      "wind_kmh": 8.2,
+      "solar_wm2": 40.0
+    },
+    {
+      "time": "2026-12-26T18:00",
+      "temp_c": 21.1,
+      "rh_pct": 79.0,
+      "wind_kmh": 8.9,
+      "solar_wm2": 0.0
+    },
+    {
+      "time": "2026-12-26T19:00",
+      "temp_c": 20.6,
+      "rh_pct": 81.0,
+      "wind_kmh": 8.6,
+      "solar_wm2": 0.0
+    }
+  ]
+}

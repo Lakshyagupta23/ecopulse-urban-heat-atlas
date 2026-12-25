@@ -13,8 +13,16 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from city_presets import CITY_PRESETS, list_city_summaries
-from data_pipeline import DATA_DIR, GRID_CACHE, WEATHER_CACHE, build_city_grid_and_weather, fetch_weather
+from city_presets import CITY_PRESETS, get_city_spec, list_city_summaries
+from data_pipeline import (
+    DATA_DIR,
+    GRID_CACHE,
+    WEATHER_CACHE,
+    build_city_grid_and_weather,
+    build_custom_online_city,
+    fetch_weather,
+    geocode_place,
+)
 from landmarks import HOW_TO_DEPLOY, describe_cell
 from optimizer import INTERVENTION_CATALOG, apply_interventions_to_temps, optimize_cooling_plan
 from physics_model import (
@@ -48,7 +56,7 @@ app.add_middleware(
 
 
 def _city_paths(city: str) -> tuple[Path, Path]:
-    spec = CITY_PRESETS.get(city)
+    spec = get_city_spec(city)
     if spec is None:
         raise HTTPException(status_code=404, detail=f"Unknown city preset: {city}")
     return DATA_DIR / str(spec["grid_file"]), DATA_DIR / str(spec["weather_file"])
@@ -160,6 +168,12 @@ class CityLoadRequest(BaseModel):
     city_id: str
 
 
+class CustomCityLoadRequest(BaseModel):
+    name: str
+    lat: float = Field(ge=-80.0, le=80.0)
+    lon: float = Field(ge=-180.0, le=180.0)
+
+
 class CostOverrides(BaseModel):
     tree: Optional[int] = Field(default=None, ge=2000, le=100000)
     cool_roof: Optional[int] = Field(default=None, ge=2000, le=150000)
@@ -219,9 +233,33 @@ def cities() -> Dict:
     return {"cities": list_city_summaries()}
 
 
+@app.get("/api/geocode")
+def geocode(q: str = Query(min_length=2, max_length=120)) -> Dict:
+    try:
+        return {"results": geocode_place(q, limit=5)}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Online geocoding failed: {exc}")
+
+
+@app.post("/api/city/load_custom")
+def load_custom_city(req: CustomCityLoadRequest) -> Dict:
+    try:
+        cid, grid, _ = build_custom_online_city(req.name, req.lat, req.lon)
+        return {
+            "status": "ready",
+            "city_id": cid,
+            "name": grid["zone"],
+            "cells": len(grid["cells"]),
+            "source": grid["sources"]["osm_mirror"],
+            "counts": grid["sources"]["counts"],
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Could not build custom city grid: {exc}")
+
+
 @app.post("/api/city/load")
 def load_city(req: CityLoadRequest) -> Dict:
-    if req.city_id not in CITY_PRESETS:
+    if get_city_spec(req.city_id) is None:
         raise HTTPException(status_code=404, detail=f"Unknown city preset: {req.city_id}")
     try:
         grid, _ = build_city_grid_and_weather(req.city_id)
@@ -230,12 +268,13 @@ def load_city(req: CityLoadRequest) -> Dict:
             "city_id": req.city_id,
             "name": grid["zone"],
             "cells": len(grid["cells"]),
+            "source": grid["sources"]["osm_mirror"],
             "counts": grid["sources"]["counts"],
         }
     except Exception as exc:
         raise HTTPException(
             status_code=503,
-            detail=f"Could not fetch live OSM data for {req.city_id}: {exc}. Connaught Place stays cached offline.",
+            detail=f"Could not fetch live data for {req.city_id}: {exc}.",
         )
 
 

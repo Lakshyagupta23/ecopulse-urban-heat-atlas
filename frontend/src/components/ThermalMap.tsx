@@ -388,13 +388,13 @@ export default function ThermalMap({
             pane: isSplit ? 'cooledPane' : undefined,
           }).addTo(coolGroup);
         } else if (hotspotIds.has(cell.id) && (layer === 'temp' || layer === 'health')) {
-          const pulseIcon = L.divIcon({
+          const pinIcon = L.divIcon({
             className: '',
-            html: '<div class="hotspot-pulse"></div>',
-            iconSize: [26, 26],
-            iconAnchor: [13, 13],
+            html: '<div class="hotspot-marker" title="Top hotspot"></div>',
+            iconSize: [10, 10],
+            iconAnchor: [5, 5],
           });
-          L.marker([cell.lat, cell.lon], { icon: pulseIcon, interactive: false }).addTo(coolGroup);
+          L.marker([cell.lat, cell.lon], { icon: pinIcon, interactive: false }).addTo(coolGroup);
         }
       }
     }
