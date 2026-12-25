@@ -341,6 +341,35 @@
   width: 41px;
   height: 41px;
   padding: 0;
+  flex-shrink: 0;
+}
+
+.btn-compare {
+  height: 41px;
+  padding: 0 11px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.basemap-select {
+  height: 30px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.basemap-select option {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+}
+
+.basemap-select:hover {
+  background: var(--bg-subtle);
 }
 
 /* ---- Full-Bleed Map Stage ---- */

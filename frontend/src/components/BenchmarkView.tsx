@@ -43,7 +43,7 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
           <div className="hero-copy">
             <h1 className="page-title">ML Benchmark & Data Transparency</h1>
             <p className="page-sub">
-              Holdout validation performance, permutation feature attribution, and observed geospatial data inventory for Connaught Place.
+              Holdout validation across 4 models (trained on the 9,360-row Connaught Place seasonal dataset and applied zero-shot to {grid?.zone ?? 'the active city'}).
             </p>
           </div>
           <div className="kpi-strip">
@@ -52,8 +52,8 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
               <span className="kpi-strip-val">{models.dataset_rows.toLocaleString()}</span>
             </div>
             <div className="kpi-strip-item">
-              <span className="kpi-strip-label">CP Grid Cells</span>
-              <span className="kpi-strip-val">{models.grid_cells_used}</span>
+              <span className="kpi-strip-label">Active Grid Cells</span>
+              <span className="kpi-strip-val">{grid?.cells.length ?? models.grid_cells_used}</span>
             </div>
             <div className="kpi-strip-item">
               <span className="kpi-strip-label">Input Features</span>
@@ -176,7 +176,7 @@ export default function BenchmarkView({ models, grid }: BenchmarkViewProps) {
           <div className="card-head">
             <div>
               <div className="card-title">Real Data Inventory & Scientific Honesty</div>
-              <div className="priority-stats">Verified geospatial layers ingested for Connaught Place micro-climate modeling</div>
+              <div className="priority-stats">Verified geospatial layers ingested for {grid?.zone ?? 'Connaught Place, New Delhi'}</div>
             </div>
             <span className="cost-pill">EPSG:4326 • {models.grid_cells_used} Cells</span>
           </div>

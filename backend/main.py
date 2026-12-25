@@ -223,7 +223,8 @@ def _cost_dict(overrides: Optional[Dict[str, int]]) -> Dict[str, int]:
     if overrides:
         for k, v in overrides.items():
             if k in INTERVENTION_CATALOG and v is not None:
-                out[k] = max(2000, min(500000, int(v)))
+                floor = int(INTERVENTION_CATALOG[k].get("min_cost_inr", 5000))
+                out[k] = max(floor, min(500000, int(v)))
     return out
 
 
@@ -407,6 +408,7 @@ def grid_state(
         "scenario": scenario,
         "hour": hour,
         "weather": wx,
+        "hourly_preview": wx_payload.get("hourly_preview", [])[:24],
         "advisory": advisory,
         "summary": {
             "ambient_temp_c": round(ambient, 2),
@@ -581,15 +583,19 @@ def pareto_frontier(req: OptimizeRequest) -> Dict:
     grid = _load_grid(req.city)
     wx_payload = _load_weather(req.city)
     wx = _hourly_scenario_weather(wx_payload, req.scenario, req.hour)
-    cells = grid["cells"]
-    base_deltas = _predict_base_deltas(cells, wx)
+    raw_cells = grid["cells"]
+    base_deltas = _predict_base_deltas(raw_cells, wx)
     ambient = float(wx["temp_c"])
+    rh_pct = float(wx["rh_pct"])
+    cells = _attach_flood_and_ndvi(raw_cells, base_deltas, ambient, rh_pct)
     return generate_pareto_frontier(
         cells=cells,
         base_deltas=base_deltas,
         max_budget_inr=req.budget_inr,
         ambient_temp_c=ambient,
         cost_overrides=_cost_dict(req.cost_overrides),
+        mode=req.mode,
+        rh_pct=rh_pct,
     )
 
 

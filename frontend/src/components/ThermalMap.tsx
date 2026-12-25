@@ -110,24 +110,6 @@ function getCellFill(
     if (effectiveHi >= 33) return { color: '#eab308', opacity: 0.46 };
     return { color: '#059669', opacity: 0.42 };
   }
-  if (layer === 'green') {
-    return {
-      color:
-        cell.green_cover < 0.5
-          ? lerpColor('#1e293b', '#10b981', cell.green_cover * 2)
-          : lerpColor('#10b981', '#6ee7b7', (cell.green_cover - 0.5) * 2),
-      opacity: 0.52,
-    };
-  }
-  if (layer === 'building') {
-    return {
-      color:
-        cell.road_impervious < 0.5
-          ? lerpColor('#1e293b', '#f59e0b', cell.road_impervious * 2)
-          : lerpColor('#f59e0b', '#ef4444', (cell.road_impervious - 0.5) * 2),
-      opacity: 0.52,
-    };
-  }
   if (layer === 'plan' && !forceBaseline) {
     if (after?.intervention && INTERVENTION_META[after.intervention]) {
       return { color: INTERVENTION_META[after.intervention].hex, opacity: 0.64 };
@@ -627,15 +609,16 @@ export default function ThermalMap({
           </button>
         </div>
         <div className="float-bar" aria-label="Basemap style">
-          <button type="button" className={`float-pill ${basemap === 'atlas' ? 'is-active' : ''}`} onClick={() => onChangeBasemap('atlas')}>
-            Atlas
-          </button>
-          <button type="button" className={`float-pill ${basemap === 'streets' ? 'is-active' : ''}`} onClick={() => onChangeBasemap('streets')}>
-            Streets
-          </button>
-          <button type="button" className={`float-pill ${basemap === 'satellite' ? 'is-active' : ''}`} onClick={() => onChangeBasemap('satellite')}>
-            Satellite
-          </button>
+          <select
+            className="basemap-select"
+            aria-label="Basemap style"
+            value={basemap}
+            onChange={(e) => onChangeBasemap(e.target.value as BasemapId)}
+          >
+            <option value="atlas">Atlas</option>
+            <option value="streets">Streets</option>
+            <option value="satellite">Satellite</option>
+          </select>
         </div>
       </div>
 

@@ -307,10 +307,36 @@ export default function App() {
   }, [grid, afterStates, compareMode]);
 
   const sparkPath = useMemo(() => {
-    const base = scenario === 'summer' ? 35 : scenario === 'plus3h' ? 16 : 14;
-    const amp = scenario === 'summer' ? 10.5 : 8.2;
+    const preview = grid?.hourly_preview ?? [];
+    const useReal = scenario !== 'summer' && preview.length >= 6;
     const pts: string[] = [];
     const fillPts: string[] = [];
+
+    if (useReal) {
+      const temps = preview.map((item) => item.temp_c);
+      const minT = Math.min(...temps);
+      const spanT = Math.max(1.5, Math.max(...temps) - minT);
+      preview.forEach((item, idx) => {
+        const x = (idx / Math.max(1, preview.length - 1)) * 300;
+        const norm = (item.temp_c - minT) / spanT;
+        const y = 32 - norm * 25;
+        pts.push(`${idx === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`);
+        fillPts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      });
+      const markerHour = hourOverride !== null ? hourOverride : Math.round(grid?.weather.hour_local ?? 14);
+      const matchIdx = preview.findIndex((it) => Number(it.time.slice(11, 13)) === markerHour % 24);
+      const safeIdx = matchIdx >= 0 ? matchIdx : 0;
+      const mx = (safeIdx / Math.max(1, preview.length - 1)) * 300;
+      const my = 32 - ((preview[safeIdx].temp_c - minT) / spanT) * 25;
+      return {
+        line: pts.join(' '),
+        area: `M0,34 L${fillPts.join(' L')} L300,34 Z`,
+        mx,
+        my,
+        caption: 'Open-Meteo 24h',
+      };
+    }
+
     for (let i = 0; i <= 24; i += 2) {
       const wave = 0.5 - 0.5 * Math.cos(((i - 4) / 24) * 2 * Math.PI);
       const x = (i / 24) * 300;
@@ -325,8 +351,7 @@ export default function App() {
       area: `M0,34 L${fillPts.join(' L')} L300,34 Z`,
       mx: (markerHour / 24) * 300,
       my: 32 - mw * 26,
-      base,
-      amp,
+      caption: 'Summer diurnal curve',
     };
   }, [scenario, grid, hourOverride]);
 
@@ -455,7 +480,7 @@ export default function App() {
     }
   }
 
-  async function handleApplyParetoPlan(nextPlacements: Record<string, InterventionKind>) {
+  async function handleApplyParetoPlan(nextPlacements: Record<string, InterventionKind>, planMode: PlanMode = 'temp') {
     setBusy(true);
     setError(null);
     try {
@@ -464,7 +489,7 @@ export default function App() {
       setAfterStates(res.cells_after);
       setOptResult(null);
       setCompareMode('after');
-      setLayer('plan');
+      setLayer(planMode === 'temp' ? 'plan' : planMode);
       setView('map');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not apply Pareto plan.');
@@ -665,10 +690,10 @@ export default function App() {
             type="button"
             className="btn-ghost"
             onClick={() => window.print()}
-            title="Print / Save 1-page PDF brief"
-            aria-label="Print one-page PDF brief"
+            title="Print 1-page formatted summary brief"
+            aria-label="Print one-page summary brief"
           >
-            <Printer size={14} /> PDF
+            <Printer size={14} /> Brief
           </button>
           <button
             type="button"
@@ -695,7 +720,7 @@ export default function App() {
                 <Footprints size={12} /> Cool-Walk
               </button>
               <button type="button" className={`rail-tab ${railTab === 'health' ? 'is-active' : ''}`} onClick={() => setRailTab('health')}>
-                <HeartPulse size={12} /> Health
+                <HeartPulse size={12} /> Advisory
               </button>
             </div>
 
@@ -768,7 +793,7 @@ export default function App() {
 
                 <div className="spark-wrap">
                   <div className="spark-head">
-                    <span>24h thermal curve</span>
+                    <span>{sparkPath.caption}</span>
                     <span className="mono-val">{grid.weather.time_label}</span>
                   </div>
                   <svg key={`${scenario}-${cityId}`} className="spark-svg" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true">
@@ -816,13 +841,13 @@ export default function App() {
                               {meta.shortLabel} ₹
                               <input
                                 type="number"
-                                min={2000}
+                                min={meta.minCost}
                                 step={1000}
                                 value={costMap[k] ?? meta.defaultCost}
                                 onChange={(e) =>
                                   setCostMap((m) => ({
                                     ...m,
-                                    [k]: Math.max(2000, Number(e.target.value) || meta.defaultCost),
+                                    [k]: Math.max(meta.minCost, Number(e.target.value) || meta.defaultCost),
                                   }))
                                 }
                               />
@@ -835,8 +860,8 @@ export default function App() {
                       <button type="button" className="btn-primary btn-full" onClick={() => void handleOptimize()} disabled={busy}>
                         <Sparkles size={14} /> {busy ? 'Computing...' : `Generate ${modeCfg.label} plan`}
                       </button>
-                      <button type="button" className="btn-ghost btn-icon-sq" onClick={() => void handleCompareStrategies()} disabled={busy} title="Compare Cost-Optimal vs Balanced Mix">
-                        <Scale size={15} />
+                      <button type="button" className="btn-ghost btn-compare" onClick={() => void handleCompareStrategies()} disabled={busy} title="Compare Cost-Optimal vs Balanced Mix">
+                        <Scale size={14} /> Compare
                       </button>
                       <button type="button" className="btn-ghost btn-icon-sq" onClick={handleReset} title="Clear plan">
                         <RotateCcw size={15} />
@@ -1163,11 +1188,13 @@ export default function App() {
         <LabView
           cityId={cityId}
           cityName={grid.zone}
+          cells={grid.cells}
+          activeMode={activeMode}
           scenario={scenario}
           hour={hourOverride}
           budgetInr={budgetInr}
           costMap={costMap}
-          onApplyParetoPlan={(p) => void handleApplyParetoPlan(p)}
+          onApplyParetoPlan={(p, m) => void handleApplyParetoPlan(p, m)}
         />
       )}
 

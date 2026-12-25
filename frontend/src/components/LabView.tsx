@@ -1,47 +1,70 @@
 import { useEffect, useState } from 'react';
-import { Copy, Cpu, Radio, Satellite, Sparkles, Trash2 } from 'lucide-react';
+import { Copy, Satellite, Sparkles } from 'lucide-react';
 import {
-  deleteSensors,
   fetchGeeScript,
   fetchGeeStatus,
-  fetchSensors,
   postCalibrateCsv,
   postFetchGee,
   postPareto,
-  postSeedDemoSensors,
   type CalibrateResponse,
   type GeeStatus,
   type ParetoPoint,
   type ParetoResponse,
-  type SensorsResponse,
 } from '../api';
-import type { InterventionKind, ScenarioId } from '../types';
+import { INTERVENTION_META, MODE_CONFIG, MODE_ORDER } from '../modeConfig';
+import type { GridCell, InterventionKind, PlanMode, ScenarioId } from '../types';
 
 interface LabViewProps {
   cityId: string;
   cityName: string;
+  cells: GridCell[];
+  activeMode: PlanMode;
   scenario: ScenarioId;
   hour: number | null;
   budgetInr: number;
   costMap: Record<InterventionKind, number>;
-  onApplyParetoPlan: (placements: Record<string, InterventionKind>, label: string) => void;
+  onApplyParetoPlan: (placements: Record<string, InterventionKind>, mode: PlanMode) => void;
+}
+
+function buildCitySampleCsv(cells: GridCell[]): string {
+  const sample = [...cells].sort((a, b) => b.risk_score - a.risk_score).slice(0, 5);
+  const rows = ['lat,lon,observed_lst_c'];
+  for (const c of sample) {
+    rows.push(`${c.lat.toFixed(4)},${c.lon.toFixed(4)},${c.predicted_temp_c.toFixed(1)}`);
+  }
+  return rows.join('\n');
+}
+
+function objectiveLabel(mode: PlanMode): string {
+  if (mode === 'flood') return 'Flood Drop (pts)';
+  if (mode === 'combined') return 'Hazard Drop (pts)';
+  if (mode === 'health') return 'Feels-Like Drop (°C)';
+  if (mode === 'ndvi') return 'Avg NDVI Gain';
+  return 'Exposure Cut (%)';
+}
+
+function formatObjValue(mode: PlanMode, val: number): string {
+  if (mode === 'flood' || mode === 'combined') return `-${val.toFixed(1)} pts`;
+  if (mode === 'health') return `-${val.toFixed(2)}°C`;
+  if (mode === 'ndvi') return `+${val.toFixed(3)}`;
+  return `-${val.toFixed(1)}%`;
 }
 
 export default function LabView({
   cityId,
   cityName,
+  cells,
+  activeMode,
   scenario,
   hour,
   budgetInr,
   costMap,
   onApplyParetoPlan,
 }: LabViewProps) {
+  const [paretoMode, setParetoMode] = useState<PlanMode>(activeMode);
   const [pareto, setPareto] = useState<ParetoResponse | null>(null);
   const [selectedPt, setSelectedPt] = useState<ParetoPoint | null>(null);
   const [paretoBusy, setParetoBusy] = useState(false);
-
-  const [sensors, setSensors] = useState<SensorsResponse | null>(null);
-  const [sensorBusy, setSensorBusy] = useState(false);
 
   const [geeScript, setGeeScript] = useState<string>('');
   const [geeProjectId, setGeeProjectId] = useState<string>(() => {
@@ -54,18 +77,24 @@ export default function LabView({
   const [geeStatus, setGeeStatus] = useState<GeeStatus | null>(null);
   const [geeBusy, setGeeBusy] = useState<boolean>(false);
   const [geeMeta, setGeeMeta] = useState<string>('');
-  const [csvText, setCsvText] = useState<string>(
-    'lat,lon,observed_lst_c\n28.6328,77.2197,43.2\n28.6315,77.2167,46.4\n28.6296,77.2248,45.8\n28.6272,77.2188,45.3\n28.6271,77.2166,44.7',
-  );
+  const [csvText, setCsvText] = useState<string>(() => buildCitySampleCsv(cells));
   const [calResult, setCalResult] = useState<CalibrateResponse | null>(null);
   const [calErr, setCalErr] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchSensors(cityId, scenario, hour).then(setSensors).catch(() => {});
     fetchGeeScript().then((r) => setGeeScript(r.script)).catch(() => {});
     fetchGeeStatus(geeProjectId).then(setGeeStatus).catch(() => {});
-  }, [cityId, scenario, hour]);
+  }, [cityId]);
+
+  // Reset CSV preview coordinates to the active city so CP coords never leak onto other cities
+  useEffect(() => {
+    setCsvText(buildCitySampleCsv(cells));
+    setCalResult(null);
+    setGeeMeta('');
+    setPareto(null);
+    setSelectedPt(null);
+  }, [cityId]);
 
   async function runLiveGeeFetch() {
     setGeeBusy(true);
@@ -89,37 +118,15 @@ export default function LabView({
     }
   }
 
-  async function runPareto() {
+  async function runPareto(targetMode: PlanMode = paretoMode) {
     setParetoBusy(true);
     try {
-      const res = await postPareto(cityId, scenario, hour, Math.max(480000, budgetInr), costMap);
+      const res = await postPareto(cityId, scenario, hour, Math.max(480000, budgetInr), costMap, targetMode);
       setPareto(res);
       const best = res.points.filter((p) => p.pareto_optimal).slice(-1)[0] ?? res.points[0] ?? null;
       setSelectedPt(best);
     } finally {
       setParetoBusy(false);
-    }
-  }
-
-  async function seedSensors() {
-    setSensorBusy(true);
-    try {
-      await postSeedDemoSensors(cityId, scenario);
-      const res = await fetchSensors(cityId, scenario, hour);
-      setSensors(res);
-    } finally {
-      setSensorBusy(false);
-    }
-  }
-
-  async function clearAllSensors() {
-    setSensorBusy(true);
-    try {
-      await deleteSensors();
-      const res = await fetchSensors(cityId, scenario, hour);
-      setSensors(res);
-    } finally {
-      setSensorBusy(false);
     }
   }
 
@@ -139,16 +146,18 @@ export default function LabView({
     window.setTimeout(() => setCopiedKey(null), 1500);
   }
 
-  // Pareto SVG coordinate mapping
+  const resMode = pareto?.mode ?? paretoMode;
+  const resCfg = MODE_CONFIG[resMode];
+  const getObj = (p: ParetoPoint) => p.objective_value ?? p.exposure_reduction_pct;
   const maxCostL = pareto ? Math.max(1, ...pareto.points.map((p) => p.spent_inr / 100000)) * 1.08 : 10;
-  const maxExp = pareto ? Math.max(5, ...pareto.points.map((p) => p.exposure_reduction_pct)) * 1.15 : 40;
+  const maxObj = pareto ? Math.max(0.05, ...pareto.points.map(getObj)) * 1.15 : 40;
   const toX = (spent: number) => 48 + ((spent / 100000) / maxCostL) * 430;
-  const toY = (exp: number) => 176 - (exp / maxExp) * 146;
+  const toY = (val: number) => 176 - (val / maxObj) * 146;
 
   const optimalLine = pareto
     ? pareto.points
         .filter((p) => p.pareto_optimal)
-        .map((p) => `${toX(p.spent_inr).toFixed(1)},${toY(p.exposure_reduction_pct).toFixed(1)}`)
+        .map((p) => `${toX(p.spent_inr).toFixed(1)},${toY(getObj(p)).toFixed(1)}`)
         .join(' ')
     : '';
 
@@ -157,30 +166,47 @@ export default function LabView({
       <div className="page-inner">
         <div className="page-hero">
           <div className="hero-copy">
-            <h1 className="page-title">Research Lab & Calibration</h1>
+            <h1 className="page-title">Optimization & Satellite Calibration</h1>
             <p className="page-sub">
-              Multi-objective <strong>Pareto Frontier</strong> optimization, live <strong>ESP32 + DHT22</strong> sensor validation, and <strong>Landsat-9 / ECOSTRESS</strong> calibration tools for {cityName}.
+              Mode-aware <strong>Pareto Frontier</strong> budget trade-offs and real <strong>Landsat-9 (30m)</strong> thermal calibration for <strong>{cityName}</strong>.
             </p>
           </div>
-          <button type="button" className="btn-primary" onClick={() => void runPareto()} disabled={paretoBusy}>
-            <Sparkles size={14} /> {paretoBusy ? 'Solving Pareto...' : 'Run Pareto Frontier'}
-          </button>
+          <div className="filter-controls">
+            <div className="segmented" role="tablist" aria-label="Pareto mode">
+              {MODE_ORDER.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={`seg-btn ${paretoMode === m ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setParetoMode(m);
+                    setPareto(null);
+                    setSelectedPt(null);
+                  }}
+                >
+                  {MODE_CONFIG[m].label}
+                </button>
+              ))}
+            </div>
+            <button type="button" className="btn-primary" onClick={() => void runPareto(paretoMode)} disabled={paretoBusy}>
+              <Sparkles size={14} /> {paretoBusy ? 'Solving...' : `Run ${MODE_CONFIG[paretoMode].label} Pareto`}
+            </button>
+          </div>
         </div>
 
-        {/* 1. Multi-Objective Pareto Frontier */}
         <section className="table-card">
           <div className="card-head">
             <div>
-              <div className="card-title">Multi-Objective Pareto Frontier (Cost vs. Exposure Cut vs. Equity)</div>
-              <div className="priority-stats">Click any dot on the frontier to preview and load that exact plan onto the map</div>
+              <div className="card-title">{MODE_CONFIG[paretoMode].label} Pareto Frontier (Cost vs. {objectiveLabel(paretoMode)})</div>
+              <div className="priority-stats">Click any dot on the frontier to inspect and load that plan onto the map</div>
             </div>
             {pareto && <span className="cost-pill">{pareto.optimal_count} Pareto-optimal plans</span>}
           </div>
 
           {!pareto ? (
             <div className="empty-state">
-              <span>Sweep budget caps and pedestrian-equity weights to discover non-dominated cooling strategies.</span>
-              <button type="button" className="btn-primary" onClick={() => void runPareto()} disabled={paretoBusy}>
+              <span>Sweep budgets and pedestrian-equity weights using {MODE_CONFIG[paretoMode].label} interventions ({MODE_CONFIG[paretoMode].kinds.map((k) => INTERVENTION_META[k].shortLabel).join(', ')}).</span>
+              <button type="button" className="btn-primary" onClick={() => void runPareto(paretoMode)} disabled={paretoBusy}>
                 Compute frontier
               </button>
             </div>
@@ -194,14 +220,14 @@ export default function LabView({
                     Budget Spent (INR Lakhs)
                   </text>
                   <text x="15" y="102" textAnchor="middle" fontSize="10" fill="var(--ink-muted)" fontFamily="JetBrains Mono, monospace" transform="rotate(-90 15 102)">
-                    Exposure Cut (%)
+                    {objectiveLabel(resMode)}
                   </text>
                   {optimalLine && (
                     <polyline fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeDasharray="5 4" points={optimalLine} />
                   )}
                   {pareto.points.map((p) => {
                     const cx = toX(p.spent_inr);
-                    const cy = toY(p.exposure_reduction_pct);
+                    const cy = toY(getObj(p));
                     const active = selectedPt?.id === p.id;
                     return (
                       <g key={p.id} className="pareto-node" onClick={() => setSelectedPt(p)}>
@@ -238,23 +264,30 @@ export default function LabView({
                       <div className="dm-val">₹{(selectedPt.spent_inr / 100000).toFixed(2)}L</div>
                     </div>
                     <div>
-                      <div className="dm-label">Exp. Cut</div>
-                      <div className="dm-val">{selectedPt.exposure_reduction_pct.toFixed(1)}%</div>
+                      <div className="dm-label">{objectiveLabel(resMode).split(' (')[0]}</div>
+                      <div className="dm-val">{formatObjValue(resMode, getObj(selectedPt))}</div>
                     </div>
                     <div>
-                      <div className="dm-label">Avg Drop</div>
+                      <div className="dm-label">Air Drop</div>
                       <div className="dm-val">-{selectedPt.mean_temp_drop_c.toFixed(2)}°C</div>
                     </div>
                   </div>
                   <div className="priority-stats">
-                    Mix: <strong>{selectedPt.counts.tree}</strong> Trees · <strong>{selectedPt.counts.cool_roof}</strong> Cool Roofs · <strong>{selectedPt.counts.pocket_park}</strong> Pocket Parks · Equity weight {selectedPt.equity_weight.toFixed(1)}
+                    Mix:{' '}
+                    {resCfg.kinds.map((k, idx) => (
+                      <span key={k}>
+                        {idx > 0 ? ' · ' : ''}
+                        <strong>{selectedPt.counts[k] ?? 0}</strong> {INTERVENTION_META[k].shortLabel}
+                      </span>
+                    ))}{' '}
+                    · Equity weight {selectedPt.equity_weight.toFixed(1)}
                   </div>
                   <button
                     type="button"
                     className="btn-primary"
-                    onClick={() => onApplyParetoPlan(selectedPt.placements, selectedPt.label)}
+                    onClick={() => onApplyParetoPlan(selectedPt.placements, resMode)}
                   >
-                    Load this plan on Heat Atlas
+                    Load this {resCfg.label} plan on Heat Atlas
                   </button>
                 </div>
               )}
@@ -262,80 +295,6 @@ export default function LabView({
           )}
         </section>
 
-        {/* 2. Live ESP32 Street Sensor Validation */}
-        <section className="table-card">
-          <div className="filter-bar">
-            <div className="table-title-group">
-              <Radio size={17} color="var(--accent)" />
-              <span className="card-title">Live Street-Sensor Validation (ESP32 + DHT22 / BME280)</span>
-            </div>
-            <div className="filter-controls">
-              <button type="button" className="btn-ghost" onClick={() => void seedSensors()} disabled={sensorBusy}>
-                <Cpu size={13} /> Seed demo batch
-              </button>
-              <button type="button" className="btn-ghost" onClick={() => void clearAllSensors()} disabled={sensorBusy}>
-                <Trash2 size={13} /> Clear
-              </button>
-            </div>
-          </div>
-
-          {sensors && sensors.count > 0 ? (
-            <>
-              <div className="kpi-strip">
-                <div className="kpi-strip-item">
-                  <span className="kpi-strip-label">Active Nodes</span>
-                  <span className="kpi-strip-val">{sensors.count}</span>
-                </div>
-                <div className="kpi-strip-item">
-                  <span className="kpi-strip-label">Sensor MAE</span>
-                  <span className="kpi-strip-val is-teal">{sensors.mae_c?.toFixed(2)}°C</span>
-                </div>
-                <div className="kpi-strip-item">
-                  <span className="kpi-strip-label">Sensor RMSE</span>
-                  <span className="kpi-strip-val">{sensors.rmse_c?.toFixed(2)}°C</span>
-                </div>
-                <div className="kpi-strip-item">
-                  <span className="kpi-strip-label">Mean Bias</span>
-                  <span className="kpi-strip-val">{sensors.bias_c !== null ? `${sensors.bias_c >= 0 ? '+' : ''}${sensors.bias_c.toFixed(2)}°C` : '-'}</span>
-                </div>
-              </div>
-              <table className="data-table">
-                <thead>
-                  <tr><th>Node</th><th>Source</th><th>Observed</th><th>Predicted</th><th>Error</th></tr>
-                </thead>
-                <tbody>
-                  {sensors.readings.map((r) => (
-                    <tr key={r.device_id}>
-                      <td><strong>{r.name}</strong><div className="priority-stats mono-val">{r.lat.toFixed(4)}, {r.lon.toFixed(4)}</div></td>
-                      <td><span className="cost-pill">{r.source === 'simulated_demo' ? 'Simulated Demo' : 'Live Hardware'}</span></td>
-                      <td className="mono-val">{r.observed_c.toFixed(2)}°C</td>
-                      <td className="mono-val">{r.predicted_c.toFixed(2)}°C</td>
-                      <td className="cooling-val">{r.error_c >= 0 ? '+' : ''}{r.error_c.toFixed(2)}°C</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </>
-          ) : (
-            <p className="priority-stats">
-              No sensor readings yet. Flash the ESP32 sketch below to POST live readings to <code>/api/sensors/ingest</code>, or click <strong>Seed demo batch</strong> (clearly labeled simulated) to preview validation metrics.
-            </p>
-          )}
-
-          {sensors?.firmware_snippet && (
-            <div className="code-panel">
-              <div className="code-head">
-                <span className="mono-val">ESP32 + DHT22 Arduino Firmware (POST /api/sensors/ingest)</span>
-                <button type="button" className="link-btn" onClick={() => copySnippet('esp32', sensors.firmware_snippet)}>
-                  <Copy size={12} /> {copiedKey === 'esp32' ? 'Copied' : 'Copy code'}
-                </button>
-              </div>
-              <pre className="code-block">{sensors.firmware_snippet}</pre>
-            </div>
-          )}
-        </section>
-
-        {/* 3. Landsat-9 / ECOSTRESS Thermal Calibration */}
         <section className="table-card">
           <div className="card-head">
             <div className="table-title-group">
@@ -344,17 +303,17 @@ export default function LabView({
             </div>
             <div className="filter-controls">
               <span className="cost-pill">
-                {geeStatus?.authenticated ? 'GEE Auth Ready' : 'Auth Pending'}
+                {geeStatus?.authenticated ? 'GEE Auth Ready' : 'Cached Mode'}
               </span>
               <input
                 type="text"
                 className="search-input"
-                placeholder="GCP Project ID (e.g. ecopulse-456)"
+                placeholder="GCP Project ID (optional)"
                 value={geeProjectId}
                 onChange={(e) => setGeeProjectId(e.target.value)}
               />
               <button type="button" className="btn-primary" onClick={() => void runLiveGeeFetch()} disabled={geeBusy}>
-                {geeBusy ? 'Fetching...' : 'Fetch Live Landsat-9'}
+                {geeBusy ? 'Fetching...' : 'Load Landsat-9'}
               </button>
               <button type="button" className="btn-ghost" onClick={() => void runCalibration()}>
                 Fit CSV
@@ -365,7 +324,7 @@ export default function LabView({
           <div className="two-col-grid">
             <div>
               <label className="route-label">
-                Observed satellite LST CSV (headers: lat,lon,observed_lst_c)
+                Observed satellite LST CSV for {cityName} (lat,lon,observed_lst_c)
                 <textarea
                   className="csv-textarea"
                   rows={7}
@@ -402,6 +361,9 @@ export default function LabView({
               </div>
             )}
           </div>
+          <p className="subtle-meta">
+            Optional hardware telemetry: an authenticated-ready REST ingestion endpoint lives at <code>POST /api/sensors/ingest</code> for future ESP32 + DHT22 field validation (simulated demo UI removed to keep results strictly evidence-backed).
+          </p>
         </section>
       </div>
     </div>

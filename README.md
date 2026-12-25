@@ -1,20 +1,27 @@
-# EcoPulse - Hyperlocal Urban Heat-Island Atlas & Cooling Optimizer
+# EcoPulse - Hyperlocal Urban Heat-Island Atlas & Multi-Hazard Optimizer
 
-A dual-theme (`Midnight Climate Radar` / `Daylight Porcelain`) civic climate-intelligence platform predicting `150 m x 150 m` urban heat and monsoon flood risk, optimizing cooling budgets across Pareto trade-offs, routing shaded `Cool-Walk` paths, and validating against **real 30m Landsat-9 satellite thermal data** from Google Earth Engine.
+A dual-theme (`Midnight Climate Radar` / `Daylight Porcelain`) civic climate-intelligence platform predicting `150 m x 150 m` urban heat, monsoon flood, heat-health, and canopy metrics, optimizing budgets across **5 problem-matched intervention modes**, routing shaded `Cool-Walk` paths, and calibrating against **real 30m Landsat-9 satellite thermal data** from Google Earth Engine.
 
 ## Key Features
+- **5 Problem-Matched Intervention Modes (No Forced Cool Roofs in Flood Mode):**
+  - **Heat (`temp`):** `Street Trees`, `Cool Roof`, `Pocket Park` (AC energy + CO2 ROI enabled)
+  - **Flood (`flood`):** `Stormwater Drain`, `Bioswale Trench`, `Permeable Paving` (`0.0°C` fake cooling, `0` fake AC ROI)
+  - **Heat+Flood (`combined`):** `Rain-Garden Park`, `Tree-Lined Bioswale`, `Green / Blue Roof`
+  - **Health (`health`):** `Shade Canopy`, `Water & Mist Kiosk`, `Cool Rest Shelter` (pedestrian Heat Index relief)
+  - **NDVI (`ndvi`):** `Native Canopy Trees`, `Pocket Meadow`, `Shrub Verge Buffer`
+  - **Plan (`plan`):** Dynamically displays only the interventions placed on the map with matching legend pins.
 - **4 Real Cities Pre-Cached Offline + Global Online Search:**
   - `Connaught Place, Delhi` (`2,623` buildings, `2,155` roads, `94` green areas)
   - `Indirapuram / IPEC, Ghaziabad` (`3,406` buildings, `1,522` roads, `76` green areas)
   - `Hauz Khas & Deer Park, Delhi` (`3,707` buildings, `1,360` roads, `171` green areas)
   - `MG Road & Cubbon Park, Bengaluru` (`10,138` buildings, `2,304` roads, `291` green areas)
-  - Plus **Globe icon** global city search via free **OpenStreetMap Nominatim** (`GET /api/geocode`) with graceful Overpass fallback.
-- **2D + Real 3D Extruded Explorer:**
-  - `2D` Leaflet (`CARTO Positron / Voyager / Dark Matter` + free `Esri World Imagery` satellite) with **Before / After Draggable Split Wipe** and **24-Hour Time-Lapse Scrubber**.
-  - `3D` **`MapLibre GL` + `OpenFreeMap`** real extruded OpenStreetMap buildings with draped heat/flood/NDVI layers and `Cool-Walk` routes (`Orbit 3D` + right-drag tilt/rotate).
-- **4-Model ML Benchmark (`9,360` samples):** `PyTorch MLP` (`R²=0.9122`, `RMSE=0.1438°C`), `HistGradientBoosting` (`R²=0.9048`, served live), `Random Forest` (`0.8906`), `Ridge` (`0.8135`).
-- **Real Landsat-9 Satellite Calibration (119 Scenes Cached):** Verified Google Earth Engine (`LANDSAT/LC09/C02/T1_L2`) 30m thermal LST + NDVI bias correction across all 4 cities (`RMSE 8.08°C -> 1.58°C` on CP, `8.13°C -> 0.98°C` on Ghaziabad).
-- **Actionable Planning Suite:** Greedy budget optimizer with custom ₹ costs, **Cost-Optimal vs. Balanced Mix** comparison, **Multi-Objective Pareto Frontier**, **5-Year AC/CO₂ ROI**, **Heat-Health Advisory**, **Monsoon Flood + Combined Hazard** (90m DEM), **`Cool-Walk` Dijkstra Route Finder** with 1-click **Open in Google Maps**, **CSV & Printable 1-Page PDF Brief**, and **`ESP32 + DHT22`** sensor ingest API (`/api/sensors/ingest` + firmware snippet).
+  - Plus **Globe icon** global city search via free **OpenStreetMap Nominatim** (`GET /api/geocode`) with Overpass fallback.
+- **2D + Theme-Matched 3D Explorer:**
+  - `2D` Leaflet (`CARTO` + free `Esri World Imagery` satellite via compact basemap selector) with **Before / Wipe / After Split Curtain** and **24-Hour Time-Lapse Scrubber**.
+  - `3D` **`MapLibre GL` + `OpenFreeMap`** (`dark` style in dark mode, `liberty` in light mode) with real extruded OpenStreetMap buildings (`12m` default where height tag is absent) and draped hazard/route layers.
+- **4-Model ML Benchmark (`9,360` samples):** `PyTorch MLP` (`R²=0.9122`, `RMSE=0.1438°C`), `HistGradientBoosting` (`R²=0.9048`, served live), `Random Forest` (`0.8906`), `Ridge` (`0.8135`). Trained on the Connaught Place seasonal dataset and applied zero-shot to other cities.
+- **Real Landsat-9 Satellite Calibration (119 Scenes Cached):** Google Earth Engine (`LANDSAT/LC09/C02/T1_L2`) 30m thermal LST bias correction across all 4 cities (`RMSE 8.08°C -> 1.58°C` on CP, `8.13°C -> 0.98°C` on Ghaziabad).
+- **Actionable Planning Suite:** Greedy budget optimizer with realistic engineering cost floors, **Compare** (Cost-Optimal vs. Balanced Mix), **Mode-Aware Pareto Frontier**, **Action Guide** playbook, **Heat-Health Advisory**, **`Cool-Walk` Dijkstra Route Finder** with **Open in Google Maps**, **CSV export**, and printable 1-page **Action Brief**. *(Optional hardware ingestion API remains live at `POST /api/sensors/ingest` for future ESP32 + DHT22 sensors.)*
 
 ## Team
 - **Lakshya Gupta** (`2300301530072`)
@@ -36,7 +43,7 @@ Open **`http://127.0.0.1:5173`**.
 
 ## Tests & Build
 ```powershell
-python -m pytest backend/tests/test_api.py -v   # 14/14 passing
+python -m pytest backend/tests/test_api.py -v   # 17/17 passing
 cd frontend && npm run build
 ```
 
@@ -48,4 +55,4 @@ python -m ee.cli.eecli --project=YOUR_GCP_PROJECT_ID authenticate --auth_mode=no
 *(All 4 cities already ship with cached Landsat-9 observations in `data/gee_*_lst.json` for offline demos.)*
 
 ## Scientific Honesty Note
-Geospatial morphology (`OSM`), elevation (`Open-Meteo 90m DEM`), weather (`Open-Meteo`), and calibration thermal LST (`Landsat-9`) are real observed inputs. High-resolution `150 m` hourly training labels use a literature-calibrated surface energy-balance proxy (`0.14°C` noise floor); the `ESP32` demo batch is clearly labeled `Simulated Demo`.
+Geospatial morphology (`OSM`), elevation (`Open-Meteo 90m DEM`), weather (`Open-Meteo`), and calibration thermal LST (`Landsat-9`) are real observed inputs. High-resolution `150 m` hourly heat labels use a literature-calibrated surface energy-balance proxy (`0.14°C` noise floor). Flood risk uses a DEM sink and impervious-runoff proxy (without municipal pipe schematics), and NDVI is a morphology-derived proxy calibrated against Landsat-9 rather than live Sentinel-2 imagery.
