@@ -33,7 +33,7 @@ A dual-theme (`Midnight Climate Radar` / `Daylight Porcelain`) civic climate-int
 
 ## Team
 - **Lakshya Gupta** (`2300301530072`)
-- **Sthal Pathak** (`2300301530128`)
+- **Sthal Pathak** (`2300301530129`)
 - **Supervisor:** Dr. Mamta Bisht
 - Inderprastha Engineering College, Ghaziabad (AKTU, Lucknow) - B.Tech CSE (AI & ML), Session 2026-2027
 
