@@ -1,5 +1,6 @@
 # EcoPulse - Hyperlocal Urban Heat-Island Atlas & Multi-Hazard Optimizer
 
+[![CI](https://github.com/Lakshyagupta23/ecopulse-urban-heat-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/Lakshyagupta23/ecopulse-urban-heat-atlas/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live-Vercel-46E3B7.svg)](https://ecopulse-urban-heat-atlas.vercel.app)
 

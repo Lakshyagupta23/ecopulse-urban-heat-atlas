@@ -39,7 +39,7 @@
 ## 2. Directory Layout
 ```text
 EcoPulse/
-  docs/             # 6 mandatory project files
+  docs/             # Architecture documentation
   data/             # Cached real CP OSM grid, weather JSON, processed CSV
   backend/
     artifacts/      # Saved trained model + evaluation metrics JSON
