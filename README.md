@@ -1,5 +1,8 @@
 # EcoPulse - Hyperlocal Urban Heat-Island Atlas & Multi-Hazard Optimizer
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live-Vercel-46E3B7.svg)](https://ecopulse-urban-heat-atlas.vercel.app)
+
 A dual-theme (`Midnight Climate Radar` / `Daylight Porcelain`) civic climate-intelligence platform predicting `150 m x 150 m` urban heat, monsoon flood, heat-health, and canopy metrics, optimizing budgets across **5 problem-matched intervention modes**, routing shaded `Cool-Walk` paths, and calibrating against **real 30m Landsat-9 satellite thermal data** from Google Earth Engine.
 
 **Live Production Demo:** https://ecopulse-urban-heat-atlas.vercel.app *(hosted on Vercel: static Vite frontend + pure-Python FastAPI serverless API serving all 7 pre-cached cities, street-snapped OSM routing, dual ML benchmarks, and Landsat-9 caches)*
